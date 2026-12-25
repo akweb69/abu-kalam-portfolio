@@ -24,22 +24,28 @@ export default function Hero() {
   const animatedWordRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
 
-  // Smooth GSAP Cycling Animated Text for Hero H1
+  // Smooth 3D GSAP Per-Character Perspective Flip Animation for Hero H1
   useEffect(() => {
     const interval = setInterval(() => {
       const el = animatedWordRef.current;
       if (!el) return;
-      gsap.to(el, {
-        y: -18,
+      const chars = el.querySelectorAll('.hero-3d-char');
+      if (!chars.length) return;
+
+      gsap.to(chars, {
+        y: -20,
+        z: -24,
+        rotateX: 70,
         opacity: 0,
-        filter: 'blur(6px)',
-        duration: 0.4,
+        duration: 0.36,
+        stagger: 0.022,
         ease: 'power2.in',
+        transformOrigin: '50% 50% -18px',
         onComplete: () => {
           setWordIndex((prev) => (prev + 1) % ANIMATED_WORDS.length);
         },
       });
-    }, 3000);
+    }, 3200);
 
     return () => clearInterval(interval);
   }, []);
@@ -47,10 +53,27 @@ export default function Hero() {
   useEffect(() => {
     const el = animatedWordRef.current;
     if (!el) return;
+    const chars = el.querySelectorAll('.hero-3d-char');
+    if (!chars.length) return;
+
     gsap.fromTo(
-      el,
-      { y: 18, opacity: 0, filter: 'blur(6px)' },
-      { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out' }
+      chars,
+      {
+        y: 22,
+        z: -28,
+        rotateX: -75,
+        opacity: 0,
+      },
+      {
+        y: 0,
+        z: 0,
+        rotateX: 0,
+        opacity: 1,
+        duration: 0.62,
+        stagger: 0.03,
+        ease: 'back.out(1.45)',
+        transformOrigin: '50% 50% -18px',
+      }
     );
   }, [wordIndex]);
 
@@ -59,12 +82,20 @@ export default function Hero() {
     if (!heroEl) return;
 
     const ctx = gsap.context(() => {
-      // 1. Clean GSAP Staggered Word & Element Entrance
+      // 1. Clean 3D GSAP Staggered Word & Element Entrance
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.fromTo(
         '.hero-word-reveal',
-        { yPercent: 105, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.08, delay: 0.08 }
+        { y: 26, rotateX: -40, opacity: 0 },
+        {
+          y: 0,
+          rotateX: 0,
+          opacity: 1,
+          duration: 0.95,
+          stagger: 0.09,
+          delay: 0.08,
+          transformOrigin: '50% 50% -16px',
+        }
       )
         .fromTo(
           '.hero-anim',
@@ -206,18 +237,30 @@ export default function Hero() {
             LEFT SIDE: CLEAN TITLE, SHORT DESCRIPTION & "MAKE A QUOTE" BUTTON
         =================================================================== */}
         <div ref={leftContentRef} className="lg:col-span-7 max-w-2xl">
-          <h1 className="text-4xl sm:text-5xl lg:text-[60px] xl:text-[66px] font-semibold tracking-[-0.025em] text-white leading-[1.12] mb-6">
-            <span className="block overflow-hidden pb-1">
+          <h1
+            className="text-4xl sm:text-5xl lg:text-[60px] xl:text-[66px] font-semibold tracking-[-0.025em] text-white leading-[1.22] mb-5"
+            style={{ perspective: '900px' }}
+          >
+            <span className="block" style={{ transformStyle: 'preserve-3d' }}>
               <span className="hero-word-reveal inline-block">Where</span>{' '}
               <span className="hero-word-reveal inline-block">Creativity</span>
             </span>
-            <span className="block whitespace-nowrap pb-2">
+            <span className="block whitespace-nowrap" style={{ transformStyle: 'preserve-3d' }}>
               <span className="hero-word-reveal inline-block">Meets</span>{' '}
               <span
                 ref={animatedWordRef}
-                className="inline-block text-lavender-glow font-bold will-change-transform pb-1"
+                className="inline-flex items-baseline font-bold"
+                style={{ perspective: '900px', transformStyle: 'preserve-3d' }}
+                aria-label={ANIMATED_WORDS[wordIndex]}
               >
-                {ANIMATED_WORDS[wordIndex]}
+                {ANIMATED_WORDS[wordIndex].split('').map((char, idx) => (
+                  <span
+                    key={`${wordIndex}-${idx}`}
+                    className="hero-3d-char inline-block text-lavender-glow leading-[1.35] py-1.5 will-change-transform"
+                  >
+                    {char === ' ' ? '\u00A0' : char}
+                  </span>
+                ))}
               </span>
             </span>
           </h1>
