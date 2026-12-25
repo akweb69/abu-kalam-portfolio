@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Hero3DCanvas from './canvas/Hero3DCanvas';
 import idPhoto from '../assets/abu-kalam-id.jpg';
+import transparentPortrait from '../assets/abu-kalam-transparent.png';
 import { ArrowUpRight, MapPin, Phone, Mail, Github } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -21,7 +22,9 @@ export default function Hero() {
   const lanyardRigRef = useRef(null);
   const idCardRef = useRef(null);
   const animatedWordRef = useRef(null);
+  const shortAboutCardRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   // Smooth 3D GSAP Per-Character Perspective Flip Animation for Hero H1
   useEffect(() => {
@@ -75,6 +78,21 @@ export default function Hero() {
       }
     );
   }, [wordIndex]);
+
+  // Animate Short About Popover at Bottom-Center Circular Portrait
+  useEffect(() => {
+    const el = shortAboutCardRef.current;
+    if (!el) return;
+    if (aboutOpen) {
+      gsap.fromTo(
+        el,
+        { autoAlpha: 0, y: 14, scale: 0.92 },
+        { autoAlpha: 1, y: 0, scale: 1, duration: 0.36, ease: 'back.out(1.45)' }
+      );
+    } else {
+      gsap.to(el, { autoAlpha: 0, y: 10, scale: 0.95, duration: 0.24, ease: 'power2.in' });
+    }
+  }, [aboutOpen]);
 
   useEffect(() => {
     const heroEl = heroRef.current;
@@ -584,6 +602,46 @@ export default function Hero() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Bottom-Center: Circular Transparent Portrait + Animated Short About */}
+      <div
+        className="absolute bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center"
+        onMouseEnter={() => setAboutOpen(true)}
+        onMouseLeave={() => setAboutOpen(false)}
+      >
+        {/* Animated Short About Card (Reveals Smoothly Above Circle) */}
+        <div
+          ref={shortAboutCardRef}
+          className="invisible mb-3 w-72 sm:w-80 rounded-2xl px-4 py-3.5 bg-[#120b24]/95 border border-purple-300/25 backdrop-blur-xl shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] text-center pointer-events-auto"
+        >
+          <p className="text-[10px] font-mono tracking-[0.24em] uppercase text-[#e2c275] mb-1">
+            ABOUT ABU KALAM
+          </p>
+          <p className="text-xs text-slate-200/90 leading-relaxed">
+            Full-Stack Software Engineer building ultra-fast E-Commerce, SaaS &amp; custom 3D web experiences with React, Node.js, MongoDB &amp; GSAP.
+          </p>
+        </div>
+
+        {/* Circular Portrait Avatar Trigger */}
+        <button
+          type="button"
+          onClick={() => setAboutOpen((prev) => !prev)}
+          aria-label="Toggle Short About"
+          className="group relative w-16 h-16 sm:w-20 sm:h-20 rounded-full p-[2.5px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-xl hover:scale-105 transition-transform duration-300 cursor-pointer"
+        >
+          <div className="w-full h-full rounded-full overflow-hidden bg-[#120b24] flex items-end justify-center">
+            <img
+              src={transparentPortrait}
+              alt="Abu Kalam Short About"
+              className="w-full h-full object-cover object-top scale-105"
+            />
+          </div>
+        </button>
+
+        <span className="mt-1.5 text-[9px] font-mono tracking-[0.24em] uppercase text-purple-200/70">
+          Short About
+        </span>
       </div>
 
       {/* Bottom-Left: Minimal Scroll Indicator */}
