@@ -1,10 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import logoImg from '../assets/abu-kalam-nav-logo.webp';
+import idPhoto from '../assets/abu-kalam-id.jpg';
+
+const TOTAL_SCENES = 10;
 
 export default function IntroSplash({ onComplete }) {
   const overlayRef = useRef(null);
   const progressBarRef = useRef(null);
+  const counterRef = useRef(null);
   const tlRef = useRef(null);
+  const [sceneNum, setSceneNum] = useState(1);
   const [dismissed, setDismissed] = useState(false);
 
   const handleSkip = () => {
@@ -15,6 +21,7 @@ export default function IntroSplash({ onComplete }) {
     }
     gsap.to(overlayRef.current, {
       opacity: 0,
+      scale: 1.03,
       duration: 0.45,
       ease: 'power2.inOut',
       onComplete: () => onComplete?.(),
@@ -29,6 +36,22 @@ export default function IntroSplash({ onComplete }) {
     document.body.style.overflow = 'hidden';
 
     const ctx = gsap.context(() => {
+      // Ambient background motion graphics loop
+      gsap.to('.mg-orbit-slow', {
+        rotation: 360,
+        duration: 28,
+        repeat: -1,
+        ease: 'none',
+        transformOrigin: '50% 50%',
+      });
+      gsap.to('.mg-orbit-rev', {
+        rotation: -360,
+        duration: 20,
+        repeat: -1,
+        ease: 'none',
+        transformOrigin: '50% 50%',
+      });
+
       const tl = gsap.timeline({
         onComplete: () => {
           setDismissed(true);
@@ -37,103 +60,161 @@ export default function IntroSplash({ onComplete }) {
       });
       tlRef.current = tl;
 
-      // Minimal 1px progress line
-      tl.to(
-        progressBarRef.current,
-        {
-          scaleX: 1,
-          duration: 5.8,
-          ease: 'none',
-        },
-        0
+      // Global timeline progress bar (~11.6s)
+      tl.to(progressBarRef.current, { scaleX: 1, duration: 11.2, ease: 'none' }, 0);
+
+      // Helper to transition a scene in and out smoothly
+      const addScene = (selector, start, duration, enterVars, exitVars) => {
+        const idx = parseInt(selector.replace('.mg-s', ''), 10);
+        tl.call(() => setSceneNum(idx), null, start);
+        tl.fromTo(
+          selector,
+          { autoAlpha: 0, ...enterVars.from },
+          { autoAlpha: 1, ...enterVars.to, duration: 0.55, ease: 'expo.out' },
+          start
+        );
+        tl.to(
+          selector,
+          { autoAlpha: 0, ...exitVars, duration: 0.42, ease: 'power3.in' },
+          start + duration - 0.42
+        );
+      };
+
+      // 01. Brand Logo Reveal (0.0s - 1.15s)
+      addScene(
+        '.mg-s1',
+        0.05,
+        1.1,
+        { from: { scale: 0.86, filter: 'blur(10px)' }, to: { scale: 1, filter: 'blur(0px)' } },
+        { scale: 1.08, filter: 'blur(8px)' }
       );
 
-      // SCENE 1 (0.0s - 1.9s): Clean 3D Editorial Name + Location
+      // 02. Portrait Circular Aperture + Dhaka (1.15s - 2.35s)
+      addScene(
+        '.mg-s2',
+        1.15,
+        1.2,
+        { from: { scale: 0.82, rotateY: -22 }, to: { scale: 1, rotateY: 0 } },
+        { scale: 1.08, rotateY: 18 }
+      );
+
+      // 03. 3D Kinetic Name: ABU KALAM (2.35s - 3.55s)
+      tl.call(() => setSceneNum(3), null, 2.35);
+      tl.set('.mg-s3', { autoAlpha: 1 }, 2.35);
       tl.fromTo(
-        '.intro-char',
-        { y: 36, z: -50, rotateX: -80, opacity: 0 },
+        '.mg-name-char',
+        { y: 38, z: -50, rotateX: -85, opacity: 0 },
         {
           y: 0,
           z: 0,
           rotateX: 0,
           opacity: 1,
-          duration: 0.8,
-          stagger: 0.04,
-          ease: 'power3.out',
-          transformOrigin: '50% 50% -22px',
+          duration: 0.65,
+          stagger: 0.032,
+          ease: 'back.out(1.4)',
+          transformOrigin: '50% 50% -20px',
         },
-        0.15
+        2.35
+      ).to(
+        '.mg-s3',
+        { autoAlpha: 0, y: -26, rotateX: 25, duration: 0.42, ease: 'power3.in' },
+        3.15
+      );
+
+      // 04. Primary Designation: Full-Stack Software Engineer (3.55s - 4.75s)
+      addScene(
+        '.mg-s4',
+        3.55,
+        1.2,
+        { from: { y: 32, rotateX: -35 }, to: { y: 0, rotateX: 0 } },
+        { y: -28, rotateX: 30 }
+      );
+
+      // 05. Dynamic Counter: 105+ Production Builds (4.75s - 5.95s)
+      const countObj = { val: 0 };
+      tl.call(() => setSceneNum(5), null, 4.75);
+      tl.fromTo(
+        '.mg-s5',
+        { autoAlpha: 0, scale: 0.88 },
+        { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' },
+        4.75
+      );
+      tl.to(
+        countObj,
+        {
+          val: 105,
+          duration: 0.75,
+          ease: 'power2.out',
+          onUpdate: () => {
+            if (counterRef.current) {
+              counterRef.current.textContent = `${Math.round(countObj.val)}+`;
+            }
+          },
+        },
+        4.8
+      );
+      tl.to('.mg-s5', { autoAlpha: 0, scale: 1.08, duration: 0.4, ease: 'power3.in' }, 5.55);
+
+      // 06. Opposing Kinetic Split: E-Commerce × SaaS × Dropshipping (5.95s - 7.1s)
+      tl.call(() => setSceneNum(6), null, 5.95);
+      tl.set('.mg-s6', { autoAlpha: 1 }, 5.95);
+      tl.fromTo(
+        '.mg-split-left',
+        { x: -70, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.55, ease: 'expo.out' },
+        5.95
       )
         .fromTo(
-          '.intro-sub-1',
-          { y: 14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
-          0.65
+          '.mg-split-right',
+          { x: 70, opacity: 0 },
+          { x: 0, opacity: 1, duration: 0.55, ease: 'expo.out' },
+          5.95
         )
-        .to(
-          '.intro-scene-1',
-          {
-            y: -24,
-            rotateX: 28,
-            opacity: 0,
-            duration: 0.5,
-            ease: 'power2.in',
-          },
-          1.95
-        );
+        .to('.mg-s6', { autoAlpha: 0, y: -22, duration: 0.4, ease: 'power3.in' }, 6.7);
 
-      // SCENE 2 (2.2s - 3.9s): Clean Borderless Designations
+      // 07. Signature 3D & GSAP Motion Spotlight (7.1s - 8.25s)
+      addScene(
+        '.mg-s7',
+        7.1,
+        1.15,
+        { from: { scale: 0.86, rotateX: 30 }, to: { scale: 1, rotateX: 0 } },
+        { scale: 1.08, rotateX: -25 }
+      );
+
+      // 08. Architecture & Speed Stack (8.25s - 9.35s)
+      addScene(
+        '.mg-s8',
+        8.25,
+        1.1,
+        { from: { y: 26, filter: 'blur(8px)' }, to: { y: 0, filter: 'blur(0px)' } },
+        { y: -24, filter: 'blur(8px)' }
+      );
+
+      // 09. Direct Contact Coordinates (9.35s - 10.65s)
+      addScene(
+        '.mg-s9',
+        9.35,
+        1.3,
+        { from: { y: 24, rotateX: -25 }, to: { y: 0, rotateX: 0 } },
+        { y: -22, opacity: 0 }
+      );
+
+      // 10. Finale & Smooth Portal Transition to Hero (10.65s - 11.75s)
+      tl.call(() => setSceneNum(10), null, 10.65);
       tl.fromTo(
-        '.intro-role-line',
-        { y: 28, z: -30, rotateX: -45, opacity: 0 },
-        {
-          y: 0,
-          z: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 0.7,
-          stagger: 0.16,
-          ease: 'power3.out',
-          transformOrigin: '50% 50% -18px',
-        },
-        2.25
+        '.mg-s10',
+        { autoAlpha: 0, scale: 0.9 },
+        { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' },
+        10.65
       ).to(
-        '.intro-scene-2',
-        {
-          y: -24,
-          rotateX: 25,
-          opacity: 0,
-          duration: 0.5,
-          ease: 'power2.in',
-        },
-        3.9
-      );
-
-      // SCENE 3 (4.1s - 5.6s): Minimalist Hairline Contact & GitHub Strip
-      tl.fromTo(
-        '.intro-contact-col',
-        { y: 22, rotateX: -35, opacity: 0 },
-        {
-          y: 0,
-          rotateX: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.12,
-          ease: 'power3.out',
-          transformOrigin: '50% 50% -14px',
-        },
-        4.15
-      );
-
-      // SCENE 4 (5.6s - 6.2s): Clean Fade-Out Into Main Portfolio
-      tl.to(
         overlay,
         {
           opacity: 0,
-          duration: 0.6,
-          ease: 'power2.inOut',
+          scale: 1.05,
+          duration: 0.65,
+          ease: 'power3.inOut',
         },
-        5.65
+        11.2
       );
     }, overlayRef);
 
@@ -146,96 +227,195 @@ export default function IntroSplash({ onComplete }) {
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-[100] w-screen h-screen overflow-hidden bg-[#06050c] flex flex-col items-center justify-center px-6 select-none"
-      style={{ perspective: '1100px' }}
+      className="fixed inset-0 z-[100] w-screen h-screen overflow-hidden bg-[#05040b] flex flex-col items-center justify-center px-6 select-none"
+      style={{ perspective: '1200px' }}
     >
-      {/* Subtle Single Atmospheric Backdrop */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 45%, rgba(126, 34, 206, 0.14) 0%, rgba(6, 5, 12, 0.98) 68%)',
-        }}
-      />
+      {/* Continuous Motion Graphics Geometric Backdrop */}
+      <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 50%, rgba(126, 34, 206, 0.18) 0%, rgba(6, 5, 12, 0.98) 68%)',
+          }}
+        />
+        {/* Rotating Architectural Rings */}
+        <svg
+          viewBox="0 0 600 600"
+          className="mg-orbit-slow w-[540px] sm:w-[700px] h-auto opacity-20"
+          aria-hidden="true"
+        >
+          <circle
+            cx="300"
+            cy="300"
+            r="260"
+            fill="none"
+            stroke="url(#mgRing1)"
+            strokeWidth="0.8"
+            strokeDasharray="6 10"
+          />
+          <circle
+            cx="300"
+            cy="300"
+            r="195"
+            fill="none"
+            stroke="rgba(226,194,117,0.35)"
+            strokeWidth="0.6"
+          />
+          <defs>
+            <linearGradient id="mgRing1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#c084fc" />
+              <stop offset="100%" stopColor="#f472b6" />
+            </linearGradient>
+          </defs>
+        </svg>
 
-      {/* Minimal Top-Right Skip Link */}
-      <button
-        type="button"
-        onClick={handleSkip}
-        className="absolute top-7 right-7 sm:right-12 z-30 text-[11px] font-mono tracking-[0.26em] uppercase text-white/45 hover:text-white transition-colors"
-      >
-        Skip →
-      </button>
+        <svg
+          viewBox="0 0 600 600"
+          className="mg-orbit-rev absolute w-[420px] sm:w-[520px] h-auto opacity-15"
+          aria-hidden="true"
+        >
+          <polygon
+            points="300,30 534,165 534,435 300,570 66,435 66,165"
+            fill="none"
+            stroke="#c084fc"
+            strokeWidth="0.7"
+          />
+        </svg>
+      </div>
 
-      {/* Center Editorial 3D Stage */}
+      {/* Top Bar: Live Scene Counter (Left) + Skip Button (Right) */}
+      <div className="absolute top-6 left-6 right-6 sm:top-8 sm:left-12 sm:right-12 z-30 flex items-center justify-between">
+        <span className="text-[11px] font-mono tracking-[0.28em] uppercase text-purple-200/65">
+          {String(sceneNum).padStart(2, '0')} / {TOTAL_SCENES}
+        </span>
+        <button
+          type="button"
+          onClick={handleSkip}
+          className="text-[11px] font-mono tracking-[0.26em] uppercase text-white/55 hover:text-white transition-colors"
+        >
+          Skip Intro →
+        </button>
+      </div>
+
+      {/* Center 10-Scene Motion Graphics Stage */}
       <div
-        className="relative w-full max-w-4xl h-[260px] flex items-center justify-center text-center"
+        className="relative z-20 w-full max-w-4xl h-[320px] flex items-center justify-center text-center"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* SCENE 1: Name & Location */}
+        {/* 01. Brand Logo Reveal */}
+        <div className="mg-s1 invisible absolute inset-0 flex flex-col items-center justify-center">
+          <img
+            src={logoImg}
+            alt="Abu Kalam"
+            className="h-16 sm:h-20 w-auto object-contain drop-shadow-[0_0_30px_rgba(212,175,55,0.28)]"
+          />
+        </div>
+
+        {/* 02. Circular Portrait Aperture + Location */}
+        <div className="mg-s2 invisible absolute inset-0 flex flex-col items-center justify-center gap-4">
+          <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-full p-[3px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-[0_0_50px_rgba(192,132,252,0.4)]">
+            <img
+              src={idPhoto}
+              alt="Abu Kalam"
+              className="w-full h-full rounded-full object-cover object-top"
+            />
+          </div>
+          <p className="text-xs font-mono tracking-[0.34em] uppercase text-purple-200/80">
+            Dhaka, Bangladesh
+          </p>
+        </div>
+
+        {/* 03. 3D Kinetic Name */}
         <div
-          className="intro-scene-1 absolute inset-0 flex flex-col items-center justify-center"
+          className="mg-s3 invisible absolute inset-0 flex flex-col items-center justify-center"
           style={{ transformStyle: 'preserve-3d' }}
         >
-          <h1
-            className="text-5xl sm:text-7xl lg:text-[84px] font-bold tracking-[0.08em] uppercase flex flex-wrap justify-center"
-            style={{ transformStyle: 'preserve-3d' }}
-          >
+          <h1 className="text-5xl sm:text-7xl lg:text-[86px] font-bold tracking-[0.08em] uppercase flex flex-wrap justify-center">
             {'ABU KALAM'.split('').map((ch, idx) => (
               <span
                 key={idx}
-                className="intro-char inline-block text-lavender-glow leading-[1.25] py-1 will-change-transform"
+                className="mg-name-char inline-block text-lavender-glow leading-[1.25] py-1 will-change-transform"
               >
                 {ch === ' ' ? '\u00A0' : ch}
               </span>
             ))}
           </h1>
-
-          <p className="intro-sub-1 mt-3 text-xs sm:text-sm font-mono tracking-[0.34em] uppercase text-slate-300/75">
-            Dhaka, Bangladesh
-          </p>
         </div>
 
-        {/* SCENE 2: Clean Borderless Designations */}
-        <div
-          className="intro-scene-2 absolute inset-0 flex flex-col items-center justify-center gap-4"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          <h2 className="intro-role-line opacity-0 text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight text-white">
-            Full-Stack Software Engineer
+        {/* 04. Primary Designation */}
+        <div className="mg-s4 invisible absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/75">
+            SOFTWARE ENGINEER
+          </p>
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-white">
+            Full-Stack Architect
           </h2>
+          <div className="w-20 h-[1px] bg-gradient-to-r from-transparent via-purple-400 to-transparent mt-1" />
+        </div>
 
-          <div className="intro-role-line opacity-0 w-16 h-[1px] bg-gradient-to-r from-transparent via-purple-400/60 to-transparent" />
-
-          <p className="intro-role-line opacity-0 text-xs sm:text-sm font-mono tracking-[0.24em] uppercase text-purple-200/80">
-            E-Commerce &amp; SaaS Architect &nbsp;•&nbsp; Three.js 3D &amp; GSAP Motion
+        {/* 05. Dynamic 105+ Projects Counter */}
+        <div className="mg-s5 invisible absolute inset-0 flex flex-col items-center justify-center">
+          <span
+            ref={counterRef}
+            className="text-6xl sm:text-8xl font-bold text-lavender-glow leading-none"
+          >
+            0+
+          </span>
+          <p className="mt-3 text-xs sm:text-sm font-mono tracking-[0.32em] uppercase text-slate-300/80">
+            Production Websites &amp; Systems
           </p>
         </div>
 
-        {/* SCENE 3: Minimalist Hairline Contact & GitHub Row */}
-        <div
-          className="intro-scene-3 absolute inset-0 flex flex-col items-center justify-center"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/10 w-full max-w-2xl">
-            <div className="intro-contact-col opacity-0 sm:px-6 flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/65">
+        {/* 06. Opposing Kinetic Split: Commerce & SaaS */}
+        <div className="mg-s6 invisible absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <div className="mg-split-left text-2xl sm:text-4xl lg:text-5xl font-semibold text-white">
+            E-Commerce &amp; Dropshipping
+          </div>
+          <div className="mg-split-right text-2xl sm:text-4xl lg:text-5xl font-bold text-lavender-glow leading-[1.3]">
+            SaaS • LMS • Inventory ERP
+          </div>
+        </div>
+
+        {/* 07. Signature 3D & Motion */}
+        <div className="mg-s7 invisible absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <span className="text-[11px] font-mono tracking-[0.34em] uppercase text-[#e2c275]">
+            SIGNATURE CRAFT
+          </span>
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white">
+            Three.js 3D <span className="text-lavender-glow">&amp; GSAP Motion</span>
+          </h2>
+        </div>
+
+        {/* 08. Architecture & Speed */}
+        <div className="mg-s8 invisible absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-semibold text-white">
+            MERN Stack • MongoDB Atlas
+          </h2>
+          <p className="text-xs sm:text-sm font-mono tracking-[0.28em] uppercase text-emerald-300/90">
+            Sub-Second Speed • 99+ Core Web Vitals
+          </p>
+        </div>
+
+        {/* 09. Direct Contact Coordinates */}
+        <div className="mg-s9 invisible absolute inset-0 flex flex-col items-center justify-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-0 sm:divide-x sm:divide-white/15 w-full max-w-2xl">
+            <div className="sm:px-6 flex flex-col items-center gap-1">
+              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
                 Phone / WhatsApp
               </span>
               <span className="text-sm sm:text-base font-mono text-white">01768037870</span>
             </div>
-
-            <div className="intro-contact-col opacity-0 sm:px-6 flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/65">
+            <div className="sm:px-6 flex flex-col items-center gap-1">
+              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
                 Email
               </span>
               <span className="text-sm sm:text-base font-mono text-white">
                 akwebdev69@gmail.com
               </span>
             </div>
-
-            <div className="intro-contact-col opacity-0 sm:px-6 flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/65">
+            <div className="sm:px-6 flex flex-col items-center gap-1">
+              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
                 GitHub
               </span>
               <span className="text-sm sm:text-base font-mono text-white">
@@ -244,14 +424,24 @@ export default function IntroSplash({ onComplete }) {
             </div>
           </div>
         </div>
+
+        {/* 10. Finale Portal */}
+        <div className="mg-s10 invisible absolute inset-0 flex flex-col items-center justify-center gap-2">
+          <p className="text-[11px] font-mono tracking-[0.36em] uppercase text-purple-300/80">
+            WELCOME TO
+          </p>
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-lavender-glow leading-[1.3]">
+            Abu Kalam Studio
+          </h2>
+        </div>
       </div>
 
-      {/* Ultra-Thin Bottom Progress Line */}
-      <div className="absolute bottom-10 left-1/2 -translate-x-1/2 w-40">
-        <div className="h-[1px] w-full bg-white/10 overflow-hidden">
+      {/* Bottom 10-Step Progress Bar */}
+      <div className="absolute bottom-9 left-1/2 -translate-x-1/2 w-56 sm:w-72">
+        <div className="h-[1.5px] w-full bg-white/10 overflow-hidden rounded-full">
           <div
             ref={progressBarRef}
-            className="h-full w-full bg-gradient-to-r from-purple-400 via-pink-400 to-purple-300 origin-left scale-x-0"
+            className="h-full w-full bg-gradient-to-r from-[#e2c275] via-purple-400 to-pink-400 origin-left scale-x-0"
           />
         </div>
       </div>
