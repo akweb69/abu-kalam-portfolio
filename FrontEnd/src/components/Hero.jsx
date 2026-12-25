@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Hero3DCanvas from './canvas/Hero3DCanvas';
 import idPhoto from '../assets/abu-kalam-id.jpg';
 import { ArrowUpRight, MapPin, Phone, Mail, Github } from 'lucide-react';
@@ -7,6 +7,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const ANIMATED_WORDS = [
+  'Technology',
+  '3D Experiences',
+  'Scalable SaaS',
+  'Web Innovation',
+];
+
 export default function Hero() {
   const heroRef = useRef(null);
   const leftContentRef = useRef(null);
@@ -14,24 +21,63 @@ export default function Hero() {
   const lanyardRigRef = useRef(null);
   const idCardRef = useRef(null);
   const cardGlareRef = useRef(null);
+  const animatedWordRef = useRef(null);
+  const [wordIndex, setWordIndex] = useState(0);
+
+  // Smooth GSAP Cycling Animated Text for Hero H1
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const el = animatedWordRef.current;
+      if (!el) return;
+      gsap.to(el, {
+        y: -18,
+        opacity: 0,
+        filter: 'blur(6px)',
+        duration: 0.4,
+        ease: 'power2.in',
+        onComplete: () => {
+          setWordIndex((prev) => (prev + 1) % ANIMATED_WORDS.length);
+        },
+      });
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const el = animatedWordRef.current;
+    if (!el) return;
+    gsap.fromTo(
+      el,
+      { y: 18, opacity: 0, filter: 'blur(6px)' },
+      { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out' }
+    );
+  }, [wordIndex]);
 
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
 
     const ctx = gsap.context(() => {
-      // 1. Clean GSAP Staggered Entrance
+      // 1. Clean GSAP Staggered Word & Element Entrance
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
       tl.fromTo(
-        '.hero-anim',
-        { opacity: 0, y: 28 },
-        { opacity: 1, y: 0, duration: 0.95, stagger: 0.12, delay: 0.1 }
-      ).fromTo(
-        lanyardRigRef.current,
-        { opacity: 0, y: -50, rotateZ: -5 },
-        { opacity: 1, y: 0, rotateZ: 0, duration: 1.3, ease: 'elastic.out(1, 0.62)' },
-        0.15
-      );
+        '.hero-word-reveal',
+        { yPercent: 105, opacity: 0 },
+        { yPercent: 0, opacity: 1, duration: 0.9, stagger: 0.08, delay: 0.08 }
+      )
+        .fromTo(
+          '.hero-anim',
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.9, stagger: 0.12 },
+          0.25
+        )
+        .fromTo(
+          lanyardRigRef.current,
+          { opacity: 0, y: -50, rotateZ: -5 },
+          { opacity: 1, y: 0, rotateZ: 0, duration: 1.3, ease: 'elastic.out(1, 0.62)' },
+          0.15
+        );
 
       // 2. Gentle Continuous Pendulum Swing on the Hanging Lanyard Rig
       gsap.to(lanyardRigRef.current, {
@@ -160,10 +206,20 @@ export default function Hero() {
             LEFT SIDE: CLEAN TITLE, SHORT DESCRIPTION & "MAKE A QUOTE" BUTTON
         =================================================================== */}
         <div ref={leftContentRef} className="lg:col-span-7 max-w-2xl">
-          <h1 className="hero-anim text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.025em] text-white leading-[1.07] mb-6">
-            Where Creativity
-            <br />
-            Meets <span className="text-lavender-glow font-bold">Technology</span>
+          <h1 className="text-4xl sm:text-6xl lg:text-[66px] font-semibold tracking-[-0.025em] text-white leading-[1.09] mb-6">
+            <span className="block overflow-hidden">
+              <span className="hero-word-reveal inline-block">Where</span>{' '}
+              <span className="hero-word-reveal inline-block">Creativity</span>
+            </span>
+            <span className="block overflow-hidden">
+              <span className="hero-word-reveal inline-block">Meets</span>{' '}
+              <span
+                ref={animatedWordRef}
+                className="inline-block text-lavender-glow font-bold will-change-transform"
+              >
+                {ANIMATED_WORDS[wordIndex]}
+              </span>
+            </span>
           </h1>
 
           <p className="hero-anim text-base sm:text-lg text-slate-300/85 max-w-xl leading-[1.75] font-normal mb-10">
