@@ -1,0 +1,479 @@
+import React, { useEffect, useRef } from 'react';
+import Hero3DCanvas from './canvas/Hero3DCanvas';
+import idPhoto from '../assets/abu-kalam-id.jpg';
+import { ArrowUpRight, MapPin, Phone, Mail, Github } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function Hero() {
+  const heroRef = useRef(null);
+  const leftContentRef = useRef(null);
+  const quoteBtnRef = useRef(null);
+  const lanyardRigRef = useRef(null);
+  const idCardRef = useRef(null);
+  const cardGlareRef = useRef(null);
+
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const ctx = gsap.context(() => {
+      // 1. Clean GSAP Staggered Entrance
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.fromTo(
+        '.hero-anim',
+        { opacity: 0, y: 28 },
+        { opacity: 1, y: 0, duration: 0.95, stagger: 0.12, delay: 0.1 }
+      ).fromTo(
+        lanyardRigRef.current,
+        { opacity: 0, y: -50, rotateZ: -5 },
+        { opacity: 1, y: 0, rotateZ: 0, duration: 1.3, ease: 'elastic.out(1, 0.62)' },
+        0.15
+      );
+
+      // 2. Gentle Continuous Pendulum Swing on the Hanging Lanyard Rig
+      gsap.to(lanyardRigRef.current, {
+        rotateZ: 1.8,
+        duration: 3.6,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+        transformOrigin: 'top center',
+        delay: 1.2,
+      });
+
+      // 3. Magnetic "Make a Quote" Button Pull
+      const btn = quoteBtnRef.current;
+      let onBtnMove;
+      let onBtnLeave;
+      if (btn) {
+        const bx = gsap.quickTo(btn, 'x', { duration: 0.45, ease: 'power3.out' });
+        const by = gsap.quickTo(btn, 'y', { duration: 0.45, ease: 'power3.out' });
+
+        onBtnMove = (e) => {
+          const rect = btn.getBoundingClientRect();
+          bx((e.clientX - (rect.left + rect.width / 2)) * 0.22);
+          by((e.clientY - (rect.top + rect.height / 2)) * 0.22);
+        };
+        onBtnLeave = () => {
+          bx(0);
+          by(0);
+        };
+
+        btn.addEventListener('mousemove', onBtnMove, { passive: true });
+        btn.addEventListener('mouseleave', onBtnLeave, { passive: true });
+      }
+
+      // 4. Interactive 3D Tilt + Specular Glare on the Hanging ID Card
+      const card = idCardRef.current;
+      const glare = cardGlareRef.current;
+      let onCardMove;
+      let onCardLeave;
+      if (card) {
+        const rx = gsap.quickTo(card, 'rotateX', { duration: 0.5, ease: 'power3.out' });
+        const ry = gsap.quickTo(card, 'rotateY', { duration: 0.5, ease: 'power3.out' });
+        const gx = glare
+          ? gsap.quickTo(glare, 'x', { duration: 0.4, ease: 'power3.out' })
+          : null;
+        const gy = glare
+          ? gsap.quickTo(glare, 'y', { duration: 0.4, ease: 'power3.out' })
+          : null;
+
+        onCardMove = (e) => {
+          const rect = card.getBoundingClientRect();
+          const normX = (e.clientX - rect.left) / rect.width - 0.5;
+          const normY = (e.clientY - rect.top) / rect.height - 0.5;
+          rx(normY * -16);
+          ry(normX * 18);
+          gx?.(normX * 140);
+          gy?.(normY * 140);
+          if (glare) glare.style.opacity = '0.45';
+        };
+
+        onCardLeave = () => {
+          rx(0);
+          ry(0);
+          gx?.(0);
+          gy?.(0);
+          if (glare) glare.style.opacity = '0.12';
+        };
+
+        card.addEventListener('mousemove', onCardMove, { passive: true });
+        card.addEventListener('mouseleave', onCardLeave, { passive: true });
+      }
+
+      // 5. Smooth Scroll-Out Parallax
+      gsap.to('.hero-scroll-layer', {
+        y: -45,
+        opacity: 0.15,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroEl,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      });
+
+      return () => {
+        if (btn && onBtnMove && onBtnLeave) {
+          btn.removeEventListener('mousemove', onBtnMove);
+          btn.removeEventListener('mouseleave', onBtnLeave);
+        }
+        if (card && onCardMove && onCardLeave) {
+          card.removeEventListener('mousemove', onCardMove);
+          card.removeEventListener('mouseleave', onCardLeave);
+        }
+      };
+    }, heroRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section
+      id="home"
+      ref={heroRef}
+      className="relative w-full min-h-screen lg:h-screen lg:min-h-[740px] overflow-hidden bg-[#06050c] flex items-center"
+    >
+      {/* Clean Deep Twilight Atmospheric Backdrop */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 72% 40%, rgba(126, 34, 206, 0.24) 0%, rgba(76, 29, 149, 0.14) 36%, rgba(6, 5, 12, 0.98) 76%)',
+          }}
+        />
+        <div className="absolute top-[12%] right-[14%] w-[480px] h-[480px] rounded-full bg-purple-600/18 blur-[140px]" />
+        <div className="absolute bottom-[6%] left-[10%] w-[520px] h-[300px] rounded-full bg-indigo-700/14 blur-[140px]" />
+      </div>
+
+      {/* Three.js Colorful Micro-Flowers & Delicate Petals */}
+      <Hero3DCanvas />
+
+      {/* Main Clean 2-Column Hero Container */}
+      <div className="hero-scroll-layer relative z-20 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16 pt-28 pb-16 lg:py-0 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        {/* ===================================================================
+            LEFT SIDE: CLEAN TITLE, SHORT DESCRIPTION & "MAKE A QUOTE" BUTTON
+        =================================================================== */}
+        <div ref={leftContentRef} className="lg:col-span-7 max-w-2xl">
+          <h1 className="hero-anim text-4xl sm:text-6xl lg:text-[68px] font-semibold tracking-[-0.025em] text-white leading-[1.07] mb-6">
+            Where Creativity
+            <br />
+            Meets <span className="text-lavender-glow font-bold">Technology</span>
+          </h1>
+
+          <p className="hero-anim text-base sm:text-lg text-slate-300/85 max-w-xl leading-[1.75] font-normal mb-10">
+            I&apos;m <span className="text-white font-medium">Abu Kalam</span>, a Full-Stack
+            Software Engineer crafting ultra-fast E-Commerce, SaaS, and Custom Web
+            Applications—with signature <span className="text-purple-200">3D &amp; GSAP motion</span>{' '}
+            craftsmanship.
+          </p>
+
+          <div className="hero-anim flex items-center">
+            <a
+              ref={quoteBtnRef}
+              href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="group inline-flex items-center gap-4 pl-7 pr-2.5 py-2.5 rounded-full bg-gradient-to-r from-purple-600/85 via-fuchsia-600/80 to-indigo-600/85 hover:from-purple-500 hover:to-pink-500 border border-purple-300/40 backdrop-blur-xl text-white text-xs sm:text-sm font-medium tracking-[0.16em] uppercase transition-all duration-300 shadow-[0_0_45px_rgba(168,85,247,0.35)] hover:shadow-[0_0_65px_rgba(232,121,249,0.55)] will-change-transform"
+            >
+              <span>Make a Quote</span>
+              <span className="w-10 h-10 rounded-full bg-white text-[#090714] flex items-center justify-center shadow-lg group-hover:rotate-45 group-hover:scale-105 transition-all duration-300">
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+            </a>
+          </div>
+        </div>
+
+        {/* ===================================================================
+            RIGHT SIDE: THEME-MATCHED 3D HANGING ID CARD
+        =================================================================== */}
+        <div className="lg:col-span-5 flex justify-center lg:justify-end lg:pt-8">
+          <div
+            ref={lanyardRigRef}
+            className="relative flex flex-col items-center origin-top will-change-transform"
+            style={{ perspective: '1200px' }}
+          >
+            {/* Clean Realistic Lanyard Strap & Matte-Molded Sleeve Clip Passing Through Card Slot */}
+            <svg
+              width="140"
+              height="144"
+              viewBox="0 0 140 144"
+              className="-mt-10 lg:-mt-14 overflow-visible drop-shadow-[0_14px_24px_rgba(0,0,0,0.85)] pointer-events-none select-none z-30"
+              aria-hidden="true"
+            >
+              <defs>
+                {/* Subtle Woven Fabric Pattern */}
+                <pattern
+                  id="wovenFabric"
+                  width="5"
+                  height="5"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(35)"
+                >
+                  <line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+                  <line x1="2.5" y1="0" x2="2.5" y2="5" stroke="rgba(0,0,0,0.32)" strokeWidth="1" />
+                </pattern>
+
+                {/* Strap Depth Gradients */}
+                <linearGradient id="strapBack" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#120b24" />
+                  <stop offset="50%" stopColor="#26174a" />
+                  <stop offset="100%" stopColor="#0f091f" />
+                </linearGradient>
+                <linearGradient id="strapFront" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#191032" />
+                  <stop offset="50%" stopColor="#342063" />
+                  <stop offset="100%" stopColor="#150d2b" />
+                </linearGradient>
+
+                {/* Top Fade Mask */}
+                <linearGradient id="ribbonFadeTop" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="white" stopOpacity="0" />
+                  <stop offset="28%" stopColor="white" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="white" stopOpacity="1" />
+                </linearGradient>
+                <mask id="ribbonTopMask">
+                  <rect x="0" y="-40" width="140" height="176" fill="url(#ribbonFadeTop)" />
+                </mask>
+
+                {/* Matte 3D Molded Clip Shading (Matches website cosmic-violet/slate theme) */}
+                <linearGradient id="clipSleeveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#1b1433" />
+                  <stop offset="25%" stopColor="#34285c" />
+                  <stop offset="55%" stopColor="#433575" />
+                  <stop offset="85%" stopColor="#271d47" />
+                  <stop offset="100%" stopColor="#140e26" />
+                </linearGradient>
+                <linearGradient id="clipTongueGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="#18122e" />
+                  <stop offset="30%" stopColor="#2f2454" />
+                  <stop offset="60%" stopColor="#3c2f69" />
+                  <stop offset="100%" stopColor="#140e26" />
+                </linearGradient>
+              </defs>
+
+              {/* Overlapping Clean Lanyard Straps */}
+              <g mask="url(#ribbonTopMask)">
+                {/* Back Strap (slightly offset left) */}
+                <polygon
+                  points="52,-30 74,-30 81,56 59,56"
+                  fill="url(#strapBack)"
+                />
+                <polygon
+                  points="52,-30 74,-30 81,56 59,56"
+                  fill="url(#wovenFabric)"
+                />
+
+                {/* Front Vertical Strap */}
+                <rect
+                  x="60"
+                  y="-30"
+                  width="22"
+                  height="88"
+                  fill="url(#strapFront)"
+                  stroke="rgba(192,132,252,0.22)"
+                  strokeWidth="0.6"
+                />
+                <rect x="60" y="-30" width="22" height="88" fill="url(#wovenFabric)" />
+              </g>
+
+              {/* 1. Matte-Molded Upper Sleeve Collar */}
+              <rect
+                x="55"
+                y="54"
+                width="30"
+                height="34"
+                rx="4"
+                fill="url(#clipSleeveGrad)"
+                stroke="rgba(192,132,252,0.28)"
+                strokeWidth="0.8"
+              />
+              {/* Subtle Top Lip Specular Highlight */}
+              <line
+                x1="57"
+                y1="55.5"
+                x2="83"
+                y2="55.5"
+                stroke="rgba(233,213,255,0.35)"
+                strokeWidth="0.9"
+                strokeLinecap="round"
+              />
+
+              {/* 2. Subtle Waist Groove */}
+              <rect
+                x="57.5"
+                y="87"
+                width="25"
+                height="4"
+                rx="1.5"
+                fill="#110b22"
+                stroke="rgba(192,132,252,0.2)"
+                strokeWidth="0.5"
+              />
+
+              {/* 3. Tapered Rounded-Paddle Snap Clip Passing Over Top Edge & Into Card Slot */}
+              <path
+                d="M58 90.5
+                   L82 90.5
+                   L83 106
+                   C83 118, 79 134, 77.5 138.5
+                   C76.2 141.5, 63.8 141.5, 62.5 138.5
+                   C61 134, 57 118, 57 106 Z"
+                fill="url(#clipTongueGrad)"
+                stroke="rgba(192,132,252,0.32)"
+                strokeWidth="0.8"
+              />
+              {/* Subtle Center Ridge Highlight on Paddle */}
+              <path
+                d="M65 94 L65 133"
+                stroke="rgba(233,213,255,0.18)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {/* Cosmic-Violet & Brushed-Gold 3D ID Card (-mt-8 so clip passes INSIDE the slot hole) */}
+            <div
+              ref={idCardRef}
+              className="relative z-10 -mt-8 w-[324px] sm:w-[356px] rounded-[26px] p-5 sm:p-6 bg-gradient-to-br from-[#191130]/95 via-[#0e091d]/96 to-[#070510]/98 border border-purple-300/30 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.92),0_0_70px_rgba(168,85,247,0.26),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-2xl overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
+              style={{ transformStyle: 'preserve-3d' }}
+            >
+              {/* Inner Atmospheric Purple-Pink Radial Glow */}
+              <div
+                className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-purple-500/20 blur-[70px]"
+                aria-hidden="true"
+              />
+
+              {/* Subtle Specular Glare Overlay */}
+              <div
+                ref={cardGlareRef}
+                className="pointer-events-none absolute -inset-24 rounded-full opacity-15 blur-2xl transition-opacity duration-300"
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(233,213,255,0.42) 0%, rgba(192,132,252,0.22) 45%, transparent 70%)',
+                }}
+                aria-hidden="true"
+              />
+
+              {/* Top Slot Punch */}
+              <div className="relative z-10 w-12 h-2.5 rounded-full bg-[#06050c] border border-purple-300/25 mx-auto -mt-1 mb-5 shadow-inner" />
+
+              {/* Circular Lavender-Gold Metallic Bezel Portrait */}
+              <div className="relative z-10 w-32 h-32 mx-auto mb-4">
+                <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-purple-500/35 via-fuchsia-500/25 to-amber-300/25 blur-lg" />
+                <div className="relative w-full h-full rounded-full p-[3px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-[0_12px_35px_rgba(168,85,247,0.4)]">
+                  <div className="w-full h-full rounded-full overflow-hidden bg-[#120b24] ring-2 ring-[#0b0718]">
+                    <img
+                      src={idPhoto}
+                      alt="Abu Kalam — Full-Stack Software Engineer"
+                      className="w-full h-full object-cover object-top scale-105"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Name, Title & Location */}
+              <div className="relative z-10 text-center mb-5">
+                <h2 className="text-2xl font-bold text-white tracking-tight">Abu Kalam</h2>
+                <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-lavender-glow font-semibold mt-1">
+                  FULL-STACK SOFTWARE ENGINEER
+                </p>
+                <div className="inline-flex items-center justify-center gap-1.5 text-xs text-purple-200/75 mt-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-pink-400" />
+                  <span>Dhaka, Bangladesh</span>
+                </div>
+              </div>
+
+              {/* Clean Borderless Contact Info (Left) & WhatsApp QR Code (Right) */}
+              <div className="relative z-10 pt-4 border-t border-purple-300/10 flex items-center justify-between gap-3">
+                {/* Left: Phone, Email, GitHub */}
+                <div className="space-y-2.5 text-[11px] font-mono min-w-0 flex-1">
+                  <a
+                    href="tel:+8801768037870"
+                    className="flex items-center gap-2.5 text-slate-200 hover:text-white transition truncate"
+                    title="Call / WhatsApp / Telegram: 01768037870"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-purple-300 shrink-0" />
+                    <span className="truncate">01768037870</span>
+                  </a>
+
+                  <a
+                    href="mailto:akwebdev69@gmail.com"
+                    className="flex items-center gap-2.5 text-slate-200 hover:text-white transition truncate"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-pink-300 shrink-0" />
+                    <span className="truncate">akwebdev69@gmail.com</span>
+                  </a>
+
+                  <a
+                    href="https://github.com/akweb69"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2.5 text-slate-200 hover:text-white transition truncate"
+                  >
+                    <Github className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
+                    <span className="truncate">github.com/akweb69</span>
+                  </a>
+                </div>
+
+                {/* Right: WhatsApp QR Code ("SCAN TO CHAT") */}
+                <a
+                  href="https://wa.me/8801768037870"
+                  target="_blank"
+                  rel="noreferrer"
+                  title="Scan or click to chat on WhatsApp (01768037870)"
+                  className="shrink-0 group text-center"
+                >
+                  <div className="w-16 h-16 bg-white rounded-lg p-1 flex items-center justify-center">
+                    <img
+                      src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://wa.me/8801768037870"
+                      alt="WhatsApp QR Code"
+                      className="w-full h-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="text-[7px] font-mono tracking-[0.14em] uppercase text-purple-200/75 mt-1.5 group-hover:text-emerald-300 transition">
+                    SCAN TO CHAT
+                  </div>
+                </a>
+              </div>
+
+              {/* Bottom ID Footer Strip */}
+              <div className="relative z-10 mt-4 pt-3 border-t border-purple-300/10 flex items-center justify-between text-[10px] font-mono tracking-[0.2em] text-purple-200/55 uppercase">
+                <span>ID // AK-2026</span>
+                <span className="inline-flex items-center gap-1.5 text-[#e2c275]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  VERIFIED
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom-Left: Minimal Scroll Indicator */}
+      <a
+        href="#process"
+        onClick={(e) => {
+          e.preventDefault();
+          document.querySelector('#process')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+        className="hidden sm:inline-flex items-center gap-3.5 absolute bottom-8 left-6 sm:left-10 lg:left-16 z-20 group"
+      >
+        <span className="relative w-5 h-8 rounded-full border border-purple-300/35 flex items-start justify-center p-1 group-hover:border-purple-300/80 transition-colors">
+          <span className="w-1 h-2 rounded-full bg-purple-300 animate-bounce" />
+        </span>
+        <span className="text-[10px] font-mono tracking-[0.34em] uppercase text-white/60 group-hover:text-white transition-colors">
+          SCROLL TO EXPLORE
+        </span>
+      </a>
+    </section>
+  );
+}

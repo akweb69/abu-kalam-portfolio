@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: auto; /* Managed by Lenis smooth scroll */
+    background-color: #06050c;
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    background-color: #06050c;
+    overflow-x: hidden;
+    selection-background-color: #a855f7;
+    selection-color: #ffffff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #06050c;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2e1d4a;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a855f7;
+  }
+}
+
+/* Lenis smooth scroll essential rules */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* Subtle cinematic film grain */
+.bg-film-grain {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Feathered Left-Side Atmospheric Shadow (No rectangular box edge) */
+.hero-feathered-shadow {
+  background: radial-gradient(
+    ellipse 85% 90% at 18% 50%,
+    rgba(5, 4, 12, 0.88) 0%,
+    rgba(6, 5, 15, 0.68) 38%,
+    rgba(6, 5, 15, 0.25) 68%,
+    rgba(6, 5, 15, 0) 100%
+  );
+}
+
+/* Cinematic Glass Cards */
+.cinematic-card {
+  background: linear-gradient(
+    145deg,
+    rgba(19, 14, 36, 0.65) 0%,
+    rgba(10, 8, 22, 0.45) 100%
+  );
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(192, 132, 252, 0.14);
+  box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+}
+
+.cinematic-card:hover {
+  border-color: rgba(192, 132, 252, 0.38);
+  box-shadow: 0 25px 70px -12px rgba(168, 85, 247, 0.22),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Lavender / Purple Accent Typography */
+.text-lavender-glow {
+  background: linear-gradient(135deg, #e9d5ff 0%, #c084fc 45%, #f472b6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 25px rgba(192, 132, 252, 0.25));
+}
+
+/* Vertical writing mode for right-side indicator */
+.writing-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+}
