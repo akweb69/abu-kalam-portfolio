@@ -3,14 +3,12 @@ import gsap from 'gsap';
 import logoImg from '../assets/abu-kalam-nav-logo.webp';
 import idPhoto from '../assets/abu-kalam-id.jpg';
 
-const TOTAL_SCENES = 10;
-
 export default function IntroSplash({ onComplete }) {
   const overlayRef = useRef(null);
+  const loaderRef = useRef(null);
   const progressBarRef = useRef(null);
-  const counterRef = useRef(null);
   const tlRef = useRef(null);
-  const [sceneNum, setSceneNum] = useState(1);
+  const [isReady, setIsReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
 
   const handleSkip = () => {
@@ -28,15 +26,68 @@ export default function IntroSplash({ onComplete }) {
     });
   };
 
+  // Phase 1: Minimal Professional Preloader — waits for fonts, images & paint readiness
+  // so that NO intro scene or transition is ever clipped or dropped on cold load.
   useEffect(() => {
-    const overlay = overlayRef.current;
-    if (!overlay) return;
-
+    let cancelled = false;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    const preloadImage = (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          if (img.decode) {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+        img.onerror = resolve;
+        img.src = src;
+      });
+
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 750));
+    const fontsReady = document.fonts?.ready || Promise.resolve();
+
+    Promise.all([
+      minDelay,
+      fontsReady,
+      preloadImage(logoImg),
+      preloadImage(idPhoto),
+    ]).then(() => {
+      if (cancelled) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!cancelled) setIsReady(true);
+        });
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      document.body.style.overflow = prevOverflow;
+    };
+  }, []);
+
+  // Phase 2: 10-Scene GSAP Motion Graphics Timeline (starts only after preloader is ready)
+  useEffect(() => {
+    if (!isReady) return;
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+
     const ctx = gsap.context(() => {
-      // Ambient background motion graphics loop
+      // Fade out minimal preloader smoothly before Scene 01
+      if (loaderRef.current) {
+        gsap.to(loaderRef.current, {
+          autoAlpha: 0,
+          scale: 0.94,
+          duration: 0.35,
+          ease: 'power2.inOut',
+        });
+      }
+
+      // Continuous subtle background motion graphics rings
       gsap.to('.mg-orbit-slow', {
         rotation: 360,
         duration: 28,
@@ -53,6 +104,7 @@ export default function IntroSplash({ onComplete }) {
       });
 
       const tl = gsap.timeline({
+        delay: 0.25,
         onComplete: () => {
           setDismissed(true);
           onComplete?.();
@@ -60,13 +112,11 @@ export default function IntroSplash({ onComplete }) {
       });
       tlRef.current = tl;
 
-      // Global timeline progress bar (~11.6s)
-      tl.to(progressBarRef.current, { scaleX: 1, duration: 11.2, ease: 'none' }, 0);
+      // Global subtle hairline progress bar (~11.4s)
+      tl.to(progressBarRef.current, { scaleX: 1, duration: 11.1, ease: 'none' }, 0);
 
-      // Helper to transition a scene in and out smoothly
+      // Helper for smooth scene transitions
       const addScene = (selector, start, duration, enterVars, exitVars) => {
-        const idx = parseInt(selector.replace('.mg-s', ''), 10);
-        tl.call(() => setSceneNum(idx), null, start);
         tl.fromTo(
           selector,
           { autoAlpha: 0, ...enterVars.from },
@@ -99,7 +149,6 @@ export default function IntroSplash({ onComplete }) {
       );
 
       // 03. 3D Kinetic Name: ABU KALAM (2.35s - 3.55s)
-      tl.call(() => setSceneNum(3), null, 2.35);
       tl.set('.mg-s3', { autoAlpha: 1 }, 2.35);
       tl.fromTo(
         '.mg-name-char',
@@ -121,7 +170,7 @@ export default function IntroSplash({ onComplete }) {
         3.15
       );
 
-      // 04. Primary Designation: Full-Stack Software Engineer (3.55s - 4.75s)
+      // 04. Primary Designation: Full-Stack Architect (3.55s - 4.75s)
       addScene(
         '.mg-s4',
         3.55,
@@ -130,33 +179,16 @@ export default function IntroSplash({ onComplete }) {
         { y: -28, rotateX: 30 }
       );
 
-      // 05. Dynamic Counter: 105+ Production Builds (4.75s - 5.95s)
-      const countObj = { val: 0 };
-      tl.call(() => setSceneNum(5), null, 4.75);
-      tl.fromTo(
+      // 05. 105+ Production Websites Statement (4.75s - 5.95s)
+      addScene(
         '.mg-s5',
-        { autoAlpha: 0, scale: 0.88 },
-        { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'expo.out' },
-        4.75
+        4.75,
+        1.2,
+        { from: { scale: 0.88, y: 20 }, to: { scale: 1, y: 0 } },
+        { scale: 1.06, y: -20 }
       );
-      tl.to(
-        countObj,
-        {
-          val: 105,
-          duration: 0.75,
-          ease: 'power2.out',
-          onUpdate: () => {
-            if (counterRef.current) {
-              counterRef.current.textContent = `${Math.round(countObj.val)}+`;
-            }
-          },
-        },
-        4.8
-      );
-      tl.to('.mg-s5', { autoAlpha: 0, scale: 1.08, duration: 0.4, ease: 'power3.in' }, 5.55);
 
-      // 06. Opposing Kinetic Split: E-Commerce × SaaS × Dropshipping (5.95s - 7.1s)
-      tl.call(() => setSceneNum(6), null, 5.95);
+      // 06. Opposing Kinetic Split: Commerce & SaaS (5.95s - 7.1s)
       tl.set('.mg-s6', { autoAlpha: 1 }, 5.95);
       tl.fromTo(
         '.mg-split-left',
@@ -172,7 +204,7 @@ export default function IntroSplash({ onComplete }) {
         )
         .to('.mg-s6', { autoAlpha: 0, y: -22, duration: 0.4, ease: 'power3.in' }, 6.7);
 
-      // 07. Signature 3D & GSAP Motion Spotlight (7.1s - 8.25s)
+      // 07. Signature 3D & Motion Spotlight (7.1s - 8.25s)
       addScene(
         '.mg-s7',
         7.1,
@@ -200,7 +232,6 @@ export default function IntroSplash({ onComplete }) {
       );
 
       // 10. Finale & Smooth Portal Transition to Hero (10.65s - 11.75s)
-      tl.call(() => setSceneNum(10), null, 10.65);
       tl.fromTo(
         '.mg-s10',
         { autoAlpha: 0, scale: 0.9 },
@@ -219,10 +250,9 @@ export default function IntroSplash({ onComplete }) {
     }, overlayRef);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
       ctx.revert();
     };
-  }, [onComplete]);
+  }, [isReady, onComplete]);
 
   return (
     <div
@@ -239,7 +269,6 @@ export default function IntroSplash({ onComplete }) {
               'radial-gradient(circle at 50% 50%, rgba(126, 34, 206, 0.18) 0%, rgba(6, 5, 12, 0.98) 68%)',
           }}
         />
-        {/* Rotating Architectural Rings */}
         <svg
           viewBox="0 0 600 600"
           className="mg-orbit-slow w-[540px] sm:w-[700px] h-auto opacity-20"
@@ -284,18 +313,28 @@ export default function IntroSplash({ onComplete }) {
         </svg>
       </div>
 
-      {/* Top Bar: Live Scene Counter (Left) + Skip Button (Right) */}
-      <div className="absolute top-6 left-6 right-6 sm:top-8 sm:left-12 sm:right-12 z-30 flex items-center justify-between">
-        <span className="text-[11px] font-mono tracking-[0.28em] uppercase text-purple-200/65">
-          {String(sceneNum).padStart(2, '0')} / {TOTAL_SCENES}
+      {/* Minimal Top-Right Skip Control (No counter clutter) */}
+      <button
+        type="button"
+        onClick={handleSkip}
+        className="absolute top-6 right-6 sm:top-8 sm:right-12 z-30 text-[11px] font-mono tracking-[0.26em] uppercase text-white/55 hover:text-white transition-colors"
+      >
+        Skip Intro →
+      </button>
+
+      {/* Minimal Professional Preloader (Shown until assets & fonts are 100% ready) */}
+      <div
+        ref={loaderRef}
+        className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 pointer-events-none"
+      >
+        <div className="relative w-11 h-11 flex items-center justify-center">
+          <div className="absolute inset-0 rounded-full border border-purple-400/20" />
+          <div className="w-11 h-11 rounded-full border border-transparent border-t-purple-300 border-r-[#e2c275] animate-spin" />
+          <div className="w-1.5 h-1.5 rounded-full bg-purple-300 animate-pulse" />
+        </div>
+        <span className="text-[10px] font-mono tracking-[0.36em] uppercase text-purple-200/70">
+          Loading Experience
         </span>
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="text-[11px] font-mono tracking-[0.26em] uppercase text-white/55 hover:text-white transition-colors"
-        >
-          Skip Intro →
-        </button>
       </div>
 
       {/* Center 10-Scene Motion Graphics Stage */}
@@ -354,13 +393,10 @@ export default function IntroSplash({ onComplete }) {
           <div className="w-20 h-[1px] bg-gradient-to-r from-transparent via-purple-400 to-transparent mt-1" />
         </div>
 
-        {/* 05. Dynamic 105+ Projects Counter */}
+        {/* 05. 105+ Production Websites Statement */}
         <div className="mg-s5 invisible absolute inset-0 flex flex-col items-center justify-center">
-          <span
-            ref={counterRef}
-            className="text-6xl sm:text-8xl font-bold text-lavender-glow leading-none"
-          >
-            0+
+          <span className="text-6xl sm:text-8xl font-bold text-lavender-glow leading-none">
+            105+
           </span>
           <p className="mt-3 text-xs sm:text-sm font-mono tracking-[0.32em] uppercase text-slate-300/80">
             Production Websites &amp; Systems
@@ -436,7 +472,7 @@ export default function IntroSplash({ onComplete }) {
         </div>
       </div>
 
-      {/* Bottom 10-Step Progress Bar */}
+      {/* Bottom Hairline Progress */}
       <div className="absolute bottom-9 left-1/2 -translate-x-1/2 w-56 sm:w-72">
         <div className="h-[1.5px] w-full bg-white/10 overflow-hidden rounded-full">
           <div
