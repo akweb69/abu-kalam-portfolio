@@ -119,8 +119,8 @@ export default function IntroSplash({ onComplete }) {
       });
       tlRef.current = tl;
 
-      // Smooth 16.5s total progress bar
-      tl.to(progressBarRef.current, { scaleX: 1, duration: 16.2, ease: 'none' }, 0);
+      // Smooth 17.3s total progress bar
+      tl.to(progressBarRef.current, { scaleX: 1, duration: 17.0, ease: 'none' }, 0);
 
       // 01. Horizontal Light-Wipe + Typed Tagline (0.05s - 1.6s)
       tl.set('.mg-s1', { autoAlpha: 1 }, 0.05)
@@ -152,7 +152,7 @@ export default function IntroSplash({ onComplete }) {
         )
         .to('.mg-s2', { autoAlpha: 0, rotateY: 50, z: -70, duration: 0.35, ease: 'power3.in' }, 2.95);
 
-      // 03. 3D Per-Character Domino Flip (ABU KALAM) + Typed Role (3.25s - 4.9s)
+      // 03. FIXED: 3D Per-Character Domino Flip (ABU KALAM) + Typed Role with Generous 1.1s Hold (3.25s - 5.75s)
       tl.set('.mg-s3', { autoAlpha: 1 }, 3.25)
         .fromTo(
           '.mg-name-char',
@@ -162,7 +162,7 @@ export default function IntroSplash({ onComplete }) {
             z: 0,
             rotateX: 0,
             opacity: 1,
-            duration: 0.6,
+            duration: 0.65,
             stagger: 0.032,
             ease: 'back.out(1.4)',
             transformOrigin: '50% 50% -20px',
@@ -171,64 +171,64 @@ export default function IntroSplash({ onComplete }) {
         )
         .to(
           '.mg-s3-type',
-          { text: { value: 'Software Engineer & Creative Technologist', delimiter: '' }, duration: 0.7, ease: 'none' },
+          { text: { value: 'Software Engineer & Creative Technologist', delimiter: '' }, duration: 0.75, ease: 'none' },
           3.6
         )
-        .to('.mg-s3', { autoAlpha: 0, rotateX: 30, y: -24, duration: 0.35, ease: 'power3.in' }, 4.6);
+        .to('.mg-s3', { autoAlpha: 0, rotateX: 25, y: -22, duration: 0.4, ease: 'power3.in' }, 5.35);
 
-      // 04. FIXED: 3D Z-Depth Zoom + Golden Line + Typed Subline with Generous Hold (4.9s - 6.65s)
-      tl.set('.mg-s4', { autoAlpha: 1 }, 4.9)
+      // 04. 3D Z-Depth Zoom + Golden Line + Typed Subline (5.75s - 7.5s)
+      tl.set('.mg-s4', { autoAlpha: 1 }, 5.75)
         .fromTo(
           '.mg-s4-title',
           { scale: 1.24, z: 60, opacity: 0, filter: 'blur(5px)', letterSpacing: '0.12em' },
           { scale: 1, z: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '-0.02em', duration: 0.6, ease: 'expo.out' },
-          4.9
+          5.75
         )
         .fromTo(
           '.mg-s4-line',
           { scaleX: 0 },
           { scaleX: 1, duration: 0.5, ease: 'expo.out' },
-          5.15
+          6.0
         )
         .to(
           '.mg-s4-type',
           { text: { value: 'Scalable Architecture • Clean Engineering', delimiter: '' }, duration: 0.7, ease: 'none' },
-          5.25
+          6.1
         )
-        .to('.mg-s4', { autoAlpha: 0, scale: 0.9, z: -60, duration: 0.38, ease: 'power3.in' }, 6.3);
+        .to('.mg-s4', { autoAlpha: 0, scale: 0.9, z: -60, duration: 0.38, ease: 'power3.in' }, 7.15);
 
-      // 05. 3D Elastic Pop (105+) + Typed Impact Line (6.65s - 8.3s)
-      tl.set('.mg-s5', { autoAlpha: 1 }, 6.65)
+      // 05. 3D Elastic Pop (105+) + Typed Impact Line (7.5s - 9.15s)
+      tl.set('.mg-s5', { autoAlpha: 1 }, 7.5)
         .fromTo(
           '.mg-s5-num',
           { scale: 0.4, rotateZ: -10, z: -100, opacity: 0 },
           { scale: 1, rotateZ: 0, z: 0, opacity: 1, duration: 0.75, ease: 'elastic.out(1, 0.55)' },
-          6.65
+          7.5
         )
         .to(
           '.mg-s5-type',
           { text: { value: 'Production Websites & Enterprise Systems', delimiter: '' }, duration: 0.7, ease: 'none' },
-          6.95
+          7.8
         )
-        .to('.mg-s5', { autoAlpha: 0, y: 24, scale: 1.06, duration: 0.35, ease: 'power3.in' }, 8.0);
+        .to('.mg-s5', { autoAlpha: 0, y: 24, scale: 1.06, duration: 0.35, ease: 'power3.in' }, 8.85);
 
-      // 06. Opposing 3D Yaw Shear + Typed Second Line (8.3s - 9.95s)
-      tl.set('.mg-s6', { autoAlpha: 1 }, 8.3)
+      // 06. Opposing 3D Yaw Shear + Typed Second Line (9.15s - 10.8s)
+      tl.set('.mg-s6', { autoAlpha: 1 }, 9.15)
         .fromTo(
           '.mg-s6-left',
           { x: -95, rotateY: 24, opacity: 0 },
           { x: 0, rotateY: 0, opacity: 1, duration: 0.6, ease: 'expo.out' },
-          8.3
+          9.15
         )
         .to(
           '.mg-s6-type',
           { text: { value: 'LMS Portals • Inventory ERP • FinTech', delimiter: '' }, duration: 0.75, ease: 'none' },
-          8.55
+          9.4
         )
-        .to('.mg-s6', { autoAlpha: 0, y: -22, duration: 0.35, ease: 'power3.in' }, 9.65);
+        .to('.mg-s6', { autoAlpha: 0, y: -22, duration: 0.35, ease: 'power3.in' }, 10.5);
 
-      // 07. Alternating 3D Per-Word Spiral Tilt + Typed Craft Subline (9.95s - 11.6s)
-      tl.set('.mg-s7', { autoAlpha: 1 }, 9.95)
+      // 07. Alternating 3D Per-Word Spiral Tilt + Typed Craft Subline (10.8s - 12.45s)
+      tl.set('.mg-s7', { autoAlpha: 1 }, 10.8)
         .fromTo(
           '.mg-s7-word',
           {
@@ -246,49 +246,49 @@ export default function IntroSplash({ onComplete }) {
             stagger: 0.08,
             ease: 'back.out(1.5)',
           },
-          9.95
+          10.8
         )
         .to(
           '.mg-s7-type',
           { text: { value: 'Interactive WebGL & 60 FPS Choreography', delimiter: '' }, duration: 0.7, ease: 'none' },
-          10.3
+          11.15
         )
-        .to('.mg-s7', { autoAlpha: 0, rotateX: -24, z: -70, duration: 0.35, ease: 'power3.in' }, 11.3);
+        .to('.mg-s7', { autoAlpha: 0, rotateX: -24, z: -70, duration: 0.35, ease: 'power3.in' }, 12.15);
 
-      // 08. Vertical Curtain Clip-Mask + Focus Sweep (11.6s - 13.15s)
-      tl.set('.mg-s8', { autoAlpha: 1 }, 11.6)
+      // 08. Vertical Curtain Clip-Mask + Focus Sweep (12.45s - 14.0s)
+      tl.set('.mg-s8', { autoAlpha: 1 }, 12.45)
         .fromTo(
           '.mg-s8-title',
           { clipPath: 'inset(100% 0 0 0)', y: 24, opacity: 0 },
           { clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' },
-          11.6
+          12.45
         )
         .to(
           '.mg-s8-type',
           { text: { value: 'Sub-Second Speed • 99+ Core Web Vitals', delimiter: '' }, duration: 0.7, ease: 'none' },
-          11.9
+          12.75
         )
-        .to('.mg-s8', { autoAlpha: 0, clipPath: 'inset(0 0 100% 0)', duration: 0.35, ease: 'power3.in' }, 12.85);
+        .to('.mg-s8', { autoAlpha: 0, clipPath: 'inset(0 0 100% 0)', duration: 0.35, ease: 'power3.in' }, 13.7);
 
-      // 09. 3D Book-Leaf Hinge Flip + Typed Contact Values (13.15s - 14.85s)
-      tl.set('.mg-s9', { autoAlpha: 1 }, 13.15)
+      // 09. 3D Book-Leaf Hinge Flip + Typed Contact Values (14.0s - 15.7s)
+      tl.set('.mg-s9', { autoAlpha: 1 }, 14.0)
         .fromTo(
           '.mg-s9-col',
           { rotateY: -75, opacity: 0, transformOrigin: 'left center' },
           { rotateY: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: 'back.out(1.2)' },
-          13.15
+          14.0
         )
-        .to('.mg-s9-phone', { text: { value: '01768037870', delimiter: '' }, duration: 0.55, ease: 'none' }, 13.35)
-        .to('.mg-s9-email', { text: { value: 'akwebdev69@gmail.com', delimiter: '' }, duration: 0.65, ease: 'none' }, 13.45)
-        .to('.mg-s9-git', { text: { value: 'github.com/akweb69', delimiter: '' }, duration: 0.6, ease: 'none' }, 13.55)
-        .to('.mg-s9', { autoAlpha: 0, y: -20, duration: 0.35, ease: 'power3.in' }, 14.55);
+        .to('.mg-s9-phone', { text: { value: '01768037870', delimiter: '' }, duration: 0.55, ease: 'none' }, 14.2)
+        .to('.mg-s9-email', { text: { value: 'akwebdev69@gmail.com', delimiter: '' }, duration: 0.65, ease: 'none' }, 14.3)
+        .to('.mg-s9-git', { text: { value: 'github.com/akweb69', delimiter: '' }, duration: 0.6, ease: 'none' }, 14.4)
+        .to('.mg-s9', { autoAlpha: 0, y: -20, duration: 0.35, ease: 'power3.in' }, 15.4);
 
-      // 10. GSAP Typewriter Finale + 3D Portal Zoom Into Hero (14.85s - 16.45s)
-      tl.set('.mg-s10', { autoAlpha: 1 }, 14.85)
+      // 10. GSAP Typewriter Finale + 3D Portal Zoom Into Hero (15.7s - 17.3s)
+      tl.set('.mg-s10', { autoAlpha: 1 }, 15.7)
         .to(
           '.mg-s10-type',
           { text: { value: "Let's Build Something Extraordinary", delimiter: '' }, duration: 0.85, ease: 'none' },
-          14.9
+          15.75
         )
         .to(
           overlay,
@@ -298,7 +298,7 @@ export default function IntroSplash({ onComplete }) {
             duration: 0.6,
             ease: 'power3.inOut',
           },
-          15.9
+          16.75
         );
     }, overlayRef);
 
