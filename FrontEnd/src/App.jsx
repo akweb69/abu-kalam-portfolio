@@ -1,8 +1,9 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+import IntroSplash from './components/IntroSplash';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CreativeProcess from './components/CreativeProcess';
@@ -13,6 +14,8 @@ import Footer from './components/Footer';
 gsap.registerPlugin(ScrollTrigger);
 
 export default function App() {
+  const [showIntro, setShowIntro] = useState(true);
+
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.25,
@@ -41,21 +44,24 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#06050c] text-slate-100 bg-film-grain selection:bg-purple-500 selection:text-white antialiased overflow-x-hidden">
+      {/* Full-Screen 3D GSAP Intro Sequence (~6.5s, auto-transitions to Hero) */}
+      {showIntro && <IntroSplash onComplete={() => setShowIntro(false)} />}
+
       {/* Minimal Cinematic Navigation */}
       <Navbar />
 
       {/* 5-Scene Seamless Portfolio Experience */}
       <main>
-        {/* 01. Full-Screen 100vh Hero + 260px Cursor-Following Reveal */}
+        {/* 01. Full-Screen 100vh Hero + 3D Hanging ID Card */}
         <Hero />
 
         {/* 02. Creative Process — 5-Step Vertical Journey */}
         <CreativeProcess />
 
-        {/* 03. Selected Works — "Things I've Brought to Life" */}
+        {/* 03. Selected Works — 105+ Projects */}
         <Projects />
 
-        {/* 04. Experiments — "AI / 3D / Motion / Web" */}
+        {/* 04. Start Your Project — 3D Interactive Project Builder & Contact */}
         <Experiments />
       </main>
 
