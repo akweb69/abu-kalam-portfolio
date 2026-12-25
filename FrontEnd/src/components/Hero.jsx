@@ -21,6 +21,7 @@ export default function Hero() {
   const lanyardRigRef = useRef(null);
   const idCardRef = useRef(null);
   const cardGlareRef = useRef(null);
+  const cardFoilRef = useRef(null);
   const animatedWordRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
 
@@ -111,7 +112,7 @@ export default function Hero() {
         );
 
       // 2. Gentle Continuous Pendulum Swing on the Hanging Lanyard Rig
-      gsap.to(lanyardRigRef.current, {
+      const pendulumTween = gsap.to(lanyardRigRef.current, {
         rotateZ: 1.8,
         duration: 3.6,
         repeat: -1,
@@ -143,30 +144,53 @@ export default function Hero() {
         btn.addEventListener('mouseleave', onBtnLeave, { passive: true });
       }
 
-      // 4. Interactive 3D Tilt + Specular Glare on the Hanging ID Card
+      // 4. Premium 3D Hover Tilt, Depth Elevation, Holographic Foil & Swivel on ID Card
       const card = idCardRef.current;
       const glare = cardGlareRef.current;
+      const foil = cardFoilRef.current;
+      const rig = lanyardRigRef.current;
+      let onCardEnter;
       let onCardMove;
       let onCardLeave;
+
       if (card) {
-        const rx = gsap.quickTo(card, 'rotateX', { duration: 0.5, ease: 'power3.out' });
-        const ry = gsap.quickTo(card, 'rotateY', { duration: 0.5, ease: 'power3.out' });
+        const rx = gsap.quickTo(card, 'rotateX', { duration: 0.42, ease: 'power3.out' });
+        const ry = gsap.quickTo(card, 'rotateY', { duration: 0.42, ease: 'power3.out' });
+        const rzRig = rig
+          ? gsap.quickTo(rig, 'rotateZ', { duration: 0.55, ease: 'power3.out' })
+          : null;
         const gx = glare
-          ? gsap.quickTo(glare, 'x', { duration: 0.4, ease: 'power3.out' })
+          ? gsap.quickTo(glare, 'x', { duration: 0.35, ease: 'power3.out' })
           : null;
         const gy = glare
-          ? gsap.quickTo(glare, 'y', { duration: 0.4, ease: 'power3.out' })
+          ? gsap.quickTo(glare, 'y', { duration: 0.35, ease: 'power3.out' })
           : null;
+        const fx = foil
+          ? gsap.quickTo(foil, 'xPercent', { duration: 0.4, ease: 'power3.out' })
+          : null;
+
+        onCardEnter = () => {
+          pendulumTween.pause();
+          gsap.to(card, {
+            scale: 1.045,
+            z: 28,
+            duration: 0.45,
+            ease: 'power3.out',
+          });
+          if (glare) gsap.to(glare, { opacity: 0.65, duration: 0.3 });
+          if (foil) gsap.to(foil, { opacity: 0.55, duration: 0.35 });
+        };
 
         onCardMove = (e) => {
           const rect = card.getBoundingClientRect();
           const normX = (e.clientX - rect.left) / rect.width - 0.5;
           const normY = (e.clientY - rect.top) / rect.height - 0.5;
-          rx(normY * -16);
-          ry(normX * 18);
-          gx?.(normX * 140);
-          gy?.(normY * 140);
-          if (glare) glare.style.opacity = '0.45';
+          rx(normY * -22);
+          ry(normX * 24);
+          rzRig?.(normX * -4.5);
+          gx?.(normX * 180);
+          gy?.(normY * 180);
+          fx?.(normX * 55);
         };
 
         onCardLeave = () => {
@@ -174,9 +198,26 @@ export default function Hero() {
           ry(0);
           gx?.(0);
           gy?.(0);
-          if (glare) glare.style.opacity = '0.12';
+          fx?.(0);
+          gsap.to(card, {
+            scale: 1,
+            z: 0,
+            duration: 0.75,
+            ease: 'elastic.out(1, 0.55)',
+          });
+          if (rig) {
+            gsap.to(rig, {
+              rotateZ: 0,
+              duration: 0.85,
+              ease: 'elastic.out(1, 0.5)',
+              onComplete: () => pendulumTween.resume(),
+            });
+          }
+          if (glare) gsap.to(glare, { opacity: 0.14, duration: 0.4 });
+          if (foil) gsap.to(foil, { opacity: 0, duration: 0.4 });
         };
 
+        card.addEventListener('mouseenter', onCardEnter, { passive: true });
         card.addEventListener('mousemove', onCardMove, { passive: true });
         card.addEventListener('mouseleave', onCardLeave, { passive: true });
       }
@@ -200,6 +241,7 @@ export default function Hero() {
           btn.removeEventListener('mouseleave', onBtnLeave);
         }
         if (card && onCardMove && onCardLeave) {
+          if (onCardEnter) card.removeEventListener('mouseenter', onCardEnter);
           card.removeEventListener('mousemove', onCardMove);
           card.removeEventListener('mouseleave', onCardLeave);
         }
@@ -450,7 +492,7 @@ export default function Hero() {
             {/* Cosmic-Violet & Brushed-Gold 3D ID Card (Sleek Vertical Portrait Proportion) */}
             <div
               ref={idCardRef}
-              className="relative z-10 -mt-8 w-[288px] sm:w-[304px] rounded-[24px] px-5 py-6 sm:px-5 sm:py-7 bg-gradient-to-br from-[#191130]/95 via-[#0e091d]/96 to-[#070510]/98 border border-purple-300/30 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.92),0_0_70px_rgba(168,85,247,0.26),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-2xl overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
+              className="relative z-10 -mt-8 w-[288px] sm:w-[304px] rounded-[24px] px-5 py-6 sm:px-5 sm:py-7 bg-gradient-to-br from-[#191130]/95 via-[#0e091d]/96 to-[#070510]/98 border border-purple-300/30 hover:border-purple-300/65 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.92),0_0_70px_rgba(168,85,247,0.26),inset_0_1px_1px_rgba(255,255,255,0.18)] hover:shadow-[0_38px_100px_-12px_rgba(168,85,247,0.48),0_0_85px_rgba(232,121,249,0.26),inset_0_1px_1px_rgba(255,255,255,0.3)] backdrop-blur-2xl overflow-hidden cursor-grab active:cursor-grabbing will-change-transform transition-[border-color,box-shadow] duration-300"
               style={{ transformStyle: 'preserve-3d' }}
             >
               {/* Inner Atmospheric Purple-Pink Radial Glow */}
@@ -459,13 +501,24 @@ export default function Hero() {
                 aria-hidden="true"
               />
 
+              {/* Holographic Iridescent Foil Sheen (Sweeps across on 3D Hover) */}
+              <div
+                ref={cardFoilRef}
+                className="pointer-events-none absolute -inset-12 opacity-0 mix-blend-screen"
+                style={{
+                  background:
+                    'linear-gradient(115deg, transparent 22%, rgba(232,121,249,0.22) 44%, rgba(226,194,117,0.28) 52%, rgba(56,189,248,0.2) 60%, transparent 78%)',
+                }}
+                aria-hidden="true"
+              />
+
               {/* Subtle Specular Glare Overlay */}
               <div
                 ref={cardGlareRef}
-                className="pointer-events-none absolute -inset-24 rounded-full opacity-15 blur-2xl transition-opacity duration-300"
+                className="pointer-events-none absolute -inset-24 rounded-full opacity-15 blur-2xl"
                 style={{
                   background:
-                    'radial-gradient(circle, rgba(233,213,255,0.42) 0%, rgba(192,132,252,0.22) 45%, transparent 70%)',
+                    'radial-gradient(circle, rgba(233,213,255,0.45) 0%, rgba(192,132,252,0.24) 45%, transparent 70%)',
                 }}
                 aria-hidden="true"
               />
@@ -473,8 +526,11 @@ export default function Hero() {
               {/* Top Slot Punch */}
               <div className="relative z-10 w-12 h-2.5 rounded-full bg-[#06050c] border border-purple-300/25 mx-auto -mt-2 mb-6 shadow-inner" />
 
-              {/* Circular Lavender-Gold Metallic Bezel Portrait */}
-              <div className="relative z-10 w-28 h-28 sm:w-30 sm:h-30 mx-auto mb-5">
+              {/* Circular Lavender-Gold Metallic Bezel Portrait (3D Z-Pop) */}
+              <div
+                className="relative z-10 w-28 h-28 sm:w-30 sm:h-30 mx-auto mb-5"
+                style={{ transform: 'translateZ(34px)' }}
+              >
                 <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-purple-500/35 via-fuchsia-500/25 to-amber-300/25 blur-lg" />
                 <div className="relative w-full h-full rounded-full p-[3px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-[0_12px_35px_rgba(168,85,247,0.4)]">
                   <div className="w-full h-full rounded-full overflow-hidden bg-[#120b24] ring-2 ring-[#0b0718]">
@@ -487,8 +543,11 @@ export default function Hero() {
                 </div>
               </div>
 
-              {/* Name, Title & Location */}
-              <div className="relative z-10 text-center mb-6">
+              {/* Name, Title & Location (3D Z-Depth) */}
+              <div
+                className="relative z-10 text-center mb-6"
+                style={{ transform: 'translateZ(24px)' }}
+              >
                 <h2 className="text-[22px] font-bold text-white tracking-tight">Abu Kalam</h2>
                 <p className="text-[10px] font-mono tracking-[0.18em] uppercase text-lavender-glow font-semibold mt-1">
                   FULL-STACK SOFTWARE ENGINEER
