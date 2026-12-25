@@ -10,6 +10,7 @@ export default function IntroSplash({ onComplete }) {
   const overlayRef = useRef(null);
   const loaderRef = useRef(null);
   const progressBarRef = useRef(null);
+  const counterRef = useRef(null);
   const tlRef = useRef(null);
   const [isReady, setIsReady] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -197,7 +198,8 @@ export default function IntroSplash({ onComplete }) {
         )
         .to('.mg-s4', { autoAlpha: 0, scale: 0.9, z: -60, duration: 0.38, ease: 'power3.in' }, 7.15);
 
-      // 05. 3D Elastic Pop (105+) + Typed Impact Line (7.5s - 9.15s)
+      // 05. 3D Elastic Pop + Live Count-Up (0+ -> 105+) + Typed Impact Line (7.5s - 9.25s)
+      const countObj = { val: 0 };
       tl.set('.mg-s5', { autoAlpha: 1 }, 7.5)
         .fromTo(
           '.mg-s5-num',
@@ -206,11 +208,25 @@ export default function IntroSplash({ onComplete }) {
           7.5
         )
         .to(
+          countObj,
+          {
+            val: 105,
+            duration: 0.9,
+            ease: 'power2.out',
+            onUpdate: () => {
+              if (counterRef.current) {
+                counterRef.current.textContent = `${Math.round(countObj.val)}+`;
+              }
+            },
+          },
+          7.55
+        )
+        .to(
           '.mg-s5-type',
           { text: { value: 'Production Websites & Enterprise Systems', delimiter: '' }, duration: 0.7, ease: 'none' },
           7.8
         )
-        .to('.mg-s5', { autoAlpha: 0, y: 24, scale: 1.06, duration: 0.35, ease: 'power3.in' }, 8.85);
+        .to('.mg-s5', { autoAlpha: 0, y: 24, scale: 1.06, duration: 0.35, ease: 'power3.in' }, 8.9);
 
       // 06. Opposing 3D Yaw Shear + Typed Second Line (9.15s - 10.8s)
       tl.set('.mg-s6', { autoAlpha: 1 }, 9.15)
@@ -470,13 +486,16 @@ export default function IntroSplash({ onComplete }) {
           </p>
         </div>
 
-        {/* 05. 3D Elastic Scale Pop + Typed Caption */}
+        {/* 05. 3D Elastic Scale Pop + Live Count-Up (0+ -> 105+) + Typed Caption */}
         <div
           className="mg-s5 invisible absolute inset-0 flex flex-col items-center justify-center gap-3"
           style={{ transformStyle: 'preserve-3d' }}
         >
-          <span className="mg-s5-num text-6xl sm:text-8xl font-bold text-lavender-glow leading-none inline-block">
-            105+
+          <span
+            ref={counterRef}
+            className="mg-s5-num text-6xl sm:text-8xl font-bold text-lavender-glow leading-none inline-block"
+          >
+            0+
           </span>
           <p className="text-xs sm:text-sm font-mono tracking-[0.26em] uppercase text-slate-300/85 min-h-[22px]">
             <span className="mg-s5-type" />
