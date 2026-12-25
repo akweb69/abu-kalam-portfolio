@@ -16,7 +16,6 @@ const ANIMATED_WORDS = [
 
 export default function Hero() {
   const heroRef = useRef(null);
-  const revealLayerRef = useRef(null);
   const leftContentRef = useRef(null);
   const quoteBtnRef = useRef(null);
   const lanyardRigRef = useRef(null);
@@ -25,65 +24,6 @@ export default function Hero() {
   const [wordIndex, setWordIndex] = useState(0);
 
   // Smooth 3D GSAP Per-Character Perspective Flip Animation for Hero H1
-  // Smooth Lerp Cursor-Following Spotlight Reveal for Bottom-Center Portrait
-  useEffect(() => {
-    const heroEl = heroRef.current;
-    const revealEl = revealLayerRef.current;
-    if (!heroEl || !revealEl) return;
-
-    let targetX = window.innerWidth * 0.5;
-    let targetY = window.innerHeight * 0.7;
-    let currentX = targetX;
-    let currentY = targetY;
-    let currentRadius = 0;
-    let targetRadius = 0;
-    let rafId;
-
-    const handleMove = (e) => {
-      const rect = heroEl.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-      targetY = e.clientY - rect.top;
-      targetRadius = 240;
-    };
-
-    const handleLeave = () => {
-      targetRadius = 0;
-    };
-
-    const tick = () => {
-      currentX += (targetX - currentX) * 0.14;
-      currentY += (targetY - currentY) * 0.14;
-      currentRadius += (targetRadius - currentRadius) * 0.14;
-
-      const r = Math.max(0, currentRadius);
-      const mask =
-        r > 1
-          ? `radial-gradient(circle ${r.toFixed(1)}px at ${currentX.toFixed(1)}px ${currentY.toFixed(
-              1
-            )}px, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 45%, rgba(0,0,0,0.3) 75%, rgba(0,0,0,0) 100%)`
-          : `radial-gradient(circle 0px at ${currentX.toFixed(1)}px ${currentY.toFixed(
-              1
-            )}px, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)`;
-
-      revealEl.style.webkitMaskImage = mask;
-      revealEl.style.maskImage = mask;
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    heroEl.addEventListener('mousemove', handleMove, { passive: true });
-    heroEl.addEventListener('mouseenter', handleMove, { passive: true });
-    heroEl.addEventListener('mouseleave', handleLeave, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      heroEl.removeEventListener('mousemove', handleMove);
-      heroEl.removeEventListener('mouseenter', handleMove);
-      heroEl.removeEventListener('mouseleave', handleLeave);
-    };
-  }, []);
-
   useEffect(() => {
     const interval = setInterval(() => {
       const el = animatedWordRef.current;
@@ -322,35 +262,6 @@ export default function Hero() {
 
       {/* Three.js Colorful Micro-Flowers & Delicate Petals */}
       <Hero3DCanvas />
-
-      {/* Cursor-Following Bottom-Center Portrait Reveal (Invisible until cursor hovers) */}
-      <div
-        ref={revealLayerRef}
-        className="absolute inset-0 z-[5] pointer-events-none overflow-hidden"
-        style={{
-          WebkitMaskImage:
-            'radial-gradient(circle 0px at 50% 70%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)',
-          maskImage:
-            'radial-gradient(circle 0px at 50% 70%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 100%)',
-          WebkitMaskRepeat: 'no-repeat',
-          maskRepeat: 'no-repeat',
-        }}
-        aria-hidden="true"
-      >
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[340px] sm:w-[440px] lg:w-[500px] h-[68vh] max-h-[640px] flex items-end justify-center">
-          <img
-            src={idPhoto}
-            alt=""
-            style={{
-              WebkitMaskImage:
-                'radial-gradient(ellipse 68% 78% at 50% 56%, rgba(0,0,0,1) 35%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,0) 96%)',
-              maskImage:
-                'radial-gradient(ellipse 68% 78% at 50% 56%, rgba(0,0,0,1) 35%, rgba(0,0,0,0.6) 65%, rgba(0,0,0,0) 96%)',
-            }}
-            className="w-full h-full object-cover object-top opacity-80"
-          />
-        </div>
-      </div>
 
       {/* Main Clean 2-Column Hero Container */}
       <div className="hero-scroll-layer relative z-20 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16 pt-28 pb-16 lg:py-0 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
