@@ -20,8 +20,6 @@ export default function Hero() {
   const quoteBtnRef = useRef(null);
   const lanyardRigRef = useRef(null);
   const idCardRef = useRef(null);
-  const cardGlareRef = useRef(null);
-  const cardFoilRef = useRef(null);
   const animatedWordRef = useRef(null);
   const [wordIndex, setWordIndex] = useState(0);
 
@@ -144,28 +142,15 @@ export default function Hero() {
         btn.addEventListener('mouseleave', onBtnLeave, { passive: true });
       }
 
-      // 4. Alive 3D Floating, Up/Down Levitation & Sway Motion on ID Card Hover
+      // 4. Clean 3D Floating, Up/Down Levitation & Sway Motion on ID Card Hover (No cheap glow/glare)
       const card = idCardRef.current;
-      const glare = cardGlareRef.current;
-      const foil = cardFoilRef.current;
       const rig = lanyardRigRef.current;
       let onCardEnter;
-      let onCardMove;
       let onCardLeave;
       let hoverFloatTween = null;
       let hoverSwayTween = null;
 
       if (card) {
-        const gx = glare
-          ? gsap.quickTo(glare, 'x', { duration: 0.45, ease: 'power3.out' })
-          : null;
-        const gy = glare
-          ? gsap.quickTo(glare, 'y', { duration: 0.45, ease: 'power3.out' })
-          : null;
-        const fx = foil
-          ? gsap.quickTo(foil, 'xPercent', { duration: 0.45, ease: 'power3.out' })
-          : null;
-
         onCardEnter = () => {
           pendulumTween.pause();
           hoverFloatTween?.kill();
@@ -200,26 +185,11 @@ export default function Hero() {
               transformOrigin: 'top center',
             }
           );
-
-          if (glare) gsap.to(glare, { opacity: 0.5, duration: 0.35 });
-          if (foil) gsap.to(foil, { opacity: 0.4, duration: 0.35 });
-        };
-
-        onCardMove = (e) => {
-          const rect = card.getBoundingClientRect();
-          const normX = (e.clientX - rect.left) / rect.width - 0.5;
-          const normY = (e.clientY - rect.top) / rect.height - 0.5;
-          gx?.(normX * 160);
-          gy?.(normY * 160);
-          fx?.(normX * 45);
         };
 
         onCardLeave = () => {
           hoverFloatTween?.kill();
           hoverSwayTween?.kill();
-          gx?.(0);
-          gy?.(0);
-          fx?.(0);
 
           gsap.to(card, {
             y: 0,
@@ -237,12 +207,9 @@ export default function Hero() {
               onComplete: () => pendulumTween.resume(),
             });
           }
-          if (glare) gsap.to(glare, { opacity: 0.14, duration: 0.4 });
-          if (foil) gsap.to(foil, { opacity: 0, duration: 0.4 });
         };
 
         card.addEventListener('mouseenter', onCardEnter, { passive: true });
-        card.addEventListener('mousemove', onCardMove, { passive: true });
         card.addEventListener('mouseleave', onCardLeave, { passive: true });
       }
 
@@ -264,9 +231,8 @@ export default function Hero() {
           btn.removeEventListener('mousemove', onBtnMove);
           btn.removeEventListener('mouseleave', onBtnLeave);
         }
-        if (card && onCardMove && onCardLeave) {
+        if (card && onCardLeave) {
           if (onCardEnter) card.removeEventListener('mouseenter', onCardEnter);
-          card.removeEventListener('mousemove', onCardMove);
           card.removeEventListener('mouseleave', onCardLeave);
         }
       };
@@ -513,50 +479,21 @@ export default function Hero() {
               />
             </svg>
 
-            {/* Cosmic-Violet & Brushed-Gold 3D ID Card (Sleek Vertical Portrait Proportion) */}
+            {/* Clean Cosmic-Violet & Brushed-Gold 3D ID Card (Zero Glow/Glare Effects) */}
             <div
               ref={idCardRef}
-              className="relative z-10 -mt-8 w-[288px] sm:w-[304px] rounded-[24px] px-5 py-6 sm:px-5 sm:py-7 bg-gradient-to-br from-[#191130]/95 via-[#0e091d]/96 to-[#070510]/98 border border-purple-300/30 hover:border-purple-300/65 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.92),0_0_70px_rgba(168,85,247,0.26),inset_0_1px_1px_rgba(255,255,255,0.18)] hover:shadow-[0_38px_100px_-12px_rgba(168,85,247,0.48),0_0_85px_rgba(232,121,249,0.26),inset_0_1px_1px_rgba(255,255,255,0.3)] backdrop-blur-2xl overflow-hidden cursor-grab active:cursor-grabbing will-change-transform transition-[border-color,box-shadow] duration-300"
+              className="relative z-10 -mt-8 w-[288px] sm:w-[304px] rounded-[24px] px-5 py-6 sm:px-5 sm:py-7 bg-gradient-to-br from-[#161028] via-[#0d091a] to-[#070510] border border-purple-300/25 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.88)] overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
               style={{ transformStyle: 'preserve-3d' }}
             >
-              {/* Inner Atmospheric Purple-Pink Radial Glow */}
-              <div
-                className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-64 h-64 rounded-full bg-purple-500/20 blur-[70px]"
-                aria-hidden="true"
-              />
-
-              {/* Holographic Iridescent Foil Sheen (Sweeps across on 3D Hover) */}
-              <div
-                ref={cardFoilRef}
-                className="pointer-events-none absolute -inset-12 opacity-0 mix-blend-screen"
-                style={{
-                  background:
-                    'linear-gradient(115deg, transparent 22%, rgba(232,121,249,0.22) 44%, rgba(226,194,117,0.28) 52%, rgba(56,189,248,0.2) 60%, transparent 78%)',
-                }}
-                aria-hidden="true"
-              />
-
-              {/* Subtle Specular Glare Overlay */}
-              <div
-                ref={cardGlareRef}
-                className="pointer-events-none absolute -inset-24 rounded-full opacity-15 blur-2xl"
-                style={{
-                  background:
-                    'radial-gradient(circle, rgba(233,213,255,0.45) 0%, rgba(192,132,252,0.24) 45%, transparent 70%)',
-                }}
-                aria-hidden="true"
-              />
-
               {/* Top Slot Punch */}
               <div className="relative z-10 w-12 h-2.5 rounded-full bg-[#06050c] border border-purple-300/25 mx-auto -mt-2 mb-6 shadow-inner" />
 
-              {/* Circular Lavender-Gold Metallic Bezel Portrait (3D Z-Pop) */}
+              {/* Circular Lavender-Gold Metallic Bezel Portrait (Clean, No Glow) */}
               <div
                 className="relative z-10 w-28 h-28 sm:w-30 sm:h-30 mx-auto mb-5"
                 style={{ transform: 'translateZ(34px)' }}
               >
-                <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-purple-500/35 via-fuchsia-500/25 to-amber-300/25 blur-lg" />
-                <div className="relative w-full h-full rounded-full p-[3px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-[0_12px_35px_rgba(168,85,247,0.4)]">
+                <div className="relative w-full h-full rounded-full p-[3px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-xl">
                   <div className="w-full h-full rounded-full overflow-hidden bg-[#120b24] ring-2 ring-[#0b0718]">
                     <img
                       src={idPhoto}
