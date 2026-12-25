@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { TextPlugin } from 'gsap/TextPlugin';
+import { Phone, Mail, Github, ArrowUpRight } from 'lucide-react';
 import logoImg from '../assets/abu-kalam-nav-logo.webp';
 import idPhoto from '../assets/abu-kalam-id.jpg';
 
@@ -120,8 +121,8 @@ export default function IntroSplash({ onComplete }) {
       });
       tlRef.current = tl;
 
-      // Smooth 17.3s total progress bar
-      tl.to(progressBarRef.current, { scaleX: 1, duration: 17.0, ease: 'none' }, 0);
+      // Smooth 17.8s total progress bar
+      tl.to(progressBarRef.current, { scaleX: 1, duration: 17.5, ease: 'none' }, 0);
 
       // 01. Horizontal Light-Wipe + Typed Tagline (0.05s - 1.6s)
       tl.set('.mg-s1', { autoAlpha: 1 }, 0.05)
@@ -286,25 +287,42 @@ export default function IntroSplash({ onComplete }) {
         )
         .to('.mg-s8', { autoAlpha: 0, clipPath: 'inset(0 0 100% 0)', duration: 0.35, ease: 'power3.in' }, 13.7);
 
-      // 09. 3D Book-Leaf Hinge Flip + Typed Contact Values (14.0s - 15.7s)
+      // 09. Premium 3D Glass Contact Cards + Highlighted Titles + Clickable CTA (14.0s - 16.5s)
       tl.set('.mg-s9', { autoAlpha: 1 }, 14.0)
         .fromTo(
-          '.mg-s9-col',
-          { rotateY: -75, opacity: 0, transformOrigin: 'left center' },
-          { rotateY: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: 'back.out(1.2)' },
+          '.mg-s9-head',
+          { y: -18, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
           14.0
         )
-        .to('.mg-s9-phone', { text: { value: '01768037870', delimiter: '' }, duration: 0.55, ease: 'none' }, 14.2)
-        .to('.mg-s9-email', { text: { value: 'akwebdev69@gmail.com', delimiter: '' }, duration: 0.65, ease: 'none' }, 14.3)
-        .to('.mg-s9-git', { text: { value: 'github.com/akweb69', delimiter: '' }, duration: 0.6, ease: 'none' }, 14.4)
-        .to('.mg-s9', { autoAlpha: 0, y: -20, duration: 0.35, ease: 'power3.in' }, 15.4);
+        .to(
+          '.mg-s9-sub',
+          { text: { value: 'Contact Now — Click Any Channel to Connect Instantly', delimiter: '' }, duration: 0.75, ease: 'none' },
+          14.15
+        )
+        .fromTo(
+          '.mg-s9-col',
+          { rotateY: -65, y: 24, opacity: 0, transformOrigin: 'left center' },
+          { rotateY: 0, y: 0, opacity: 1, duration: 0.65, stagger: 0.14, ease: 'back.out(1.25)' },
+          14.2
+        )
+        .to('.mg-s9-phone', { text: { value: '01768037870', delimiter: '' }, duration: 0.55, ease: 'none' }, 14.4)
+        .to('.mg-s9-email', { text: { value: 'akwebdev69@gmail.com', delimiter: '' }, duration: 0.65, ease: 'none' }, 14.5)
+        .to('.mg-s9-git', { text: { value: 'github.com/akweb69', delimiter: '' }, duration: 0.6, ease: 'none' }, 14.6)
+        .fromTo(
+          '.mg-s9-cta',
+          { y: 16, scale: 0.9, opacity: 0 },
+          { y: 0, scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.4)' },
+          14.85
+        )
+        .to('.mg-s9', { autoAlpha: 0, y: -22, scale: 0.97, duration: 0.38, ease: 'power3.in' }, 16.2);
 
-      // 10. GSAP Typewriter Finale + 3D Portal Zoom Into Hero (15.7s - 17.3s)
-      tl.set('.mg-s10', { autoAlpha: 1 }, 15.7)
+      // 10. GSAP Typewriter Finale + 3D Portal Zoom Into Hero (16.55s - 18.1s)
+      tl.set('.mg-s10', { autoAlpha: 1 }, 16.55)
         .to(
           '.mg-s10-type',
           { text: { value: "Let's Build Something Extraordinary", delimiter: '' }, duration: 0.85, ease: 'none' },
-          15.75
+          16.6
         )
         .to(
           overlay,
@@ -314,7 +332,7 @@ export default function IntroSplash({ onComplete }) {
             duration: 0.6,
             ease: 'power3.inOut',
           },
-          16.75
+          17.6
         );
     }, overlayRef);
 
@@ -554,37 +572,98 @@ export default function IntroSplash({ onComplete }) {
           </p>
         </div>
 
-        {/* 09. 3D Book-Leaf Hinge Flip + Typed Contact Values */}
+        {/* 09. Premium 3D Glass Contact Cards + Highlighted Titles + Clickable CTA */}
         <div
-          className="mg-s9 invisible absolute inset-0 flex flex-col items-center justify-center"
+          className="mg-s9 invisible absolute inset-0 flex flex-col items-center justify-center gap-5"
           style={{ transformStyle: 'preserve-3d' }}
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-0 sm:divide-x sm:divide-white/15 w-full max-w-2xl">
-            <div className="mg-s9-col sm:px-6 flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
-                Phone / WhatsApp
+          <div className="mg-s9-head flex flex-col items-center gap-1.5">
+            <span className="text-[10px] font-mono tracking-[0.34em] uppercase text-[#e2c275]">
+              FOR YOUR NEXT PROJECT OR BUSINESS
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              Ready to <span className="text-lavender-glow">Scale Your Business?</span>
+            </h3>
+            <p className="text-[11px] sm:text-xs font-mono tracking-[0.18em] uppercase text-emerald-300/90 min-h-[18px]">
+              <span className="mg-s9-sub" />
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 w-full max-w-3xl">
+            <a
+              href="https://wa.me/8801768037870"
+              target="_blank"
+              rel="noreferrer"
+              className="mg-s9-col group rounded-2xl px-5 py-4 bg-gradient-to-b from-white/[0.06] to-white/[0.015] border border-purple-300/25 hover:border-purple-300/65 backdrop-blur-xl shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75),0_0_30px_rgba(168,85,247,0.14)] flex flex-col items-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-300/30 flex items-center justify-center text-purple-200 group-hover:scale-110 transition-transform">
+                <Phone className="w-4 h-4" />
+              </div>
+              <span className="text-[9px] font-mono tracking-[0.24em] uppercase text-purple-200/70">
+                Call • WhatsApp
               </span>
-              <span className="text-sm sm:text-base font-mono text-white min-h-[24px]">
+              <span className="text-sm sm:text-base font-mono font-semibold text-white min-h-[22px]">
                 <span className="mg-s9-phone" />
               </span>
-            </div>
-            <div className="mg-s9-col sm:px-6 flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
-                Email
+              <span className="text-[9px] font-mono uppercase tracking-widest text-emerald-300/90">
+                Click to Chat →
               </span>
-              <span className="text-sm sm:text-base font-mono text-white min-h-[24px]">
+            </a>
+
+            <a
+              href="mailto:akwebdev69@gmail.com"
+              className="mg-s9-col group rounded-2xl px-5 py-4 bg-gradient-to-b from-white/[0.06] to-white/[0.015] border border-pink-300/25 hover:border-pink-300/65 backdrop-blur-xl shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75),0_0_30px_rgba(244,114,182,0.14)] flex flex-col items-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-300/30 flex items-center justify-center text-pink-200 group-hover:scale-110 transition-transform">
+                <Mail className="w-4 h-4" />
+              </div>
+              <span className="text-[9px] font-mono tracking-[0.24em] uppercase text-pink-200/70">
+                Direct Email
+              </span>
+              <span className="text-sm sm:text-base font-mono font-semibold text-white min-h-[22px]">
                 <span className="mg-s9-email" />
               </span>
-            </div>
-            <div className="mg-s9-col sm:px-6 flex flex-col items-center gap-1.5">
-              <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
-                GitHub
+              <span className="text-[9px] font-mono uppercase tracking-widest text-pink-300/90">
+                Send Email →
               </span>
-              <span className="text-sm sm:text-base font-mono text-white min-h-[24px]">
+            </a>
+
+            <a
+              href="https://github.com/akweb69"
+              target="_blank"
+              rel="noreferrer"
+              className="mg-s9-col group rounded-2xl px-5 py-4 bg-gradient-to-b from-white/[0.06] to-white/[0.015] border border-[#e2c275]/25 hover:border-[#e2c275]/65 backdrop-blur-xl shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75),0_0_30px_rgba(226,194,117,0.12)] flex flex-col items-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-xl bg-[#e2c275]/15 border border-[#e2c275]/35 flex items-center justify-center text-[#f3dfa8] group-hover:scale-110 transition-transform">
+                <Github className="w-4 h-4" />
+              </div>
+              <span className="text-[9px] font-mono tracking-[0.24em] uppercase text-[#e2c275]/80">
+                GitHub Profile
+              </span>
+              <span className="text-sm sm:text-base font-mono font-semibold text-white min-h-[22px]">
                 <span className="mg-s9-git" />
               </span>
-            </div>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-[#e2c275]/90">
+                View Code →
+              </span>
+            </a>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              handleSkip();
+              setTimeout(() => {
+                document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+              }, 500);
+            }}
+            className="mg-s9-cta group inline-flex items-center gap-3 pl-6 pr-2 py-2 rounded-full bg-gradient-to-r from-purple-600/90 via-fuchsia-600/85 to-indigo-600/90 border border-purple-300/45 text-white text-xs font-mono tracking-[0.18em] uppercase shadow-[0_0_35px_rgba(168,85,247,0.4)] hover:scale-[1.03] transition"
+          >
+            <span>Contact Now</span>
+            <span className="w-7 h-7 rounded-full bg-white text-[#090714] flex items-center justify-center group-hover:rotate-45 transition-transform">
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
+          </button>
         </div>
 
         {/* 10. GSAP Typewriter Finale */}
