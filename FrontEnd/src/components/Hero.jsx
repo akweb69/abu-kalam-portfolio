@@ -9,9 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 const ANIMATED_WORDS = [
   'Technology',
-  '3D Experiences',
-  'Scalable SaaS',
-  'Web Innovation',
+  'Innovation',
+  '3D Worlds',
+  'Smart SaaS',
 ];
 
 export default function Hero() {
@@ -206,16 +206,16 @@ export default function Hero() {
             LEFT SIDE: CLEAN TITLE, SHORT DESCRIPTION & "MAKE A QUOTE" BUTTON
         =================================================================== */}
         <div ref={leftContentRef} className="lg:col-span-7 max-w-2xl">
-          <h1 className="text-4xl sm:text-6xl lg:text-[66px] font-semibold tracking-[-0.025em] text-white leading-[1.09] mb-6">
-            <span className="block overflow-hidden">
+          <h1 className="text-4xl sm:text-5xl lg:text-[60px] xl:text-[66px] font-semibold tracking-[-0.025em] text-white leading-[1.12] mb-6">
+            <span className="block overflow-hidden pb-1">
               <span className="hero-word-reveal inline-block">Where</span>{' '}
               <span className="hero-word-reveal inline-block">Creativity</span>
             </span>
-            <span className="block overflow-hidden">
+            <span className="block whitespace-nowrap pb-2">
               <span className="hero-word-reveal inline-block">Meets</span>{' '}
               <span
                 ref={animatedWordRef}
-                className="inline-block text-lavender-glow font-bold will-change-transform"
+                className="inline-block text-lavender-glow font-bold will-change-transform pb-1"
               >
                 {ANIMATED_WORDS[wordIndex]}
               </span>
