@@ -144,7 +144,7 @@ export default function Hero() {
         btn.addEventListener('mouseleave', onBtnLeave, { passive: true });
       }
 
-      // 4. Premium 3D Hover Tilt, Depth Elevation, Holographic Foil & Swivel on ID Card
+      // 4. Alive 3D Floating, Up/Down Levitation & Sway Motion on ID Card Hover
       const card = idCardRef.current;
       const glare = cardGlareRef.current;
       const foil = cardFoilRef.current;
@@ -152,63 +152,87 @@ export default function Hero() {
       let onCardEnter;
       let onCardMove;
       let onCardLeave;
+      let hoverFloatTween = null;
+      let hoverSwayTween = null;
 
       if (card) {
-        const rx = gsap.quickTo(card, 'rotateX', { duration: 0.42, ease: 'power3.out' });
-        const ry = gsap.quickTo(card, 'rotateY', { duration: 0.42, ease: 'power3.out' });
-        const rzRig = rig
-          ? gsap.quickTo(rig, 'rotateZ', { duration: 0.55, ease: 'power3.out' })
-          : null;
         const gx = glare
-          ? gsap.quickTo(glare, 'x', { duration: 0.35, ease: 'power3.out' })
+          ? gsap.quickTo(glare, 'x', { duration: 0.45, ease: 'power3.out' })
           : null;
         const gy = glare
-          ? gsap.quickTo(glare, 'y', { duration: 0.35, ease: 'power3.out' })
+          ? gsap.quickTo(glare, 'y', { duration: 0.45, ease: 'power3.out' })
           : null;
         const fx = foil
-          ? gsap.quickTo(foil, 'xPercent', { duration: 0.4, ease: 'power3.out' })
+          ? gsap.quickTo(foil, 'xPercent', { duration: 0.45, ease: 'power3.out' })
           : null;
 
         onCardEnter = () => {
           pendulumTween.pause();
-          gsap.to(card, {
-            scale: 1.045,
-            z: 28,
-            duration: 0.45,
-            ease: 'power3.out',
-          });
-          if (glare) gsap.to(glare, { opacity: 0.65, duration: 0.3 });
-          if (foil) gsap.to(foil, { opacity: 0.55, duration: 0.35 });
+          hoverFloatTween?.kill();
+          hoverSwayTween?.kill();
+
+          // Smooth upward lift + continuous up-and-down levitation
+          hoverFloatTween = gsap.fromTo(
+            card,
+            { y: 0, scale: 1 },
+            {
+              y: -14,
+              scale: 1.035,
+              duration: 1.15,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+            }
+          );
+
+          // Graceful 3D rocking & swinging motion while hovered
+          hoverSwayTween = gsap.fromTo(
+            rig,
+            { rotateZ: -3.2, rotateY: -9, rotateX: 5 },
+            {
+              rotateZ: 3.2,
+              rotateY: 9,
+              rotateX: -5,
+              duration: 1.85,
+              repeat: -1,
+              yoyo: true,
+              ease: 'sine.inOut',
+              transformOrigin: 'top center',
+            }
+          );
+
+          if (glare) gsap.to(glare, { opacity: 0.5, duration: 0.35 });
+          if (foil) gsap.to(foil, { opacity: 0.4, duration: 0.35 });
         };
 
         onCardMove = (e) => {
           const rect = card.getBoundingClientRect();
           const normX = (e.clientX - rect.left) / rect.width - 0.5;
           const normY = (e.clientY - rect.top) / rect.height - 0.5;
-          rx(normY * -22);
-          ry(normX * 24);
-          rzRig?.(normX * -4.5);
-          gx?.(normX * 180);
-          gy?.(normY * 180);
-          fx?.(normX * 55);
+          gx?.(normX * 160);
+          gy?.(normY * 160);
+          fx?.(normX * 45);
         };
 
         onCardLeave = () => {
-          rx(0);
-          ry(0);
+          hoverFloatTween?.kill();
+          hoverSwayTween?.kill();
           gx?.(0);
           gy?.(0);
           fx?.(0);
+
           gsap.to(card, {
+            y: 0,
             scale: 1,
-            z: 0,
-            duration: 0.75,
+            duration: 0.85,
             ease: 'elastic.out(1, 0.55)',
           });
           if (rig) {
             gsap.to(rig, {
               rotateZ: 0,
-              duration: 0.85,
+              rotateY: 0,
+              rotateX: 0,
+              duration: 0.9,
               ease: 'elastic.out(1, 0.5)',
               onComplete: () => pendulumTween.resume(),
             });
