@@ -49,7 +49,7 @@ export default function IntroSplash({ onComplete }) {
         img.src = src;
       });
 
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 700));
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 650));
     const fontsReady = document.fonts?.ready || Promise.resolve();
 
     Promise.all([
@@ -72,7 +72,7 @@ export default function IntroSplash({ onComplete }) {
     };
   }, []);
 
-  // Phase 2: 10 Distinct 3D GSAP Animations (Each scene has its own unique 3D choreography)
+  // Phase 2: 10 Distinct 3D GSAP + Smooth Typing Animations with Balanced Hold Times
   useEffect(() => {
     if (!isReady) return;
     const overlay = overlayRef.current;
@@ -119,122 +119,122 @@ export default function IntroSplash({ onComplete }) {
       });
       tlRef.current = tl;
 
-      tl.to(progressBarRef.current, { scaleX: 1, duration: 13.8, ease: 'none' }, 0);
+      // Smooth 16.5s total progress bar
+      tl.to(progressBarRef.current, { scaleX: 1, duration: 16.2, ease: 'none' }, 0);
 
-      // 01. Horizontal Light-Wipe + 3D Skew Glide
+      // 01. Horizontal Light-Wipe + Typed Tagline (0.05s - 1.6s)
       tl.set('.mg-s1', { autoAlpha: 1 }, 0.05)
         .fromTo(
           '.mg-s1-logo',
           { clipPath: 'inset(0 100% 0 0)', opacity: 0.2, scale: 0.94 },
-          { clipPath: 'inset(0 0% 0 0)', opacity: 1, scale: 1, duration: 0.75, ease: 'expo.out' },
+          { clipPath: 'inset(0 0% 0 0)', opacity: 1, scale: 1, duration: 0.7, ease: 'expo.out' },
           0.05
         )
-        .fromTo(
-          '.mg-s1-sub',
-          { x: -45, skewX: 18, opacity: 0 },
-          { x: 0, skewX: 0, opacity: 1, duration: 0.6, ease: 'power3.out' },
+        .to(
+          '.mg-s1-type',
+          { text: { value: 'CRAFTING DIGITAL EXCELLENCE', delimiter: '' }, duration: 0.65, ease: 'none' },
           0.35
         )
-        .to('.mg-s1', { autoAlpha: 0, x: 40, skewX: -10, duration: 0.36, ease: 'power3.in' }, 1.15);
+        .to('.mg-s1', { autoAlpha: 0, x: 40, skewX: -8, duration: 0.35, ease: 'power3.in' }, 1.35);
 
-      // 02. 3D Y-Axis Card Flip + Circular Iris Reveal
-      tl.set('.mg-s2', { autoAlpha: 1 }, 1.45)
+      // 02. 3D Y-Axis Card Flip + Circular Iris Portrait + Typed Location (1.65s - 3.25s)
+      tl.set('.mg-s2', { autoAlpha: 1 }, 1.65)
         .fromTo(
           '.mg-s2-photo',
-          { rotateY: -90, z: -120, clipPath: 'circle(0% at 50% 50%)', opacity: 0 },
-          { rotateY: 0, z: 0, clipPath: 'circle(75% at 50% 50%)', opacity: 1, duration: 0.85, ease: 'back.out(1.3)' },
-          1.45
+          { rotateY: -85, z: -100, clipPath: 'circle(0% at 50% 50%)', opacity: 0 },
+          { rotateY: 0, z: 0, clipPath: 'circle(75% at 50% 50%)', opacity: 1, duration: 0.75, ease: 'back.out(1.3)' },
+          1.65
         )
-        .fromTo(
-          '.mg-s2-loc',
-          { y: 26, opacity: 0, letterSpacing: '0.5em' },
-          { y: 0, opacity: 1, letterSpacing: '0.32em', duration: 0.6, ease: 'power3.out' },
-          1.75
+        .to(
+          '.mg-s2-type',
+          { text: { value: 'Based in Dhaka, Bangladesh', delimiter: '' }, duration: 0.65, ease: 'none' },
+          1.95
         )
-        .to('.mg-s2', { autoAlpha: 0, rotateY: 55, z: -80, duration: 0.38, ease: 'power3.in' }, 2.65);
+        .to('.mg-s2', { autoAlpha: 0, rotateY: 50, z: -70, duration: 0.35, ease: 'power3.in' }, 2.95);
 
-      // 03. 3D Per-Character Domino Flip (ABU KALAM) + Typed Role
-      tl.set('.mg-s3', { autoAlpha: 1 }, 2.95)
+      // 03. 3D Per-Character Domino Flip (ABU KALAM) + Typed Role (3.25s - 4.9s)
+      tl.set('.mg-s3', { autoAlpha: 1 }, 3.25)
         .fromTo(
           '.mg-name-char',
-          { y: 40, z: -60, rotateX: -95, opacity: 0 },
+          { y: 38, z: -55, rotateX: -90, opacity: 0 },
           {
             y: 0,
             z: 0,
             rotateX: 0,
             opacity: 1,
-            duration: 0.65,
-            stagger: 0.035,
-            ease: 'back.out(1.5)',
-            transformOrigin: '50% 50% -22px',
+            duration: 0.6,
+            stagger: 0.032,
+            ease: 'back.out(1.4)',
+            transformOrigin: '50% 50% -20px',
           },
-          2.95
+          3.25
         )
-        .fromTo(
-          '.mg-s3-sub',
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
-          3.35
+        .to(
+          '.mg-s3-type',
+          { text: { value: 'Software Engineer & Creative Technologist', delimiter: '' }, duration: 0.7, ease: 'none' },
+          3.6
         )
-        .to('.mg-s3', { autoAlpha: 0, rotateX: 35, y: -28, duration: 0.38, ease: 'power3.in' }, 4.15);
+        .to('.mg-s3', { autoAlpha: 0, rotateX: 30, y: -24, duration: 0.35, ease: 'power3.in' }, 4.6);
 
-      // 04. 3D Z-Depth Camera Zoom-Out + Letter-Spacing Condense
-      tl.set('.mg-s4', { autoAlpha: 1 }, 4.45)
+      // 04. FIXED: 3D Z-Depth Zoom + Golden Line + Typed Subline with Generous Hold (4.9s - 6.65s)
+      tl.set('.mg-s4', { autoAlpha: 1 }, 4.9)
         .fromTo(
           '.mg-s4-title',
-          { scale: 1.48, z: 160, opacity: 0, filter: 'blur(12px)', letterSpacing: '0.2em' },
-          { scale: 1, z: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '-0.02em', duration: 0.75, ease: 'expo.out' },
-          4.45
+          { scale: 1.24, z: 60, opacity: 0, filter: 'blur(5px)', letterSpacing: '0.12em' },
+          { scale: 1, z: 0, opacity: 1, filter: 'blur(0px)', letterSpacing: '-0.02em', duration: 0.6, ease: 'expo.out' },
+          4.9
         )
         .fromTo(
           '.mg-s4-line',
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.55, ease: 'expo.out' },
-          4.75
+          { scaleX: 1, duration: 0.5, ease: 'expo.out' },
+          5.15
         )
-        .to('.mg-s4', { autoAlpha: 0, scale: 0.85, z: -100, duration: 0.36, ease: 'power3.in' }, 5.55);
+        .to(
+          '.mg-s4-type',
+          { text: { value: 'Scalable Architecture • Clean Engineering', delimiter: '' }, duration: 0.7, ease: 'none' },
+          5.25
+        )
+        .to('.mg-s4', { autoAlpha: 0, scale: 0.9, z: -60, duration: 0.38, ease: 'power3.in' }, 6.3);
 
-      // 05. 3D Elastic Scale Pop (105+) + Right Slide Caption
-      tl.set('.mg-s5', { autoAlpha: 1 }, 5.85)
+      // 05. 3D Elastic Pop (105+) + Typed Impact Line (6.65s - 8.3s)
+      tl.set('.mg-s5', { autoAlpha: 1 }, 6.65)
         .fromTo(
           '.mg-s5-num',
-          { scale: 0.35, rotateZ: -10, z: -120, opacity: 0 },
-          { scale: 1, rotateZ: 0, z: 0, opacity: 1, duration: 0.85, ease: 'elastic.out(1, 0.55)' },
-          5.85
+          { scale: 0.4, rotateZ: -10, z: -100, opacity: 0 },
+          { scale: 1, rotateZ: 0, z: 0, opacity: 1, duration: 0.75, ease: 'elastic.out(1, 0.55)' },
+          6.65
         )
-        .fromTo(
-          '.mg-s5-cap',
-          { x: 65, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.55, ease: 'power3.out' },
-          6.1
+        .to(
+          '.mg-s5-type',
+          { text: { value: 'Production Websites & Enterprise Systems', delimiter: '' }, duration: 0.7, ease: 'none' },
+          6.95
         )
-        .to('.mg-s5', { autoAlpha: 0, y: 26, scale: 1.08, duration: 0.36, ease: 'power3.in' }, 7.0);
+        .to('.mg-s5', { autoAlpha: 0, y: 24, scale: 1.06, duration: 0.35, ease: 'power3.in' }, 8.0);
 
-      // 06. Opposing 3D Yaw Shear Split
-      tl.set('.mg-s6', { autoAlpha: 1 }, 7.3)
+      // 06. Opposing 3D Yaw Shear + Typed Second Line (8.3s - 9.95s)
+      tl.set('.mg-s6', { autoAlpha: 1 }, 8.3)
         .fromTo(
           '.mg-s6-left',
-          { x: -110, rotateY: 28, opacity: 0 },
-          { x: 0, rotateY: 0, opacity: 1, duration: 0.65, ease: 'expo.out' },
-          7.3
+          { x: -95, rotateY: 24, opacity: 0 },
+          { x: 0, rotateY: 0, opacity: 1, duration: 0.6, ease: 'expo.out' },
+          8.3
         )
-        .fromTo(
-          '.mg-s6-right',
-          { x: 110, rotateY: -28, opacity: 0 },
-          { x: 0, rotateY: 0, opacity: 1, duration: 0.65, ease: 'expo.out' },
-          7.4
+        .to(
+          '.mg-s6-type',
+          { text: { value: 'LMS Portals • Inventory ERP • FinTech', delimiter: '' }, duration: 0.75, ease: 'none' },
+          8.55
         )
-        .to('.mg-s6-left', { x: 70, opacity: 0, duration: 0.35, ease: 'power2.in' }, 8.3)
-        .to('.mg-s6-right', { x: -70, opacity: 0, duration: 0.35, ease: 'power2.in' }, 8.3);
+        .to('.mg-s6', { autoAlpha: 0, y: -22, duration: 0.35, ease: 'power3.in' }, 9.65);
 
-      // 07. Alternating 3D Per-Word Spiral Tilt (Three.js 3D & GSAP Motion)
-      tl.set('.mg-s7', { autoAlpha: 1 }, 8.6)
+      // 07. Alternating 3D Per-Word Spiral Tilt + Typed Craft Subline (9.95s - 11.6s)
+      tl.set('.mg-s7', { autoAlpha: 1 }, 9.95)
         .fromTo(
           '.mg-s7-word',
           {
-            y: (i) => (i % 2 === 0 ? -36 : 36),
-            rotateX: (i) => (i % 2 === 0 ? 65 : -65),
-            rotateY: (i) => (i % 2 === 0 ? -25 : 25),
+            y: (i) => (i % 2 === 0 ? -32 : 32),
+            rotateX: (i) => (i % 2 === 0 ? 60 : -60),
+            rotateY: (i) => (i % 2 === 0 ? -20 : 20),
             opacity: 0,
           },
           {
@@ -242,56 +242,63 @@ export default function IntroSplash({ onComplete }) {
             rotateX: 0,
             rotateY: 0,
             opacity: 1,
-            duration: 0.7,
+            duration: 0.65,
             stagger: 0.08,
-            ease: 'back.out(1.6)',
+            ease: 'back.out(1.5)',
           },
-          8.6
+          9.95
         )
-        .to('.mg-s7', { autoAlpha: 0, rotateX: -28, z: -80, duration: 0.36, ease: 'power3.in' }, 9.7);
+        .to(
+          '.mg-s7-type',
+          { text: { value: 'Interactive WebGL & 60 FPS Choreography', delimiter: '' }, duration: 0.7, ease: 'none' },
+          10.3
+        )
+        .to('.mg-s7', { autoAlpha: 0, rotateX: -24, z: -70, duration: 0.35, ease: 'power3.in' }, 11.3);
 
-      // 08. Vertical Curtain Clip-Mask + Focus Sweep
-      tl.set('.mg-s8', { autoAlpha: 1 }, 10.0)
+      // 08. Vertical Curtain Clip-Mask + Focus Sweep (11.6s - 13.15s)
+      tl.set('.mg-s8', { autoAlpha: 1 }, 11.6)
         .fromTo(
           '.mg-s8-title',
-          { clipPath: 'inset(100% 0 0 0)', y: 26, opacity: 0 },
-          { clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1, duration: 0.65, ease: 'expo.out' },
-          10.0
+          { clipPath: 'inset(100% 0 0 0)', y: 24, opacity: 0 },
+          { clipPath: 'inset(0% 0 0 0)', y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' },
+          11.6
         )
-        .fromTo(
-          '.mg-s8-sub',
-          { opacity: 0, letterSpacing: '0.45em' },
-          { opacity: 1, letterSpacing: '0.24em', duration: 0.65, ease: 'power3.out' },
-          10.25
+        .to(
+          '.mg-s8-type',
+          { text: { value: 'Sub-Second Speed • 99+ Core Web Vitals', delimiter: '' }, duration: 0.7, ease: 'none' },
+          11.9
         )
-        .to('.mg-s8', { autoAlpha: 0, clipPath: 'inset(0 0 100% 0)', duration: 0.36, ease: 'power3.in' }, 11.15);
+        .to('.mg-s8', { autoAlpha: 0, clipPath: 'inset(0 0 100% 0)', duration: 0.35, ease: 'power3.in' }, 12.85);
 
-      // 09. 3D Book-Leaf Hinge Flip (Contact Coordinates)
-      tl.set('.mg-s9', { autoAlpha: 1 }, 11.45)
+      // 09. 3D Book-Leaf Hinge Flip + Typed Contact Values (13.15s - 14.85s)
+      tl.set('.mg-s9', { autoAlpha: 1 }, 13.15)
         .fromTo(
           '.mg-s9-col',
-          { rotateY: -78, opacity: 0, transformOrigin: 'left center' },
-          { rotateY: 0, opacity: 1, duration: 0.65, stagger: 0.14, ease: 'back.out(1.2)' },
-          11.45
+          { rotateY: -75, opacity: 0, transformOrigin: 'left center' },
+          { rotateY: 0, opacity: 1, duration: 0.6, stagger: 0.12, ease: 'back.out(1.2)' },
+          13.15
         )
-        .to('.mg-s9', { autoAlpha: 0, y: -22, duration: 0.36, ease: 'power3.in' }, 12.6);
+        .to('.mg-s9-phone', { text: { value: '01768037870', delimiter: '' }, duration: 0.55, ease: 'none' }, 13.35)
+        .to('.mg-s9-email', { text: { value: 'akwebdev69@gmail.com', delimiter: '' }, duration: 0.65, ease: 'none' }, 13.45)
+        .to('.mg-s9-git', { text: { value: 'github.com/akweb69', delimiter: '' }, duration: 0.6, ease: 'none' }, 13.55)
+        .to('.mg-s9', { autoAlpha: 0, y: -20, duration: 0.35, ease: 'power3.in' }, 14.55);
 
-      // 10. GSAP Typewriter Finale + 3D Portal Zoom Into Hero
-      tl.set('.mg-s10', { autoAlpha: 1 }, 12.9)
+      // 10. GSAP Typewriter Finale + 3D Portal Zoom Into Hero (14.85s - 16.45s)
+      tl.set('.mg-s10', { autoAlpha: 1 }, 14.85)
         .to(
           '.mg-s10-type',
-          { text: { value: "Let's Build Something Extraordinary", delimiter: '' }, duration: 0.9, ease: 'none' },
-          12.95
+          { text: { value: "Let's Build Something Extraordinary", delimiter: '' }, duration: 0.85, ease: 'none' },
+          14.9
         )
         .to(
           overlay,
           {
             opacity: 0,
-            scale: 1.12,
-            duration: 0.65,
+            scale: 1.1,
+            duration: 0.6,
             ease: 'power3.inOut',
           },
-          13.95
+          15.9
         );
     }, overlayRef);
 
@@ -388,24 +395,25 @@ export default function IntroSplash({ onComplete }) {
         </span>
       </div>
 
-      {/* Center 10-Scene Unique 3D Animations Stage */}
+      {/* Center 10-Scene Unique 3D + Typing Animations Stage */}
       <div
         className="relative z-20 w-full max-w-4xl h-[320px] flex items-center justify-center text-center"
         style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* 01. Horizontal Light-Wipe + 3D Skew Glide */}
+        {/* 01. Horizontal Light-Wipe + Typed Tagline */}
         <div className="mg-s1 invisible absolute inset-0 flex flex-col items-center justify-center gap-5">
           <img
             src={logoImg}
             alt="Abu Kalam"
             className="mg-s1-logo h-16 sm:h-20 w-auto object-contain drop-shadow-[0_0_30px_rgba(212,175,55,0.28)]"
           />
-          <p className="mg-s1-sub text-xs sm:text-sm font-mono tracking-[0.32em] uppercase text-purple-200/80">
-            CRAFTING DIGITAL EXCELLENCE
+          <p className="text-xs sm:text-sm font-mono tracking-[0.3em] uppercase text-purple-200/80 min-h-[20px]">
+            <span className="mg-s1-type" />
+            <span className="mg-caret text-[#e2c275] ml-0.5">|</span>
           </p>
         </div>
 
-        {/* 02. 3D Y-Axis Card Flip + Circular Iris Portrait */}
+        {/* 02. 3D Y-Axis Card Flip + Circular Iris Portrait + Typed Location */}
         <div
           className="mg-s2 invisible absolute inset-0 flex flex-col items-center justify-center gap-5"
           style={{ transformStyle: 'preserve-3d' }}
@@ -417,12 +425,13 @@ export default function IntroSplash({ onComplete }) {
               className="w-full h-full rounded-full object-cover object-top"
             />
           </div>
-          <p className="mg-s2-loc text-xs sm:text-sm font-mono uppercase text-purple-200/85">
-            Based in Dhaka, Bangladesh
+          <p className="text-xs sm:text-sm font-mono tracking-[0.28em] uppercase text-purple-200/85 min-h-[20px]">
+            <span className="mg-s2-type" />
+            <span className="mg-caret text-pink-300 ml-0.5">|</span>
           </p>
         </div>
 
-        {/* 03. 3D Per-Character Domino Flip */}
+        {/* 03. 3D Per-Character Domino Flip + Typed Subtitle */}
         <div
           className="mg-s3 invisible absolute inset-0 flex flex-col items-center justify-center gap-4"
           style={{ transformStyle: 'preserve-3d' }}
@@ -437,14 +446,15 @@ export default function IntroSplash({ onComplete }) {
               </span>
             ))}
           </h1>
-          <p className="mg-s3-sub text-xs sm:text-sm font-mono tracking-[0.26em] uppercase text-slate-300/85">
-            Software Engineer &amp; Creative Technologist
+          <p className="text-xs sm:text-sm font-mono tracking-[0.26em] uppercase text-slate-300/85 min-h-[20px]">
+            <span className="mg-s3-type" />
+            <span className="mg-caret text-purple-300 ml-0.5">|</span>
           </p>
         </div>
 
-        {/* 04. 3D Z-Depth Camera Zoom-Out + Letter Condense */}
+        {/* 04. 3D Z-Depth Zoom + Golden Line + Typed Subline */}
         <div
-          className="mg-s4 invisible absolute inset-0 flex flex-col items-center justify-center gap-4"
+          className="mg-s4 invisible absolute inset-0 flex flex-col items-center justify-center gap-3.5"
           style={{ transformStyle: 'preserve-3d' }}
         >
           <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-[#e2c275]">
@@ -454,9 +464,13 @@ export default function IntroSplash({ onComplete }) {
             Full-Stack Software Engineer
           </h2>
           <div className="mg-s4-line w-28 h-[1.5px] bg-gradient-to-r from-transparent via-purple-400 to-transparent origin-center" />
+          <p className="text-xs sm:text-sm font-mono tracking-[0.24em] uppercase text-purple-200/80 min-h-[20px]">
+            <span className="mg-s4-type" />
+            <span className="mg-caret text-[#e2c275] ml-0.5">|</span>
+          </p>
         </div>
 
-        {/* 05. 3D Elastic Scale Pop + Slide Caption */}
+        {/* 05. 3D Elastic Scale Pop + Typed Caption */}
         <div
           className="mg-s5 invisible absolute inset-0 flex flex-col items-center justify-center gap-3"
           style={{ transformStyle: 'preserve-3d' }}
@@ -464,12 +478,13 @@ export default function IntroSplash({ onComplete }) {
           <span className="mg-s5-num text-6xl sm:text-8xl font-bold text-lavender-glow leading-none inline-block">
             105+
           </span>
-          <p className="mg-s5-cap text-xs sm:text-sm font-mono tracking-[0.26em] uppercase text-slate-300/85">
-            Production Websites &amp; Enterprise Systems
+          <p className="text-xs sm:text-sm font-mono tracking-[0.26em] uppercase text-slate-300/85 min-h-[22px]">
+            <span className="mg-s5-type" />
+            <span className="mg-caret text-pink-300 ml-0.5">|</span>
           </p>
         </div>
 
-        {/* 06. Opposing 3D Yaw Shear Split */}
+        {/* 06. Opposing 3D Yaw Shear + Typed Ecosystems */}
         <div
           className="mg-s6 invisible absolute inset-0 flex flex-col items-center justify-center gap-3"
           style={{ transformStyle: 'preserve-3d' }}
@@ -477,14 +492,15 @@ export default function IntroSplash({ onComplete }) {
           <div className="mg-s6-left text-2xl sm:text-4xl lg:text-5xl font-semibold text-white">
             E-Commerce • SaaS • Dropshipping
           </div>
-          <div className="mg-s6-right text-xl sm:text-3xl lg:text-4xl font-bold text-lavender-glow leading-[1.3]">
-            LMS Portals • Inventory ERP • FinTech
+          <div className="text-xl sm:text-3xl lg:text-4xl font-bold text-lavender-glow leading-[1.3] min-h-[44px]">
+            <span className="mg-s6-type" />
+            <span className="mg-caret text-pink-300 ml-1">|</span>
           </div>
         </div>
 
-        {/* 07. Alternating 3D Per-Word Spiral Tilt */}
+        {/* 07. Alternating 3D Per-Word Spiral Tilt + Typed Subline */}
         <div
-          className="mg-s7 invisible absolute inset-0 flex flex-col items-center justify-center gap-4"
+          className="mg-s7 invisible absolute inset-0 flex flex-col items-center justify-center gap-3.5"
           style={{ transformStyle: 'preserve-3d' }}
         >
           <span className="text-[11px] font-mono tracking-[0.34em] uppercase text-[#e2c275]">
@@ -502,19 +518,24 @@ export default function IntroSplash({ onComplete }) {
               </span>
             ))}
           </h2>
+          <p className="text-xs sm:text-sm font-mono tracking-[0.22em] uppercase text-purple-200/80 min-h-[20px]">
+            <span className="mg-s7-type" />
+            <span className="mg-caret text-white ml-0.5">|</span>
+          </p>
         </div>
 
-        {/* 08. Vertical Curtain Clip-Mask + Focus Sweep */}
+        {/* 08. Vertical Curtain Clip-Mask + Typed Speed Subline */}
         <div className="mg-s8 invisible absolute inset-0 flex flex-col items-center justify-center gap-3">
           <h2 className="mg-s8-title text-2xl sm:text-4xl lg:text-5xl font-semibold text-white">
             MERN Stack • MongoDB Atlas
           </h2>
-          <p className="mg-s8-sub text-xs sm:text-sm font-mono uppercase text-emerald-300/90">
-            Sub-Second Speed • 99+ Core Web Vitals
+          <p className="text-xs sm:text-sm font-mono tracking-[0.24em] uppercase text-emerald-300/90 min-h-[22px]">
+            <span className="mg-s8-type" />
+            <span className="mg-caret text-emerald-300 ml-0.5">|</span>
           </p>
         </div>
 
-        {/* 09. 3D Book-Leaf Hinge Flip (Contact Coordinates) */}
+        {/* 09. 3D Book-Leaf Hinge Flip + Typed Contact Values */}
         <div
           className="mg-s9 invisible absolute inset-0 flex flex-col items-center justify-center"
           style={{ transformStyle: 'preserve-3d' }}
@@ -524,22 +545,24 @@ export default function IntroSplash({ onComplete }) {
               <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
                 Phone / WhatsApp
               </span>
-              <span className="text-sm sm:text-base font-mono text-white">01768037870</span>
+              <span className="text-sm sm:text-base font-mono text-white min-h-[24px]">
+                <span className="mg-s9-phone" />
+              </span>
             </div>
             <div className="mg-s9-col sm:px-6 flex flex-col items-center gap-1.5">
               <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
                 Email
               </span>
-              <span className="text-sm sm:text-base font-mono text-white">
-                akwebdev69@gmail.com
+              <span className="text-sm sm:text-base font-mono text-white min-h-[24px]">
+                <span className="mg-s9-email" />
               </span>
             </div>
             <div className="mg-s9-col sm:px-6 flex flex-col items-center gap-1.5">
               <span className="text-[10px] font-mono tracking-[0.28em] uppercase text-purple-300/70">
                 GitHub
               </span>
-              <span className="text-sm sm:text-base font-mono text-white">
-                github.com/akweb69
+              <span className="text-sm sm:text-base font-mono text-white min-h-[24px]">
+                <span className="mg-s9-git" />
               </span>
             </div>
           </div>
