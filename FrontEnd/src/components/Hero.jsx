@@ -257,31 +257,40 @@ export default function Hero() {
                   <stop offset="60%" stopColor="#3c2f69" />
                   <stop offset="100%" stopColor="#140e26" />
                 </linearGradient>
+                <filter id="strapOverlapShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="-2" dy="2" stdDeviation="2.5" floodColor="#000000" floodOpacity="0.7" />
+                </filter>
               </defs>
 
-              {/* Overlapping Clean Lanyard Straps */}
+              {/* Two Distinct V-Shaped Woven Lanyard Straps ("2 ta fita") */}
               <g mask="url(#ribbonTopMask)">
-                {/* Back Strap (slightly offset left) */}
-                <polygon
-                  points="52,-30 74,-30 81,56 59,56"
-                  fill="url(#strapBack)"
-                />
-                <polygon
-                  points="52,-30 74,-30 81,56 59,56"
-                  fill="url(#wovenFabric)"
-                />
+                {/* Left Strap (Back) */}
+                <g>
+                  <polygon
+                    points="20,-36 44,-36 78,56 56,56"
+                    fill="url(#strapBack)"
+                    stroke="rgba(192,132,252,0.22)"
+                    strokeWidth="0.6"
+                  />
+                  <polygon
+                    points="20,-36 44,-36 78,56 56,56"
+                    fill="url(#wovenFabric)"
+                  />
+                </g>
 
-                {/* Front Vertical Strap */}
-                <rect
-                  x="60"
-                  y="-30"
-                  width="22"
-                  height="88"
-                  fill="url(#strapFront)"
-                  stroke="rgba(192,132,252,0.22)"
-                  strokeWidth="0.6"
-                />
-                <rect x="60" y="-30" width="22" height="88" fill="url(#wovenFabric)" />
+                {/* Right Strap (Front, overlapping cleanly with cast shadow) */}
+                <g filter="url(#strapOverlapShadow)">
+                  <polygon
+                    points="96,-36 120,-36 84,56 62,56"
+                    fill="url(#strapFront)"
+                    stroke="rgba(192,132,252,0.26)"
+                    strokeWidth="0.6"
+                  />
+                  <polygon
+                    points="96,-36 120,-36 84,56 62,56"
+                    fill="url(#wovenFabric)"
+                  />
+                </g>
               </g>
 
               {/* 1. Matte-Molded Upper Sleeve Collar */}
