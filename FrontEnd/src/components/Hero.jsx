@@ -348,10 +348,10 @@ export default function Hero() {
               />
             </svg>
 
-            {/* Cosmic-Violet & Brushed-Gold 3D ID Card (-mt-8 so clip passes INSIDE the slot hole) */}
+            {/* Cosmic-Violet & Brushed-Gold 3D ID Card (Sleek Vertical Portrait Proportion) */}
             <div
               ref={idCardRef}
-              className="relative z-10 -mt-8 w-[324px] sm:w-[356px] rounded-[26px] p-5 sm:p-6 bg-gradient-to-br from-[#191130]/95 via-[#0e091d]/96 to-[#070510]/98 border border-purple-300/30 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.92),0_0_70px_rgba(168,85,247,0.26),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-2xl overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
+              className="relative z-10 -mt-8 w-[288px] sm:w-[304px] rounded-[24px] px-5 py-6 sm:px-5 sm:py-7 bg-gradient-to-br from-[#191130]/95 via-[#0e091d]/96 to-[#070510]/98 border border-purple-300/30 shadow-[0_32px_90px_-15px_rgba(0,0,0,0.92),0_0_70px_rgba(168,85,247,0.26),inset_0_1px_1px_rgba(255,255,255,0.18)] backdrop-blur-2xl overflow-hidden cursor-grab active:cursor-grabbing will-change-transform"
               style={{ transformStyle: 'preserve-3d' }}
             >
               {/* Inner Atmospheric Purple-Pink Radial Glow */}
@@ -372,10 +372,10 @@ export default function Hero() {
               />
 
               {/* Top Slot Punch */}
-              <div className="relative z-10 w-12 h-2.5 rounded-full bg-[#06050c] border border-purple-300/25 mx-auto -mt-1 mb-5 shadow-inner" />
+              <div className="relative z-10 w-12 h-2.5 rounded-full bg-[#06050c] border border-purple-300/25 mx-auto -mt-2 mb-6 shadow-inner" />
 
               {/* Circular Lavender-Gold Metallic Bezel Portrait */}
-              <div className="relative z-10 w-32 h-32 mx-auto mb-4">
+              <div className="relative z-10 w-28 h-28 sm:w-30 sm:h-30 mx-auto mb-5">
                 <div className="absolute -inset-2 rounded-full bg-gradient-to-tr from-purple-500/35 via-fuchsia-500/25 to-amber-300/25 blur-lg" />
                 <div className="relative w-full h-full rounded-full p-[3px] bg-gradient-to-tr from-[#e2c275] via-[#c084fc] to-[#f472b6] shadow-[0_12px_35px_rgba(168,85,247,0.4)]">
                   <div className="w-full h-full rounded-full overflow-hidden bg-[#120b24] ring-2 ring-[#0b0718]">
@@ -389,9 +389,9 @@ export default function Hero() {
               </div>
 
               {/* Name, Title & Location */}
-              <div className="relative z-10 text-center mb-5">
-                <h2 className="text-2xl font-bold text-white tracking-tight">Abu Kalam</h2>
-                <p className="text-[11px] font-mono tracking-[0.2em] uppercase text-lavender-glow font-semibold mt-1">
+              <div className="relative z-10 text-center mb-6">
+                <h2 className="text-[22px] font-bold text-white tracking-tight">Abu Kalam</h2>
+                <p className="text-[10px] font-mono tracking-[0.18em] uppercase text-lavender-glow font-semibold mt-1">
                   FULL-STACK SOFTWARE ENGINEER
                 </p>
                 <div className="inline-flex items-center justify-center gap-1.5 text-xs text-purple-200/75 mt-1.5">
@@ -401,9 +401,9 @@ export default function Hero() {
               </div>
 
               {/* Clean Borderless Contact Info (Left) & WhatsApp QR Code (Right) */}
-              <div className="relative z-10 pt-4 border-t border-purple-300/10 flex items-center justify-between gap-3">
+              <div className="relative z-10 pt-5 border-t border-purple-300/10 flex items-center justify-between gap-2.5">
                 {/* Left: Phone, Email, GitHub */}
-                <div className="space-y-2.5 text-[11px] font-mono min-w-0 flex-1">
+                <div className="space-y-2.5 text-[10.5px] font-mono min-w-0 flex-1">
                   <a
                     href="tel:+8801768037870"
                     className="flex items-center gap-2.5 text-slate-200 hover:text-white transition truncate"
@@ -440,7 +440,7 @@ export default function Hero() {
                   title="Scan or click to chat on WhatsApp (01768037870)"
                   className="shrink-0 group text-center"
                 >
-                  <div className="w-16 h-16 bg-white rounded-lg p-1 flex items-center justify-center">
+                  <div className="w-14 h-14 bg-white rounded-lg p-1 flex items-center justify-center">
                     <img
                       src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=https://wa.me/8801768037870"
                       alt="WhatsApp QR Code"
@@ -455,7 +455,7 @@ export default function Hero() {
               </div>
 
               {/* Bottom ID Footer Strip */}
-              <div className="relative z-10 mt-4 pt-3 border-t border-purple-300/10 flex items-center justify-between text-[10px] font-mono tracking-[0.2em] text-purple-200/55 uppercase">
+              <div className="relative z-10 mt-5 pt-3.5 border-t border-purple-300/10 flex items-center justify-between text-[10px] font-mono tracking-[0.2em] text-purple-200/55 uppercase">
                 <span>ID // AK-2026</span>
                 <span className="inline-flex items-center gap-1.5 text-[#e2c275]">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
