@@ -15,123 +15,137 @@ import {
   Cpu,
   Zap,
   Briefcase,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WEBSITE_CATEGORIES = [
+const CATEGORIES = [
   {
     id: 'ecommerce',
+    short: 'E-Commerce',
     title: 'E-Commerce Platforms',
-    desc: 'High-speed storefronts with cart, checkout & Stripe/SSLCommerz.',
+    desc: 'High-speed storefronts with real-time cart, inventory sync & Stripe/SSLCommerz checkout.',
     stack: ['Next.js', 'Node.js', 'Stripe', 'Redis'],
     Icon: ShoppingBag,
     accent: '#f472b6',
   },
   {
     id: 'saas',
+    short: 'SaaS',
     title: 'SaaS Dashboards',
-    desc: 'Multi-tenant analytics, billing & role-based workspaces.',
+    desc: 'Multi-tenant analytics, subscription billing, team permissions & scalable APIs.',
     stack: ['React.js', 'TypeScript', 'PostgreSQL', 'AWS'],
     Icon: Layers,
     accent: '#a78bfa',
   },
   {
     id: '3d-webgl',
+    short: '3D & WebGL',
     title: '3D & WebGL Worlds',
-    desc: 'Interactive Three.js scenes, shaders & 60 FPS GSAP motion.',
+    desc: 'Interactive Three.js scenes, custom shaders & 60 FPS GSAP scroll choreography.',
     stack: ['Three.js', 'GSAP', 'Tailwind', 'React.js'],
     Icon: Box,
     accent: '#c084fc',
   },
   {
     id: 'marketplace',
+    short: 'Marketplace',
     title: 'Multi-Vendor Marketplaces',
-    desc: 'Vendor portals, split payouts & scalable catalog search.',
+    desc: 'Vendor dashboards, split payouts, order routing & sub-second catalog search.',
     stack: ['Next.js', 'MongoDB', 'Node.js', 'Docker'],
     Icon: Globe,
     accent: '#38bdf8',
   },
   {
     id: 'dropshipping',
+    short: 'Dropshipping',
     title: 'Dropshipping Portals',
-    desc: 'Automated supplier sync, order tracking & webhook pipelines.',
+    desc: 'Automated supplier sync, live fulfillment tracking & webhook order pipelines.',
     stack: ['React.js', 'Node.js', 'Stripe', 'MongoDB'],
     Icon: Rocket,
     accent: '#fb923c',
   },
   {
     id: 'lms',
+    short: 'LMS & Courses',
     title: 'LMS & Course Selling',
-    desc: 'Video streaming, quizzes, certificates & student progress.',
+    desc: 'Adaptive video streaming, quizzes, certificates & automated student onboarding.',
     stack: ['Next.js', 'PostgreSQL', 'AWS', 'Stripe'],
     Icon: GraduationCap,
     accent: '#34d399',
   },
   {
     id: 'inventory',
+    short: 'Inventory/POS',
     title: 'Inventory & POS Systems',
-    desc: 'Real-time stock sync, barcode billing & warehouse logs.',
+    desc: 'Real-time stock alerts, barcode billing, multi-branch sync & warehouse logs.',
     stack: ['React.js', 'Node.js', 'MongoDB', 'Redis'],
     Icon: Database,
     accent: '#60a5fa',
   },
   {
     id: 'gaming',
+    short: 'Gaming',
     title: 'Gaming & Esports Hubs',
-    desc: 'Live tournaments, leaderboards & real-time match rooms.',
+    desc: 'Live tournament brackets, real-time leaderboards & interactive match rooms.',
     stack: ['Three.js', 'GSAP', 'Node.js', 'Redis'],
     Icon: Gamepad2,
     accent: '#f87171',
   },
   {
     id: 'cms',
+    short: 'Admin CMS',
     title: 'Custom Admin CMS',
-    desc: 'Tailored content management with instant live publishing.',
+    desc: 'Role-based content management with instant live publishing & audit trails.',
     stack: ['React.js', 'TypeScript', 'MongoDB', 'Tailwind'],
     Icon: LayoutDashboard,
     accent: '#fbbf24',
   },
   {
     id: 'ai-tools',
+    short: 'AI Tools',
     title: 'AI & Automation Tools',
-    desc: 'LLM-powered workflows, smart assistants & background jobs.',
+    desc: 'LLM-powered workflows, smart assistants, queues & scheduled background workers.',
     stack: ['Next.js', 'TypeScript', 'Node.js', 'Docker'],
     Icon: Cpu,
     accent: '#2dd4bf',
   },
   {
     id: 'landing',
+    short: 'Landing',
     title: 'High-Converting Landing',
-    desc: '99+ Lighthouse speed with bespoke scroll storytelling.',
+    desc: '99+ Lighthouse performance with bespoke interactive motion & lead capture.',
     stack: ['React.js', 'GSAP', 'Tailwind', 'Three.js'],
     Icon: Zap,
     accent: '#facc15',
   },
   {
     id: 'enterprise',
+    short: 'Enterprise',
     title: 'Enterprise Web Portals',
-    desc: 'Hardened cloud architecture with CI/CD & zero-downtime scale.',
+    desc: 'Hardened cloud architecture with Docker, CI/CD & zero-downtime auto-scaling.',
     stack: ['TypeScript', 'PostgreSQL', 'Docker', 'AWS'],
     Icon: Briefcase,
     accent: '#818cf8',
   },
 ];
 
-const CORE_TECH_STACK = [
-  { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
-  { name: 'React.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
-  { name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
-  { name: 'Tailwind', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
-  { name: 'Three.js', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
-  { name: 'GSAP', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
-  { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
-  { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
-  { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
-  { name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
-  { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
-  { name: 'AWS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
-  { name: 'Stripe', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
+const TECH_STACK = [
+  { name: 'TypeScript', color: '#3178C6', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+  { name: 'React.js', color: '#61DAFB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+  { name: 'Next.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+  { name: 'Tailwind', color: '#06B6D4', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
+  { name: 'Three.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
+  { name: 'GSAP', color: '#88CE02', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
+  { name: 'Node.js', color: '#5FA04E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+  { name: 'MongoDB', color: '#47A248', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
+  { name: 'PostgreSQL', color: '#4169E1', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+  { name: 'Redis', color: '#FF4438', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
+  { name: 'Docker', color: '#2496ED', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
+  { name: 'AWS', color: '#FF9900', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { name: 'Stripe', color: '#635BFF', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
 ];
 
 function createSoftParticleTexture() {
@@ -154,17 +168,39 @@ function createSoftParticleTexture() {
 
 export default function ShowcaseSection() {
   const sectionRef = useRef(null);
-  const canvasWrapRef = useRef(null);
+  const bgWrapRef = useRef(null);
+  const orbitCanvasRef = useRef(null);
   const headerRef = useRef(null);
-  const dockRef = useRef(null);
-  const gridRef = useRef(null);
+  const cardRef = useRef(null);
 
-  const [selectedTech, setSelectedTech] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const activeIndexRef = useRef(0);
+  activeIndexRef.current = activeIndex;
 
-  // 1. Three.js 3D Animated Cosmic Particle Wave Background
+  // Auto-cycle spotlight continuously so the network stays alive 24/7
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % CATEGORIES.length);
+    }, 3400);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  // Subtle GSAP transition on the spotlight card whenever activeIndex changes
+  useEffect(() => {
+    if (!cardRef.current) return;
+    gsap.fromTo(
+      cardRef.current,
+      { opacity: 0.4, y: 10 },
+      { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }
+    );
+  }, [activeIndex]);
+
+  // 1. Three.js 3D Cosmic Particle Wave Background
   useEffect(() => {
     const section = sectionRef.current;
-    const wrap = canvasWrapRef.current;
+    const wrap = bgWrapRef.current;
     if (!section || !wrap) return;
 
     const width = wrap.clientWidth || window.innerWidth;
@@ -188,8 +224,8 @@ export default function ShowcaseSection() {
 
     const particleTex = createSoftParticleTexture();
 
-    const cols = 56;
-    const rows = 32;
+    const cols = 52;
+    const rows = 30;
     const totalWave = cols * rows;
     const wavePositions = new Float32Array(totalWave * 3);
     const waveColors = new Float32Array(totalWave * 3);
@@ -201,15 +237,12 @@ export default function ShowcaseSection() {
       new THREE.Color('#67e8f9'),
     ];
 
-    const spanX = 34;
-    const spanZ = 22;
     let ptr = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        wavePositions[ptr * 3] = (c / (cols - 1) - 0.5) * spanX;
+        wavePositions[ptr * 3] = (c / (cols - 1) - 0.5) * 34;
         wavePositions[ptr * 3 + 1] = 0;
-        wavePositions[ptr * 3 + 2] = (r / (rows - 1) - 0.5) * spanZ;
-
+        wavePositions[ptr * 3 + 2] = (r / (rows - 1) - 0.5) * 22;
         const col = palette[(c + r) % palette.length];
         waveColors[ptr * 3] = col.r;
         waveColors[ptr * 3 + 1] = col.g;
@@ -223,51 +256,18 @@ export default function ShowcaseSection() {
     waveGeo.setAttribute('color', new THREE.BufferAttribute(waveColors, 3));
 
     const waveMat = new THREE.PointsMaterial({
-      size: 0.22,
+      size: 0.2,
       map: particleTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.55,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
 
     const wavePoints = new THREE.Points(waveGeo, waveMat);
-    wavePoints.position.y = -2.2;
+    wavePoints.position.y = -2.3;
     scene.add(wavePoints);
-
-    const starCount = 300;
-    const starPositions = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-      starPositions[i * 3] = (Math.random() - 0.5) * 42;
-      starPositions[i * 3 + 1] = Math.random() * 18 - 4;
-      starPositions[i * 3 + 2] = (Math.random() - 0.5) * 28;
-    }
-
-    const starGeo = new THREE.BufferGeometry();
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-
-    const starMat = new THREE.PointsMaterial({
-      size: 0.14,
-      map: particleTex,
-      color: 0xe9d5ff,
-      transparent: true,
-      opacity: 0.45,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-
-    const starField = new THREE.Points(starGeo, starMat);
-    scene.add(starField);
-
-    const mouse = { tx: 0, ty: 0, sx: 0, sy: 0 };
-    const onPointerMove = (e) => {
-      const cx = e.touches ? e.touches[0]?.clientX : e.clientX;
-      const cy = e.touches ? e.touches[0]?.clientY : e.clientY;
-      if (cx == null || cy == null) return;
-      mouse.tx = (cx / window.innerWidth - 0.5) * 2;
-      mouse.ty = (cy / window.innerHeight - 0.5) * 2;
-    };
 
     const clock = new THREE.Clock();
     let isVisible = true;
@@ -278,7 +278,6 @@ export default function ShowcaseSection() {
         rafId = null;
         return;
       }
-
       const t = clock.getElapsedTime();
       const posAttr = waveGeo.attributes.position;
       const arr = posAttr.array;
@@ -289,21 +288,12 @@ export default function ShowcaseSection() {
           const x = arr[idx * 3];
           const z = arr[idx * 3 + 2];
           arr[idx * 3 + 1] =
-            Math.sin(x * 0.34 + t * 0.95) * 0.9 +
-            Math.cos(z * 0.42 + t * 0.75) * 0.8 +
-            Math.sin((x + z) * 0.22 - t * 0.6) * 0.42;
+            Math.sin(x * 0.34 + t * 0.9) * 0.85 +
+            Math.cos(z * 0.42 + t * 0.7) * 0.75;
           idx++;
         }
       }
       posAttr.needsUpdate = true;
-      starField.rotation.y = t * 0.025;
-
-      mouse.sx += (mouse.tx - mouse.sx) * 0.04;
-      mouse.sy += (mouse.ty - mouse.sy) * 0.04;
-      camera.position.x = mouse.sx * 2.0;
-      camera.position.y = 5.2 - mouse.sy * 1.0;
-      camera.lookAt(0, -0.5, 0);
-
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(animate);
     };
@@ -326,70 +316,286 @@ export default function ShowcaseSection() {
     observer.observe(section);
 
     window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', onPointerMove, { passive: true });
-    window.addEventListener('touchmove', onPointerMove, { passive: true });
     rafId = requestAnimationFrame(animate);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       observer.disconnect();
       window.removeEventListener('resize', handleResize);
-      window.removeEventListener('mousemove', onPointerMove);
-      window.removeEventListener('touchmove', onPointerMove);
       waveGeo.dispose();
       waveMat.dispose();
-      starGeo.dispose();
-      starMat.dispose();
       particleTex.dispose();
       renderer.dispose();
-      if (renderer.domElement.parentNode === wrap) {
-        wrap.removeChild(renderer.domElement);
-      }
+      if (renderer.domElement.parentNode === wrap) wrap.removeChild(renderer.domElement);
     };
   }, []);
 
-  // 2. Continuous GSAP Scroll-In-View Choreography
+  // 2. Always-Animating 3D Orbital Constellation Network Canvas
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    const canvas = orbitCanvasRef.current;
+    if (!section || !canvas) return;
+
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+
+    // Preload tech brand SVG icons
+    const techIcons = TECH_STACK.map((t) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = t.icon;
+      return { ...t, img };
+    });
+
+    let width = 0;
+    let height = 0;
+    let isVisible = true;
+    let rafId = null;
+
+    const resize = () => {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width || 400;
+      height = rect.height || 400;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const drawNode = (x, y, zNorm, radius, fill, stroke, glow) => {
+      const scale = 0.72 + zNorm * 0.45;
+      const r = radius * scale;
+      ctx.save();
+      if (glow) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
+        g.addColorStop(0, glow);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+      ctx.restore();
+    };
+
+    const start = performance.now();
+
+    const render = (now) => {
+      if (!isVisible) {
+        rafId = null;
+        return;
+      }
+
+      const t = (now - start) * 0.001;
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+      const minDim = Math.min(width, height);
+      const rxOuter = minDim * 0.42;
+      const ryOuter = minDim * 0.24;
+      const rxInner = minDim * 0.25;
+      const ryInner = minDim * 0.14;
+
+      const activeCat = CATEGORIES[activeIndexRef.current];
+
+      // Draw tilted 3D elliptical orbit rings
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-0.14);
+
+      // Outer orbit ring
+      ctx.strokeStyle = 'rgba(192, 132, 252, 0.22)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rxOuter, ryOuter, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Inner orbit ring
+      ctx.strokeStyle = 'rgba(103, 232, 249, 0.18)';
+      ctx.setLineDash([4, 8]);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rxInner, ryInner, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const cosTilt = Math.cos(-0.14);
+      const sinTilt = Math.sin(-0.14);
+
+      const toScreen = (ex, ey) => ({
+        x: cx + ex * cosTilt - ey * sinTilt,
+        y: cy + ex * sinTilt + ey * cosTilt,
+      });
+
+      // Compute 12 Outer Category Nodes
+      const catNodes = CATEGORIES.map((cat, i) => {
+        const ang = (i / CATEGORIES.length) * Math.PI * 2 + t * 0.16;
+        const ex = Math.cos(ang) * rxOuter;
+        const ey = Math.sin(ang) * ryOuter;
+        const pt = toScreen(ex, ey);
+        const zNorm = (Math.sin(ang) + 1) * 0.5; // 0 = back, 1 = front
+        return { ...cat, ...pt, zNorm, isActive: i === activeIndexRef.current };
+      });
+
+      // Compute 13 Inner Tech Stack Nodes (counter-orbiting)
+      const techNodes = techIcons.map((tech, i) => {
+        const ang = (i / techIcons.length) * Math.PI * 2 - t * 0.24;
+        const ex = Math.cos(ang) * rxInner;
+        const ey = Math.sin(ang) * ryInner;
+        const pt = toScreen(ex, ey);
+        const zNorm = (Math.sin(ang) + 1) * 0.5;
+        const isLinked = activeCat.stack.includes(tech.name);
+        return { ...tech, ...pt, zNorm, isLinked };
+      });
+
+      const activeCatNode = catNodes[activeIndexRef.current];
+
+      // Draw live glowing energy lines + traveling data pulses: Core -> Linked Techs -> Active Category
+      techNodes.forEach((tn, idx) => {
+        if (!tn.isLinked) return;
+
+        // Core -> Tech
+        ctx.save();
+        ctx.strokeStyle = 'rgba(216, 180, 254, 0.45)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(tn.x, tn.y);
+        ctx.stroke();
+
+        // Tech -> Active Category
+        ctx.strokeStyle = activeCat.accent;
+        ctx.globalAlpha = 0.65;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(tn.x, tn.y);
+        ctx.lineTo(activeCatNode.x, activeCatNode.y);
+        ctx.stroke();
+
+        // Traveling energy pulse along Tech -> Active Category
+        const p = (t * 0.85 + idx * 0.25) % 1;
+        const px = tn.x + (activeCatNode.x - tn.x) * p;
+        const py = tn.y + (activeCatNode.y - tn.y) * p;
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = Math.sin(p * Math.PI);
+        ctx.beginPath();
+        ctx.arc(px, py, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Central Power Core
+      const corePulse = 0.85 + 0.15 * Math.sin(t * 3);
+      drawNode(
+        cx,
+        cy,
+        1,
+        minDim * 0.062 * corePulse,
+        '#1e0b42',
+        'rgba(216, 180, 254, 0.85)',
+        'rgba(168, 85, 247, 0.55)'
+      );
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.max(9, Math.round(minDim * 0.025))}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('CORE', cx, cy);
+      ctx.restore();
+
+      // Draw all nodes sorted back-to-front by zNorm
+      const allSorted = [
+        ...techNodes.map((n) => ({ kind: 'tech', ...n })),
+        ...catNodes.map((n) => ({ kind: 'cat', ...n })),
+      ].sort((a, b) => a.zNorm - b.zNorm);
+
+      allSorted.forEach((n) => {
+        if (n.kind === 'tech') {
+          const sz = (minDim < 380 ? 11 : 14) * (0.78 + n.zNorm * 0.35);
+          drawNode(
+            n.x,
+            n.y,
+            n.zNorm,
+            sz * 0.85,
+            n.isLinked ? '#240b52' : 'rgba(18, 8, 42, 0.85)',
+            n.isLinked ? '#e9d5ff' : 'rgba(192, 132, 252, 0.25)',
+            n.isLinked ? 'rgba(192, 132, 252, 0.5)' : null
+          );
+          if (n.img && n.img.complete && n.img.naturalWidth > 0) {
+            ctx.save();
+            ctx.globalAlpha = n.isLinked ? 1 : 0.45 + n.zNorm * 0.4;
+            ctx.drawImage(n.img, n.x - sz * 0.5, n.y - sz * 0.5, sz, sz);
+            ctx.restore();
+          }
+        } else {
+          const baseR = n.isActive ? 9 : 4.5;
+          drawNode(
+            n.x,
+            n.y,
+            n.zNorm,
+            baseR,
+            n.isActive ? n.accent : 'rgba(216, 180, 254, 0.55)',
+            n.isActive ? '#ffffff' : null,
+            n.isActive ? `${n.accent}88` : null
+          );
+          if (n.isActive || n.zNorm > 0.55) {
+            ctx.save();
+            ctx.globalAlpha = n.isActive ? 1 : 0.35 + n.zNorm * 0.35;
+            ctx.fillStyle = n.isActive ? '#ffffff' : '#d8b4fe';
+            ctx.font = `${n.isActive ? 700 : 500} ${n.isActive ? 12 : 10}px "Space Grotesk", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(n.short, n.x, n.y - (n.isActive ? 16 : 10));
+            ctx.restore();
+          }
+        }
+      });
+
+      rafId = requestAnimationFrame(render);
+    };
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas.parentElement);
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible && !rafId) rafId = requestAnimationFrame(render);
+      },
+      { rootMargin: '150px 0px' }
+    );
+    observer.observe(section);
+
+    rafId = requestAnimationFrame(render);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
+      observer.disconnect();
+    };
+  }, []);
+
+  // 3. GSAP Scroll-In-View Header Entrance
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !headerRef.current) return;
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ paused: true });
-
-      if (headerRef.current) {
-        tl.fromTo(
-          headerRef.current.children,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' },
-          0
-        );
-      }
-
-      if (dockRef.current) {
-        tl.fromTo(
-          dockRef.current,
-          { opacity: 0, y: 16 },
-          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
-          0.2
-        );
-      }
-
-      if (gridRef.current) {
-        const cards = gridRef.current.querySelectorAll('.clean-cat-card');
-        tl.fromTo(
-          cards,
-          { opacity: 0, y: 24, scale: 0.96 },
-          {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            duration: 0.55,
-            stagger: 0.045,
-            ease: 'power3.out',
-          },
-          0.3
-        );
-      }
+      tl.fromTo(
+        headerRef.current.children,
+        { opacity: 0, y: 20 },
+        { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }
+      );
 
       ScrollTrigger.create({
         trigger: section,
@@ -398,39 +604,22 @@ export default function ShowcaseSection() {
         onEnter: () => tl.restart(true),
         onEnterBack: () => tl.restart(true),
       });
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        onLeave: () => tl.pause(0),
-        onLeaveBack: () => tl.pause(0),
-      });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
-  const handleCardTilt = (e, el) => {
-    if (window.innerWidth < 1024) return;
-    const rect = el.getBoundingClientRect();
-    const rx = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -5;
-    const ry = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 5;
-    el.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
-  };
-
-  const handleCardReset = (el) => {
-    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
-  };
+  const activeCat = CATEGORIES[activeIndex];
+  const ActiveIcon = activeCat.Icon;
 
   return (
     <section
       id="showcase"
       ref={sectionRef}
-      aria-label="Tech Stack & Website Categories"
-      className="relative w-full min-h-screen py-20 sm:py-28 bg-[#06050c] overflow-hidden"
+      aria-label="3D Orbital Tech & Solutions Network"
+      className="relative w-full min-h-screen py-20 sm:py-24 bg-[#06050c] overflow-hidden flex flex-col justify-center"
     >
-      {/* Atmospheric Lavender / Indigo Glows */}
+      {/* Atmospheric Glows */}
       <div className="absolute inset-0 pointer-events-none z-0">
         <div
           className="absolute inset-0"
@@ -439,13 +628,11 @@ export default function ShowcaseSection() {
               'radial-gradient(ellipse 75% 55% at 50% 50%, rgba(126, 34, 206, 0.18) 0%, rgba(76, 29, 149, 0.08) 45%, rgba(6, 5, 12, 0) 78%)',
           }}
         />
-        <div className="absolute top-[12%] left-[10%] w-[420px] h-[420px] rounded-full bg-purple-700/12 blur-[140px]" />
-        <div className="absolute bottom-[10%] right-[10%] w-[440px] h-[360px] rounded-full bg-indigo-700/12 blur-[140px]" />
       </div>
 
-      {/* Three.js 3D Animated Cosmic Particle Wave Canvas */}
+      {/* Three.js 3D Cosmic Particle Wave Background */}
       <div
-        ref={canvasWrapRef}
+        ref={bgWrapRef}
         aria-hidden="true"
         className="absolute inset-0 z-0 pointer-events-none"
         style={{
@@ -456,128 +643,136 @@ export default function ShowcaseSection() {
         }}
       />
 
-      {/* Clean Structured Content */}
       <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
-        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-8 sm:mb-10">
+        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-8 sm:mb-12">
           <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-3 opacity-0">
-            04. TECH STACK &amp; SOLUTIONS
+            04. LIVE TECH CONSTELLATION
           </p>
           <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-white leading-tight mb-3 opacity-0">
-            Connected Stack &amp;{' '}
-            <span className="text-lavender-glow font-bold">12 Web Categories</span>
+            Always-On{' '}
+            <span className="text-lavender-glow font-bold">3D Solutions Network</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-300/75 opacity-0">
-            Select any technology below to highlight the platforms powered by it.
+            13 core technologies orbiting 12 production website architectures in real time.
           </p>
         </div>
 
-        {/* Clean Interactive Tech Stack Dock */}
+        {/* Clean 2-Column Stage: Left 3D Orbital Constellation + Right Active Spotlight Card */}
         <div
-          ref={dockRef}
-          className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8 sm:mb-12 opacity-0"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
         >
-          <button
-            type="button"
-            onClick={() => setSelectedTech(null)}
-            className={`px-3.5 py-2 rounded-xl text-xs font-mono tracking-wider uppercase border transition-all duration-200 ${
-              selectedTech === null
-                ? 'bg-purple-500/25 border-purple-300/60 text-white shadow-[0_0_20px_rgba(168,85,247,0.3)]'
-                : 'bg-[#0e0622]/75 border-white/10 text-purple-200/70 hover:text-white hover:border-purple-300/35'
-            }`}
-          >
-            All (12)
-          </button>
+          {/* Left: Always-Animating 3D Orbital Network Canvas */}
+          <div className="lg:col-span-7 relative h-[320px] sm:h-[400px] lg:h-[440px]">
+            <canvas
+              ref={orbitCanvasRef}
+              className="w-full h-full block"
+              aria-label="Animated 3D Orbital Tech & Category Constellation"
+            />
+          </div>
 
-          {CORE_TECH_STACK.map((tech) => {
-            const isSelected = selectedTech === tech.name;
-            return (
-              <button
-                key={tech.name}
-                type="button"
-                onClick={() => setSelectedTech(isSelected ? null : tech.name)}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all duration-200 ${
-                  isSelected
-                    ? 'bg-purple-500/25 border-purple-300/65 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] scale-[1.03]'
-                    : 'bg-[#0e0622]/75 border-white/10 text-purple-100/80 hover:text-white hover:border-purple-300/40'
-                }`}
-              >
-                <img
-                  src={tech.icon}
-                  alt={tech.name}
-                  loading="lazy"
-                  className="w-4 h-4 object-contain shrink-0"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-                <span className="text-[11px] sm:text-xs font-medium whitespace-nowrap">
-                  {tech.name}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Clean 12-Category Responsive Bento Grid (1-col Mobile -> 2-col Tablet -> 3/4-col Desktop) */}
-        <div
-          ref={gridRef}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"
-        >
-          {WEBSITE_CATEGORIES.map((cat) => {
-            const Icon = cat.Icon;
-            const isDimmed = selectedTech && !cat.stack.includes(selectedTech);
-            const isHighlighted = selectedTech && cat.stack.includes(selectedTech);
-
-            return (
-              <div
-                key={cat.id}
-                onMouseMove={(e) => handleCardTilt(e, e.currentTarget)}
-                onMouseLeave={(e) => handleCardReset(e.currentTarget)}
-                className={`clean-cat-card rounded-2xl p-4 sm:p-5 bg-[#0f0624]/80 backdrop-blur-md border transition-all duration-300 ${
-                  isHighlighted
-                    ? 'border-purple-300/65 shadow-[0_0_28px_rgba(168,85,247,0.28)]'
-                    : isDimmed
-                    ? 'border-white/5 opacity-35 scale-[0.98]'
-                    : 'border-purple-300/15 hover:border-purple-300/45'
-                }`}
-              >
-                <div className="flex items-center gap-3 mb-2.5">
+          {/* Right: Clean Single Spotlight Card + 12 Category Switcher */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <div
+              ref={cardRef}
+              className="rounded-3xl p-6 sm:p-7 bg-[#0f0624]/85 backdrop-blur-xl border border-purple-300/25 shadow-[0_20px_60px_rgba(6,5,12,0.7)]"
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
                   <span
-                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
-                    style={{ backgroundColor: `${cat.accent}18` }}
+                    className="w-10 h-10 rounded-2xl flex items-center justify-center border border-white/15"
+                    style={{ backgroundColor: `${activeCat.accent}22` }}
                   >
-                    <Icon className="w-4 h-4" style={{ color: cat.accent }} />
+                    <ActiveIcon className="w-5 h-5" style={{ color: activeCat.accent }} />
                   </span>
-                  <h3 className="text-sm sm:text-[15px] font-semibold text-white leading-snug">
-                    {cat.title}
-                  </h3>
+                  <span className="text-[11px] font-mono tracking-[0.22em] uppercase text-purple-200/75">
+                    Category {String(activeIndex + 1).padStart(2, '0')} / 12
+                  </span>
                 </div>
 
-                <p className="text-xs text-slate-300/75 leading-relaxed mb-3.5">
-                  {cat.desc}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Previous category"
+                    onClick={() =>
+                      setActiveIndex((prev) => (prev - 1 + CATEGORIES.length) % CATEGORIES.length)
+                    }
+                    className="w-8 h-8 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-purple-200 hover:text-white hover:border-purple-300/50 transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next category"
+                    onClick={() => setActiveIndex((prev) => (prev + 1) % CATEGORIES.length)}
+                    className="w-8 h-8 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center text-purple-200 hover:text-white hover:border-purple-300/50 transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {cat.stack.map((techName) => {
-                    const match = selectedTech === techName;
+              <h3 className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2">
+                {activeCat.title}
+              </h3>
+
+              <p className="text-xs sm:text-sm text-slate-300/80 leading-relaxed mb-5">
+                {activeCat.desc}
+              </p>
+
+              <div className="pt-4 border-t border-white/10">
+                <p className="text-[10px] font-mono tracking-[0.22em] uppercase text-purple-300/70 mb-2.5">
+                  Connected Stack Pipeline
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {activeCat.stack.map((techName) => {
+                    const techObj = TECH_STACK.find((t) => t.name === techName);
                     return (
-                      <span
+                      <div
                         key={techName}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition-colors ${
-                          match
-                            ? 'bg-purple-500/30 border-purple-300/60 text-white'
-                            : 'bg-white/[0.03] border-white/10 text-purple-200/70'
-                        }`}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-purple-300/25"
                       >
-                        {techName}
-                      </span>
+                        {techObj && (
+                          <img
+                            src={techObj.icon}
+                            alt={techName}
+                            className="w-4 h-4 object-contain"
+                            onError={(e) => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <span className="text-xs font-medium text-white">{techName}</span>
+                      </div>
                     );
                   })}
                 </div>
               </div>
-            );
-          })}
+            </div>
+
+            {/* Clean 12-Category Pill Selector */}
+            <div className="flex flex-wrap gap-1.5 justify-center lg:justify-start">
+              {CATEGORIES.map((cat, idx) => {
+                const active = idx === activeIndex;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-mono tracking-wider uppercase border transition-all duration-200 ${
+                      active
+                        ? 'bg-purple-500/30 border-purple-300/70 text-white'
+                        : 'bg-white/[0.03] border-white/10 text-purple-200/60 hover:text-white hover:border-purple-300/35'
+                    }`}
+                  >
+                    {cat.short}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>
