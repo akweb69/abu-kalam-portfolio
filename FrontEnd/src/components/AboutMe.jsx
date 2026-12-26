@@ -1,26 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MARQUEE_PRIMARY_ITEMS = [
-  { text: 'ABU KALAM', outline: false },
-  { text: 'FULL-STACK SOFTWARE ENGINEER', outline: true },
-  { text: '105+ DELIVERED PROJECTS', outline: false },
-  { text: 'E-COMMERCE & SAAS ARCHITECT', outline: true },
-  { text: '3D & GSAP MOTION SPECIALIST', outline: false },
-];
-
-const MARQUEE_SECONDARY_ITEMS = [
-  'REACT & NEXT.JS',
-  'NODE.JS & MONGODB',
-  'THREE.JS & WEBGL',
-  'GSAP MOTION',
-  'ULTRA-FAST ARCHITECTURE',
-  'DHAKA, BANGLADESH',
-];
+const DESKTOP_MARQUEE_TEXT =
+  'ABU KALAM   ✦   FULL-STACK ENGINEER   ✦   105+ PROJECTS   ✦   SAAS & E-COMMERCE   ✦   3D & GSAP MOTION';
+const MOBILE_MARQUEE_TEXT =
+  'ABU KALAM   ✦   FULL-STACK ENGINEER   ✦   105+ PROJECTS   ✦   3D & GSAP';
 
 /* ============================================================================
    Compact Geographic World Map Polygons [lon, lat] in Degrees
@@ -177,24 +165,32 @@ export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const marqueeWrapRef = useRef(null);
-  const trackOneRef = useRef(null);
-  const trackTwoRef = useRef(null);
+  const orbitGroupRef = useRef(null);
+  const [arcGeo, setArcGeo] = useState({
+    width: 1280,
+    height: 800,
+    cx: 640,
+    cy: 1164,
+    rText: 926,
+    isMobile: false,
+    sectors: 4,
+  });
 
   useEffect(() => {
     const section = sectionRef.current;
     const marqueeWrap = marqueeWrapRef.current;
-    const trackOne = trackOneRef.current;
-    const trackTwo = trackTwoRef.current;
-    if (!section || !marqueeWrap || !trackOne || !trackTwo) return;
+    const orbitGroup = orbitGroupRef.current;
+    if (!section || !marqueeWrap || !orbitGroup) return;
 
+    const stepDeg = 360 / arcGeo.sectors;
     const ctx = gsap.context(() => {
       gsap.fromTo(
         marqueeWrap,
-        { opacity: 0, y: 26 },
+        { opacity: 0, y: 18 },
         {
           opacity: 1,
           y: 0,
-          duration: 1.05,
+          duration: 1.0,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: section,
@@ -204,20 +200,13 @@ export default function AboutMe() {
         }
       );
 
-      gsap.to(trackOne, {
-        xPercent: -50,
-        duration: 36,
-        ease: 'none',
-        repeat: -1,
-        force3D: true,
-      });
-
       gsap.fromTo(
-        trackTwo,
-        { xPercent: -50 },
+        orbitGroup,
+        { rotation: 0 },
         {
-          xPercent: 0,
-          duration: 44,
+          rotation: -stepDeg,
+          svgOrigin: `${arcGeo.cx} ${arcGeo.cy}`,
+          duration: arcGeo.isMobile ? 16 : 22,
           ease: 'none',
           repeat: -1,
           force3D: true,
@@ -226,7 +215,7 @@ export default function AboutMe() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [arcGeo.cx, arcGeo.cy, arcGeo.isMobile, arcGeo.sectors]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -335,6 +324,21 @@ export default function AboutMe() {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildCosmicDust(width, height);
+
+      const isMobile = width < 640;
+      const R = isMobile
+        ? Math.max(width * 0.85, height * 0.42)
+        : Math.max(width * 0.62, height * 0.92);
+      const crestY = isMobile ? height * 0.38 : height * 0.34;
+      setArcGeo({
+        width,
+        height,
+        cx: width * 0.5,
+        cy: crestY + R,
+        rText: R + (isMobile ? 22 : 34),
+        isMobile,
+        sectors: isMobile ? 3 : 4,
+      });
     }
 
     function onPointerMove(e) {
@@ -707,64 +711,58 @@ export default function AboutMe() {
         }}
       />
 
-      {/* GSAP Seamless Dual-Track Marquee in the Atmospheric Halo Above Globe */}
+      {/* GSAP Curved Orbital Marquee Following the Globe Horizon Arc */}
       <div
         ref={marqueeWrapRef}
-        className="absolute top-[13%] sm:top-[14%] left-0 right-0 z-10 pointer-events-none select-none overflow-hidden"
+        className="absolute inset-0 z-10 pointer-events-none select-none overflow-hidden"
         style={{
           maskImage:
-            'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+            'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
           WebkitMaskImage:
-            'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+            'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
         }}
       >
-        {/* Primary Display Marquee */}
-        <div ref={trackOneRef} className="flex w-max items-center will-change-transform">
-          {[0, 1].map((dupIdx) => (
-            <div key={dupIdx} className="flex items-center shrink-0">
-              {MARQUEE_PRIMARY_ITEMS.map((item, idx) => (
-                <React.Fragment key={`${dupIdx}-${idx}`}>
-                  <span
-                    className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.02em] uppercase whitespace-nowrap px-4 sm:px-6 ${
-                      item.outline ? 'text-transparent' : 'text-white/90'
-                    }`}
-                    style={
-                      item.outline
-                        ? {
-                            WebkitTextStroke: '1px rgba(216, 168, 255, 0.5)',
-                          }
-                        : undefined
-                    }
-                  >
-                    {item.text}
-                  </span>
-                  <span className="text-purple-300/60 text-sm sm:text-lg" aria-hidden="true">
-                    ✦
-                  </span>
-                </React.Fragment>
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {/* Secondary Counter-Scrolling Stack Marquee */}
-        <div
-          ref={trackTwoRef}
-          className="flex w-max items-center mt-2 sm:mt-3 will-change-transform"
+        <svg
+          width="100%"
+          height="100%"
+          viewBox={`0 0 ${arcGeo.width} ${arcGeo.height}`}
+          className="w-full h-full overflow-visible"
+          aria-hidden="true"
         >
-          {[0, 1].map((dupIdx) => (
-            <div key={dupIdx} className="flex items-center shrink-0">
-              {MARQUEE_SECONDARY_ITEMS.map((label, idx) => (
-                <React.Fragment key={`${dupIdx}-${idx}`}>
-                  <span className="text-[10px] sm:text-xs font-medium tracking-[0.28em] uppercase text-purple-200/60 whitespace-nowrap px-4 sm:px-6">
-                    {label}
-                  </span>
-                  <span className="w-1 h-1 rounded-full bg-purple-300/45" aria-hidden="true" />
-                </React.Fragment>
-              ))}
-            </div>
-          ))}
-        </div>
+          <defs>
+            <path
+              id="about-globe-orbit-path"
+              d={`M ${arcGeo.cx} ${arcGeo.cy + arcGeo.rText} A ${arcGeo.rText} ${arcGeo.rText} 0 1 1 ${arcGeo.cx} ${arcGeo.cy - arcGeo.rText} A ${arcGeo.rText} ${arcGeo.rText} 0 1 1 ${arcGeo.cx} ${arcGeo.cy + arcGeo.rText}`}
+            />
+          </defs>
+          <g ref={orbitGroupRef}>
+            {Array.from({ length: arcGeo.sectors }).map((_, idx) => {
+              const angle = idx * (360 / arcGeo.sectors);
+              return (
+                <g key={idx} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
+                  <text
+                    fill="rgba(243, 232, 255, 0.88)"
+                    fontSize={arcGeo.isMobile ? 11.5 : 19}
+                    fontWeight="600"
+                    letterSpacing={arcGeo.isMobile ? '0.16em' : '0.22em'}
+                    style={{
+                      textTransform: 'uppercase',
+                      filter: 'drop-shadow(0 0 12px rgba(192, 132, 252, 0.45))',
+                    }}
+                  >
+                    <textPath
+                      href="#about-globe-orbit-path"
+                      startOffset="50%"
+                      textAnchor="middle"
+                    >
+                      {arcGeo.isMobile ? MOBILE_MARQUEE_TEXT : DESKTOP_MARQUEE_TEXT}
+                    </textPath>
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
       </div>
 
       {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on mobile & desktop) */}
