@@ -2,44 +2,68 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Layers } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 /* ============================================================================
-   12 Left Tech Stacks (Frontend, 3D & Motion)
+   6 Pipeline Rows x 4 Tech Stack Cards = 24 Technologies
+   Serpentine flow: Even rows (L -> R), Odd rows (R -> L)
    ============================================================================ */
-const LEFT_TECH_STACK = [
-  { id: 'typescript', name: 'TypeScript', role: 'Strict Type-Safe Code', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
-  { id: 'javascript', name: 'JavaScript ES2025', role: 'Core Web Runtime', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
-  { id: 'react', name: 'React.js', role: 'Component UI Engine', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
-  { id: 'nextjs', name: 'Next.js', role: 'SSR & App Router', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
-  { id: 'tailwind', name: 'Tailwind CSS', role: 'Utility Design System', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
-  { id: 'threejs', name: 'Three.js', role: '3D WebGL Scenes', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
-  { id: 'gsap', name: 'GSAP Motion', role: '60 FPS Scroll Timelines', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
-  { id: 'redux', name: 'Redux Toolkit', role: 'Global State Engine', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg' },
-  { id: 'vite', name: 'Vite', role: 'Ultra-Fast Bundler', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg' },
-  { id: 'html5', name: 'HTML5 & CSS3', role: 'Semantic Core Web', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg' },
-  { id: 'framer', name: 'Framer Motion', role: 'Fluid UI Transitions', icon: 'https://cdn.simpleicons.org/framer/FFFFFF' },
-  { id: 'webgl', name: 'GLSL Shaders', role: 'Custom GPU Visuals', icon: 'https://cdn.simpleicons.org/webgl/990000' },
-];
-
-/* ============================================================================
-   12 Right Tech Stacks (Backend, Databases, Cloud & DevOps)
-   ============================================================================ */
-const RIGHT_TECH_STACK = [
-  { id: 'nodejs', name: 'Node.js', role: 'Event-Driven Backend', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
-  { id: 'express', name: 'Express.js', role: 'REST API Framework', icon: 'https://cdn.simpleicons.org/express/FFFFFF' },
-  { id: 'nestjs', name: 'NestJS', role: 'Modular Enterprise API', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
-  { id: 'graphql', name: 'GraphQL', role: 'Typed Query Layer', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg' },
-  { id: 'socketio', name: 'Socket.io', role: 'Real-Time WebSockets', icon: 'https://cdn.simpleicons.org/socketdotio/FFFFFF' },
-  { id: 'mongodb', name: 'MongoDB', role: 'NoSQL Document DB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
-  { id: 'postgresql', name: 'PostgreSQL', role: 'Relational SQL Engine', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
-  { id: 'prisma', name: 'Prisma ORM', role: 'Type-Safe DB Client', icon: 'https://cdn.simpleicons.org/prisma/FFFFFF' },
-  { id: 'redis', name: 'Redis', role: 'In-Memory Caching', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
-  { id: 'docker', name: 'Docker', role: 'Containerized Deploys', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
-  { id: 'aws', name: 'AWS & Cloudflare', role: 'Global Edge Cloud', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
-  { id: 'stripe', name: 'Stripe & CI/CD', role: 'Payments & Automation', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
+const PIPELINE_ROWS = [
+  {
+    stage: '01 • Frontend Core',
+    items: [
+      { id: 'typescript', name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+      { id: 'javascript', name: 'JavaScript ES2025', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
+      { id: 'react', name: 'React.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+      { id: 'nextjs', name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+    ],
+  },
+  {
+    stage: '02 • Motion & 3D',
+    items: [
+      { id: 'tailwind', name: 'Tailwind CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
+      { id: 'threejs', name: 'Three.js', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
+      { id: 'gsap', name: 'GSAP Motion', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
+      { id: 'framer', name: 'Framer Motion', icon: 'https://cdn.simpleicons.org/framer/FFFFFF' },
+    ],
+  },
+  {
+    stage: '03 • UI & Shaders',
+    items: [
+      { id: 'redux', name: 'Redux Toolkit', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg' },
+      { id: 'vite', name: 'Vite', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg' },
+      { id: 'html5', name: 'HTML5 & CSS3', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg' },
+      { id: 'webgl', name: 'GLSL Shaders', icon: 'https://cdn.simpleicons.org/webgl/990000' },
+    ],
+  },
+  {
+    stage: '04 • Backend & Real-Time',
+    items: [
+      { id: 'nodejs', name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+      { id: 'express', name: 'Express.js', icon: 'https://cdn.simpleicons.org/express/FFFFFF' },
+      { id: 'nestjs', name: 'NestJS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
+      { id: 'socketio', name: 'Socket.io', icon: 'https://cdn.simpleicons.org/socketdotio/FFFFFF' },
+    ],
+  },
+  {
+    stage: '05 • APIs & Databases',
+    items: [
+      { id: 'graphql', name: 'GraphQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg' },
+      { id: 'mongodb', name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
+      { id: 'postgresql', name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+      { id: 'prisma', name: 'Prisma ORM', icon: 'https://cdn.simpleicons.org/prisma/FFFFFF' },
+    ],
+  },
+  {
+    stage: '06 • Cloud & DevOps',
+    items: [
+      { id: 'redis', name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
+      { id: 'docker', name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
+      { id: 'aws', name: 'AWS & Cloudflare', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+      { id: 'stripe', name: 'Stripe & CI/CD', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
+    ],
+  },
 ];
 
 function createSoftParticleTexture() {
@@ -64,22 +88,15 @@ export default function ShowcaseSection() {
   const sectionRef = useRef(null);
   const bgWrapRef = useRef(null);
   const headerRef = useRef(null);
-  const treeWrapRef = useRef(null);
-  const coreCardRef = useRef(null);
-  const rowRefs = useRef({});
+  const pipelineWrapRef = useRef(null);
+  const rowRefs = useRef([]);
+  const cardRefs = useRef({});
+  const pipePathRef = useRef(null);
+  const pipeGlowRef = useRef(null);
+  const pipeOrbRef = useRef(null);
+  const pipeOrbHaloRef = useRef(null);
 
-  // Cycles 0..23 continuously across Left (0..11) and Right (12..23)
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [treeGeo, setTreeGeo] = useState({ width: 1000, height: 600, paths: [] });
-
-  useEffect(() => {
-    if (isPaused) return;
-    const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % 24);
-    }, 1800);
-    return () => clearInterval(timer);
-  }, [isPaused]);
+  const [pipeGeo, setPipeGeo] = useState({ width: 1000, height: 900, d: '' });
 
   // 1. Three.js 3D Cosmic Particle Wave Background
   useEffect(() => {
@@ -214,146 +231,211 @@ export default function ShowcaseSection() {
     };
   }, []);
 
-  // 2. Compute Symmetrical Bezier Branches from Center Core to Left 12 + Right 12 Tech Rows
+  // 2. Compute Serpentine Pipeline SVG Path passing through every card (snake order)
   useEffect(() => {
-    const wrap = treeWrapRef.current;
-    const core = coreCardRef.current;
-    if (!wrap || !core) return;
+    const wrap = pipelineWrapRef.current;
+    if (!wrap) return;
 
-    const computeBranches = () => {
-      if (window.innerWidth < 1024) {
-        setTreeGeo((prev) => (prev.paths.length ? { width: 1, height: 1, paths: [] } : prev));
-        return;
+    const computePipeline = () => {
+      const wrapRect = wrap.getBoundingClientRect();
+      const orderedPts = [];
+
+      PIPELINE_ROWS.forEach((row, rowIdx) => {
+        const isOddRow = rowIdx % 2 === 1;
+        const rowPts = row.items
+          .map((item) => {
+            const el = cardRefs.current[item.id];
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return {
+              x: r.left - wrapRect.left + r.width / 2,
+              y: r.top - wrapRect.top + r.height / 2,
+            };
+          })
+          .filter(Boolean);
+
+        // On desktop (4-col), reverse odd rows for serpentine S-turn flow
+        if (wrapRect.width >= 768 && isOddRow) {
+          rowPts.reverse();
+        }
+        orderedPts.push(...rowPts);
+      });
+
+      if (orderedPts.length < 2) return;
+
+      let d = `M ${orderedPts[0].x.toFixed(1)} ${orderedPts[0].y.toFixed(1)}`;
+      for (let i = 0; i < orderedPts.length - 1; i++) {
+        const p0 = orderedPts[i];
+        const p1 = orderedPts[i + 1];
+        const dx = Math.abs(p1.x - p0.x);
+        const dy = Math.abs(p1.y - p0.y);
+
+        if (dy < 20) {
+          // Horizontal segment across row with subtle wave
+          const midX = (p0.x + p1.x) / 2;
+          d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        } else if (dx < 25) {
+          // Vertical U-turn bend at the edge of a row
+          const dir = p0.x > wrapRect.width / 2 ? 1 : -1;
+          const bulge = (wrapRect.width >= 768 ? 44 : 26) * dir;
+          const midY = (p0.y + p1.y) / 2;
+          d += ` C ${(p0.x + bulge).toFixed(1)} ${p0.y.toFixed(1)}, ${(p1.x + bulge).toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        } else {
+          // Diagonal transition (mobile 2-col row wrap)
+          const midY = (p0.y + p1.y) / 2;
+          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
       }
 
-      const wrapRect = wrap.getBoundingClientRect();
-      const coreRect = core.getBoundingClientRect();
-      const coreLeftX = coreRect.left - wrapRect.left;
-      const coreRightX = coreRect.right - wrapRect.left;
-      const coreCenterY = coreRect.top - wrapRect.top + coreRect.height / 2;
-
-      const paths = [];
-
-      LEFT_TECH_STACK.forEach((tech, idx) => {
-        const el = rowRefs.current[tech.id];
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const ex = r.right - wrapRect.left;
-        const ey = r.top - wrapRect.top + r.height / 2;
-        const cx1 = coreLeftX + (ex - coreLeftX) * 0.48;
-        const cx2 = coreLeftX + (ex - coreLeftX) * 0.52;
-        paths.push({
-          id: tech.id,
-          globalIdx: idx,
-          d: `M ${coreLeftX.toFixed(1)} ${coreCenterY.toFixed(1)} C ${cx1.toFixed(1)} ${coreCenterY.toFixed(1)}, ${cx2.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-        });
-      });
-
-      RIGHT_TECH_STACK.forEach((tech, idx) => {
-        const el = rowRefs.current[tech.id];
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const ex = r.left - wrapRect.left;
-        const ey = r.top - wrapRect.top + r.height / 2;
-        const cx1 = coreRightX + (ex - coreRightX) * 0.48;
-        const cx2 = coreRightX + (ex - coreRightX) * 0.52;
-        paths.push({
-          id: tech.id,
-          globalIdx: 12 + idx,
-          d: `M ${coreRightX.toFixed(1)} ${coreCenterY.toFixed(1)} C ${cx1.toFixed(1)} ${coreCenterY.toFixed(1)}, ${cx2.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-        });
-      });
-
-      setTreeGeo({
+      setPipeGeo({
         width: Math.max(1, Math.round(wrapRect.width)),
         height: Math.max(1, Math.round(wrapRect.height)),
-        paths,
+        d,
       });
     };
 
-    computeBranches();
-    const ro = new ResizeObserver(computeBranches);
+    computePipeline();
+    const ro = new ResizeObserver(computePipeline);
     ro.observe(wrap);
-    window.addEventListener('resize', computeBranches);
+    window.addEventListener('resize', computePipeline);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', computeBranches);
+      window.removeEventListener('resize', computePipeline);
     };
   }, []);
 
-  // 3. GSAP Scroll-In-View Sequential Entrance
+  // 3. GSAP Scroll-Scrubbed Pipeline Draw + Continuous In-View Row Choreography
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ paused: true });
-
+      // Header entrance (replays on every entry)
       if (headerRef.current) {
-        tl.fromTo(
+        const hTl = gsap.timeline({ paused: true });
+        hTl.fromTo(
           headerRef.current.children,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: 'power3.out' },
-          0
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }
         );
+
+        ScrollTrigger.create({
+          trigger: headerRef.current,
+          start: 'top 84%',
+          end: 'bottom 15%',
+          onEnter: () => hTl.restart(true),
+          onEnterBack: () => hTl.restart(true),
+        });
+
+        ScrollTrigger.create({
+          trigger: headerRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onLeave: () => hTl.pause(0),
+          onLeaveBack: () => hTl.pause(0),
+        });
       }
 
-      if (coreCardRef.current) {
-        tl.fromTo(
-          coreCardRef.current,
-          { opacity: 0, scale: 0.9 },
-          { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.4)' },
-          0.18
-        );
+      // Scroll-scrubbed Serpentine Pipeline Draw + Traveling Glowing Orb
+      const pipePath = pipePathRef.current;
+      const pipeGlow = pipeGlowRef.current;
+      const orb = pipeOrbRef.current;
+      const orbHalo = pipeOrbHaloRef.current;
+
+      if (pipePath && pipeGeo.d) {
+        const totalLen = pipePath.getTotalLength();
+        if (totalLen > 0) {
+          gsap.set([pipePath, pipeGlow], {
+            strokeDasharray: totalLen,
+            strokeDashoffset: totalLen,
+          });
+
+          const startPt = pipePath.getPointAtLength(0);
+          if (orb && orbHalo) {
+            gsap.set([orb, orbHalo], { attr: { cx: startPt.x, cy: startPt.y }, opacity: 1 });
+          }
+
+          gsap.to([pipePath, pipeGlow], {
+            strokeDashoffset: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: pipelineWrapRef.current,
+              start: 'top 72%',
+              end: 'bottom 60%',
+              scrub: 0.6,
+              onUpdate: (self) => {
+                if (!orb || !orbHalo) return;
+                const pt = pipePath.getPointAtLength(self.progress * totalLen);
+                orb.setAttribute('cx', pt.x.toFixed(1));
+                orb.setAttribute('cy', pt.y.toFixed(1));
+                orbHalo.setAttribute('cx', pt.x.toFixed(1));
+                orbHalo.setAttribute('cy', pt.y.toFixed(1));
+              },
+            },
+          });
+        }
       }
 
-      const leftRows = section.querySelectorAll('.tech-row-left');
-      const rightRows = section.querySelectorAll('.tech-row-right');
+      // Per-Row Continuous Scroll-In-View Animation (4 cards per row, staggered in flow direction)
+      rowRefs.current.forEach((rowEl, rowIdx) => {
+        if (!rowEl) return;
+        const cards = Array.from(rowEl.querySelectorAll('.pipe-tech-card'));
+        const isOddRow = rowIdx % 2 === 1;
+        const orderedCards = isOddRow ? [...cards].reverse() : cards;
+        const label = rowEl.querySelector('.pipe-stage-label');
 
-      if (leftRows.length > 0) {
-        tl.fromTo(
-          leftRows,
-          { opacity: 0, x: -20 },
-          { opacity: 1, x: 0, duration: 0.45, stagger: 0.035, ease: 'power3.out' },
-          0.25
+        const rowTl = gsap.timeline({ paused: true });
+
+        if (label) {
+          rowTl.fromTo(
+            label,
+            { opacity: 0, x: isOddRow ? 16 : -16 },
+            { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out' },
+            0
+          );
+        }
+
+        rowTl.fromTo(
+          orderedCards,
+          { opacity: 0, y: 24, scale: 0.9 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.5,
+            stagger: 0.09,
+            ease: 'back.out(1.5)',
+          },
+          0.08
         );
-      }
 
-      if (rightRows.length > 0) {
-        tl.fromTo(
-          rightRows,
-          { opacity: 0, x: 20 },
-          { opacity: 1, x: 0, duration: 0.45, stagger: 0.035, ease: 'power3.out' },
-          0.25
-        );
-      }
+        ScrollTrigger.create({
+          trigger: rowEl,
+          start: 'top 86%',
+          end: 'bottom 14%',
+          onEnter: () => rowTl.restart(true),
+          onEnterBack: () => rowTl.restart(true),
+        });
 
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top 78%',
-        end: 'bottom 20%',
-        onEnter: () => tl.restart(true),
-        onEnterBack: () => tl.restart(true),
-      });
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        onLeave: () => tl.pause(0),
-        onLeaveBack: () => tl.pause(0),
+        ScrollTrigger.create({
+          trigger: rowEl,
+          start: 'top bottom',
+          end: 'bottom top',
+          onLeave: () => rowTl.pause(0),
+          onLeaveBack: () => rowTl.pause(0),
+        });
       });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [pipeGeo.d]);
 
   return (
     <section
       id="showcase"
       ref={sectionRef}
-      aria-label="24 Tech Stack Symmetrical Network"
-      className="relative w-full min-h-screen py-20 sm:py-24 bg-[#06050c] overflow-hidden flex flex-col justify-center"
+      aria-label="Technology Stack Pipeline"
+      className="relative w-full py-24 sm:py-32 bg-[#06050c] overflow-hidden"
     >
       {/* Atmospheric Glows */}
       <div className="absolute inset-0 pointer-events-none z-0">
@@ -379,170 +461,119 @@ export default function ShowcaseSection() {
         }}
       />
 
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-10">
         {/* Section Header */}
-        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-10 sm:mb-12">
-          <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-2.5 opacity-0">
+        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-14 sm:mb-20">
+          <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-3 opacity-0">
             04. TECHNOLOGY ECOSYSTEM
           </p>
-          <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-white leading-tight mb-2.5 opacity-0">
+          <h2 className="text-2xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-white leading-tight mb-3 opacity-0">
             Engineering With{' '}
             <span className="text-lavender-glow font-bold">Modern Precision</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-300/75 opacity-0">
-            A unified full-stack ecosystem bridging interactive 3D frontends, resilient APIs, and scalable cloud infrastructure.
+            A unified full-stack pipeline bridging interactive 3D frontends, resilient APIs, and scalable cloud infrastructure.
           </p>
         </div>
 
-        {/* Symmetrical Tree Network: 12 Left Techs <-> Center Core <-> 12 Right Techs */}
-        <div
-          ref={treeWrapRef}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          className="relative grid grid-cols-1 lg:grid-cols-[1fr_240px_1fr] gap-5 lg:gap-14 items-center"
-        >
-          {/* SVG Bezier Tree Branches (Desktop) */}
-          {treeGeo.paths.length > 0 && (
+        {/* Serpentine 4-Card-Per-Row Tech Stack Pipeline */}
+        <div ref={pipelineWrapRef} className="relative space-y-10 sm:space-y-14">
+          {/* SVG Serpentine Pipeline Path Behind Cards */}
+          {pipeGeo.d && (
             <svg
               aria-hidden="true"
-              width={treeGeo.width}
-              height={treeGeo.height}
-              viewBox={`0 0 ${treeGeo.width} ${treeGeo.height}`}
-              className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
+              width={pipeGeo.width}
+              height={pipeGeo.height}
+              viewBox={`0 0 ${pipeGeo.width} ${pipeGeo.height}`}
+              className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
             >
-              {treeGeo.paths.map((p) => {
-                const isActive = p.globalIdx === activeIndex;
-                return (
-                  <g key={p.id}>
-                    <path
-                      d={p.d}
-                      fill="none"
-                      stroke={isActive ? '#c084fc' : 'rgba(192, 132, 252, 0.16)'}
-                      strokeWidth={isActive ? 2.4 : 1.2}
-                      className="transition-all duration-300"
-                    />
-                    {isActive && (
-                      <>
-                        <path
-                          d={p.d}
-                          fill="none"
-                          stroke="#a855f7"
-                          strokeWidth="7"
-                          opacity="0.25"
-                          style={{ filter: 'blur(4px)' }}
-                        />
-                        <circle r="3.2" fill="#ffffff">
-                          <animateMotion dur="1.1s" repeatCount="indefinite" path={p.d} />
-                        </circle>
-                      </>
-                    )}
-                  </g>
-                );
-              })}
+              <defs>
+                <linearGradient id="tech-pipe-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#c084fc" />
+                  <stop offset="50%" stopColor="#e879f9" />
+                  <stop offset="100%" stopColor="#67e8f9" />
+                </linearGradient>
+              </defs>
+              {/* Static Dim Track */}
+              <path
+                d={pipeGeo.d}
+                fill="none"
+                stroke="rgba(192, 132, 252, 0.14)"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              {/* Soft Glow */}
+              <path
+                ref={pipeGlowRef}
+                d={pipeGeo.d}
+                fill="none"
+                stroke="url(#tech-pipe-grad)"
+                strokeWidth="8"
+                strokeLinecap="round"
+                opacity="0.22"
+                style={{ filter: 'blur(5px)' }}
+              />
+              {/* Foreground Scrubbed Pipeline Beam */}
+              <path
+                ref={pipePathRef}
+                d={pipeGeo.d}
+                fill="none"
+                stroke="url(#tech-pipe-grad)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              {/* Leading Orb */}
+              <circle ref={pipeOrbHaloRef} r="12" fill="rgba(216, 180, 254, 0.28)" opacity="0" />
+              <circle ref={pipeOrbRef} r="4.5" fill="#ffffff" opacity="0" />
             </svg>
           )}
 
-          {/* Left Column: 12 Compact Logo + Name Tech Tiles (3x4 Grid) */}
-          <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3 order-2 lg:order-1">
-            {LEFT_TECH_STACK.map((tech, idx) => {
-              const isActive = activeIndex === idx;
-              return (
-                <button
-                  key={tech.id}
-                  type="button"
-                  ref={(el) => {
-                    rowRefs.current[tech.id] = el;
-                  }}
-                  onMouseEnter={() => setActiveIndex(idx)}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`tech-row-left flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
-                    isActive
-                      ? 'bg-purple-500/20 border-purple-300/75 shadow-[0_0_24px_rgba(168,85,247,0.3)] -translate-y-0.5'
-                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/45'
+          {PIPELINE_ROWS.map((row, rowIdx) => {
+            const isOddRow = rowIdx % 2 === 1;
+            return (
+              <div
+                key={row.stage}
+                ref={(el) => {
+                  rowRefs.current[rowIdx] = el;
+                }}
+                className="relative z-10"
+              >
+                <div
+                  className={`pipe-stage-label mb-3 text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/70 ${
+                    isOddRow ? 'md:text-right' : 'text-left'
                   }`}
                 >
-                  <img
-                    src={tech.icon}
-                    alt={tech.name}
-                    loading="lazy"
-                    className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                  <span className="text-[10px] sm:text-[11px] font-medium text-purple-50/90 text-center truncate w-full">
-                    {tech.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                  {row.stage}
+                </div>
 
-          {/* Center Core Card */}
-          <div className="relative z-20 flex justify-center order-1 lg:order-2">
-            <div
-              ref={coreCardRef}
-              className="w-full max-w-[230px] lg:max-w-none rounded-3xl p-5 sm:p-6 bg-[#11062b]/92 backdrop-blur-xl border border-purple-300/40 shadow-[0_20px_60px_rgba(107,33,168,0.32)] text-center"
-            >
-              <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-300/40 flex items-center justify-center mx-auto mb-3.5">
-                <Layers className="w-5 h-5 text-purple-200" />
+                {/* 4 Tech Stack Cards per Line (2x2 on small phones, 4-in-a-row on md+) */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
+                  {row.items.map((tech) => (
+                    <div
+                      key={tech.id}
+                      ref={(el) => {
+                        cardRefs.current[tech.id] = el;
+                      }}
+                      className="pipe-tech-card group flex flex-col items-center justify-center gap-2.5 py-5 px-3 rounded-2xl bg-[#0e0622]/90 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/65 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(168,85,247,0.28)] transition-all duration-300 opacity-0"
+                    >
+                      <img
+                        src={tech.icon}
+                        alt={tech.name}
+                        loading="lazy"
+                        className="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-110 transition-transform duration-300"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                      <span className="text-xs sm:text-sm font-medium text-purple-50/90 text-center truncate w-full group-hover:text-white transition-colors">
+                        {tech.name}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-
-              <p className="text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/80 mb-1">
-                FULL-STACK CORE
-              </p>
-              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mb-1.5">
-                Tech Stack
-              </h3>
-              <p className="text-[11px] text-slate-300/75 leading-relaxed mb-3.5">
-                Frontend • Backend • Cloud
-              </p>
-
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-300/30">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[10px] font-mono tracking-wider uppercase text-purple-200">
-                  Production Ready
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: 12 Compact Logo + Name Tech Tiles (3x4 Grid) */}
-          <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3 order-3">
-            {RIGHT_TECH_STACK.map((tech, idx) => {
-              const globalIdx = 12 + idx;
-              const isActive = activeIndex === globalIdx;
-              return (
-                <button
-                  key={tech.id}
-                  type="button"
-                  ref={(el) => {
-                    rowRefs.current[tech.id] = el;
-                  }}
-                  onMouseEnter={() => setActiveIndex(globalIdx)}
-                  onClick={() => setActiveIndex(globalIdx)}
-                  className={`tech-row-right flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
-                    isActive
-                      ? 'bg-purple-500/20 border-purple-300/75 shadow-[0_0_24px_rgba(168,85,247,0.3)] -translate-y-0.5'
-                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/45'
-                  }`}
-                >
-                  <img
-                    src={tech.icon}
-                    alt={tech.name}
-                    loading="lazy"
-                    className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                  <span className="text-[10px] sm:text-[11px] font-medium text-purple-50/90 text-center truncate w-full">
-                    {tech.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+            );
+          })}
         </div>
       </div>
     </section>
