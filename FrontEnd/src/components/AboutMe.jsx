@@ -9,6 +9,8 @@ const DESKTOP_MARQUEE_TEXT =
   'ABU KALAM   ✦   FULL-STACK ENGINEER   ✦   105+ PROJECTS   ✦   SAAS & E-COMMERCE   ✦   3D & GSAP MOTION';
 const MOBILE_MARQUEE_TEXT =
   'ABU KALAM   ✦   FULL-STACK ENGINEER   ✦   105+ PROJECTS   ✦   3D & GSAP';
+const INNER_ORBIT_TEXT =
+  'REACT  •  NEXT.JS  •  NODE.JS  •  MONGODB  •  THREE.JS  •  GSAP  •  DHAKA';
 
 /* ============================================================================
    Compact Geographic World Map Polygons [lon, lat] in Degrees
@@ -165,46 +167,58 @@ export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
   const marqueeWrapRef = useRef(null);
+  const stage3dRef = useRef(null);
   const orbitGroupRef = useRef(null);
+  const innerOrbitGroupRef = useRef(null);
   const [arcGeo, setArcGeo] = useState({
     width: 1280,
     height: 800,
     cx: 640,
     cy: 1164,
-    rText: 926,
+    rOuter: 936,
+    rInner: 908,
     isMobile: false,
     sectors: 4,
+    innerSectors: 5,
   });
 
   useEffect(() => {
     const section = sectionRef.current;
     const marqueeWrap = marqueeWrapRef.current;
+    const stage3d = stage3dRef.current;
     const orbitGroup = orbitGroupRef.current;
-    if (!section || !marqueeWrap || !orbitGroup) return;
+    const innerOrbitGroup = innerOrbitGroupRef.current;
+    if (!section || !marqueeWrap || !stage3d || !orbitGroup || !innerOrbitGroup) return;
 
-    const stepDeg = 360 / arcGeo.sectors;
+    const outerStepDeg = 360 / arcGeo.sectors;
+    const innerStepDeg = 360 / arcGeo.innerSectors;
+
     const ctx = gsap.context(() => {
+      // 3D planetary ring entrance
       gsap.fromTo(
-        marqueeWrap,
-        { opacity: 0, y: 18 },
+        stage3d,
+        { opacity: 0, rotateX: 26, scale: 0.94, y: 24 },
         {
           opacity: 1,
+          rotateX: 7,
+          scale: 1,
           y: 0,
-          duration: 1.0,
+          duration: 1.3,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: section,
-            start: 'top 78%',
+            start: 'top 80%',
             once: true,
           },
         }
       );
 
-      gsap.fromTo(
+      // Outer primary orbital ring (right-to-left over crest)
+      const outerTween = gsap.fromTo(
         orbitGroup,
         { rotation: 0 },
         {
-          rotation: -stepDeg,
+          rotation: -outerStepDeg,
           svgOrigin: `${arcGeo.cx} ${arcGeo.cy}`,
           duration: arcGeo.isMobile ? 16 : 22,
           ease: 'none',
@@ -212,10 +226,67 @@ export default function AboutMe() {
           force3D: true,
         }
       );
+
+      // Inner counter-orbiting tech ring for 3D parallax depth
+      const innerTween = gsap.fromTo(
+        innerOrbitGroup,
+        { rotation: 0 },
+        {
+          rotation: innerStepDeg,
+          svgOrigin: `${arcGeo.cx} ${arcGeo.cy}`,
+          duration: arcGeo.isMobile ? 22 : 30,
+          ease: 'none',
+          repeat: -1,
+          force3D: true,
+        }
+      );
+
+      // Scroll-velocity kinetic boost (studio-grade GSAP timeScale)
+      let boostReset = null;
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top bottom',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          const velocity = Math.min(Math.abs(self.getVelocity()) / 900, 1.8);
+          const targetScale = 1 + velocity;
+          outerTween.timeScale(targetScale);
+          innerTween.timeScale(targetScale);
+          if (boostReset) boostReset.kill();
+          boostReset = gsap.to([outerTween, innerTween], {
+            timeScale: 1,
+            duration: 0.95,
+            ease: 'power2.out',
+          });
+        },
+      });
     }, sectionRef);
 
-    return () => ctx.revert();
-  }, [arcGeo.cx, arcGeo.cy, arcGeo.isMobile, arcGeo.sectors]);
+    // Subtle 3D mouse tilt on desktop
+    const quickRotX = gsap.quickTo(stage3d, 'rotateX', {
+      duration: 0.8,
+      ease: 'power3.out',
+    });
+    const quickRotY = gsap.quickTo(stage3d, 'rotateY', {
+      duration: 0.8,
+      ease: 'power3.out',
+    });
+
+    const handleMouseMove = (e) => {
+      if (window.innerWidth < 768) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      quickRotY(nx * 3.2);
+      quickRotX(7 - ny * 2.4);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      ctx.revert();
+    };
+  }, [arcGeo.cx, arcGeo.cy, arcGeo.innerSectors, arcGeo.isMobile, arcGeo.sectors]);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -335,9 +406,11 @@ export default function AboutMe() {
         height,
         cx: width * 0.5,
         cy: crestY + R,
-        rText: R + (isMobile ? 22 : 34),
+        rOuter: R + (isMobile ? 28 : 44),
+        rInner: R + (isMobile ? 11 : 17),
         isMobile,
         sectors: isMobile ? 3 : 4,
+        innerSectors: isMobile ? 4 : 5,
       });
     }
 
@@ -711,58 +784,113 @@ export default function AboutMe() {
         }}
       />
 
-      {/* GSAP Curved Orbital Marquee Following the Globe Horizon Arc */}
+      {/* 3D GSAP Dual-Ring Curved Orbital Marquee Following the Globe Horizon */}
       <div
         ref={marqueeWrapRef}
         className="absolute inset-0 z-10 pointer-events-none select-none overflow-hidden"
         style={{
+          perspective: '1200px',
           maskImage:
             'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
           WebkitMaskImage:
             'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
         }}
       >
-        <svg
-          width="100%"
-          height="100%"
-          viewBox={`0 0 ${arcGeo.width} ${arcGeo.height}`}
-          className="w-full h-full overflow-visible"
-          aria-hidden="true"
+        <div
+          ref={stage3dRef}
+          className="w-full h-full will-change-transform"
+          style={{ transformStyle: 'preserve-3d' }}
         >
-          <defs>
-            <path
-              id="about-globe-orbit-path"
-              d={`M ${arcGeo.cx} ${arcGeo.cy + arcGeo.rText} A ${arcGeo.rText} ${arcGeo.rText} 0 1 1 ${arcGeo.cx} ${arcGeo.cy - arcGeo.rText} A ${arcGeo.rText} ${arcGeo.rText} 0 1 1 ${arcGeo.cx} ${arcGeo.cy + arcGeo.rText}`}
+          <svg
+            width="100%"
+            height="100%"
+            viewBox={`0 0 ${arcGeo.width} ${arcGeo.height}`}
+            className="w-full h-full overflow-visible"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="about-orbit-text-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#d8b4fe" />
+                <stop offset="50%" stopColor="#ffffff" />
+                <stop offset="100%" stopColor="#c084fc" />
+              </linearGradient>
+              <path
+                id="about-globe-orbit-outer"
+                d={`M ${arcGeo.cx} ${arcGeo.cy + arcGeo.rOuter} A ${arcGeo.rOuter} ${arcGeo.rOuter} 0 1 1 ${arcGeo.cx} ${arcGeo.cy - arcGeo.rOuter} A ${arcGeo.rOuter} ${arcGeo.rOuter} 0 1 1 ${arcGeo.cx} ${arcGeo.cy + arcGeo.rOuter}`}
+              />
+              <path
+                id="about-globe-orbit-inner"
+                d={`M ${arcGeo.cx} ${arcGeo.cy + arcGeo.rInner} A ${arcGeo.rInner} ${arcGeo.rInner} 0 1 1 ${arcGeo.cx} ${arcGeo.cy - arcGeo.rInner} A ${arcGeo.rInner} ${arcGeo.rInner} 0 1 1 ${arcGeo.cx} ${arcGeo.cy + arcGeo.rInner}`}
+              />
+            </defs>
+
+            {/* Subtle Dashed Orbital Guide Arc */}
+            <circle
+              cx={arcGeo.cx}
+              cy={arcGeo.cy}
+              r={(arcGeo.rOuter + arcGeo.rInner) * 0.5 + (arcGeo.isMobile ? 2 : 3)}
+              fill="none"
+              stroke="rgba(216, 168, 255, 0.14)"
+              strokeWidth="1"
+              strokeDasharray="3 10"
             />
-          </defs>
-          <g ref={orbitGroupRef}>
-            {Array.from({ length: arcGeo.sectors }).map((_, idx) => {
-              const angle = idx * (360 / arcGeo.sectors);
-              return (
-                <g key={idx} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
-                  <text
-                    fill="rgba(243, 232, 255, 0.88)"
-                    fontSize={arcGeo.isMobile ? 11.5 : 19}
-                    fontWeight="600"
-                    letterSpacing={arcGeo.isMobile ? '0.16em' : '0.22em'}
-                    style={{
-                      textTransform: 'uppercase',
-                      filter: 'drop-shadow(0 0 12px rgba(192, 132, 252, 0.45))',
-                    }}
-                  >
-                    <textPath
-                      href="#about-globe-orbit-path"
-                      startOffset="50%"
-                      textAnchor="middle"
+
+            {/* Outer Primary 3D Luminous Track */}
+            <g ref={orbitGroupRef}>
+              {Array.from({ length: arcGeo.sectors }).map((_, idx) => {
+                const angle = idx * (360 / arcGeo.sectors);
+                return (
+                  <g key={`outer-${idx}`} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
+                    <text
+                      fill="url(#about-orbit-text-grad)"
+                      fontSize={arcGeo.isMobile ? 11.5 : 19}
+                      fontWeight="700"
+                      letterSpacing={arcGeo.isMobile ? '0.16em' : '0.22em'}
+                      style={{
+                        textTransform: 'uppercase',
+                        filter: 'drop-shadow(0 0 14px rgba(192, 132, 252, 0.55))',
+                      }}
                     >
-                      {arcGeo.isMobile ? MOBILE_MARQUEE_TEXT : DESKTOP_MARQUEE_TEXT}
-                    </textPath>
-                  </text>
-                </g>
-              );
-            })}
-          </g>
-        </svg>
+                      <textPath
+                        href="#about-globe-orbit-outer"
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {arcGeo.isMobile ? MOBILE_MARQUEE_TEXT : DESKTOP_MARQUEE_TEXT}
+                      </textPath>
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* Inner Counter-Orbiting Depth Ring */}
+            <g ref={innerOrbitGroupRef}>
+              {Array.from({ length: arcGeo.innerSectors }).map((_, idx) => {
+                const angle = idx * (360 / arcGeo.innerSectors);
+                return (
+                  <g key={`inner-${idx}`} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
+                    <text
+                      fill="rgba(216, 180, 254, 0.56)"
+                      fontSize={arcGeo.isMobile ? 8.5 : 11}
+                      fontWeight="500"
+                      letterSpacing={arcGeo.isMobile ? '0.22em' : '0.3em'}
+                      style={{ textTransform: 'uppercase' }}
+                    >
+                      <textPath
+                        href="#about-globe-orbit-inner"
+                        startOffset="50%"
+                        textAnchor="middle"
+                      >
+                        {INNER_ORBIT_TEXT}
+                      </textPath>
+                    </text>
+                  </g>
+                );
+              })}
+            </g>
+          </svg>
+        </div>
       </div>
 
       {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on mobile & desktop) */}
