@@ -19,10 +19,11 @@ import {
 
 gsap.registerPlugin(ScrollTrigger);
 
-const LEFT_CATEGORIES = [
+const WEBSITE_CATEGORIES = [
   {
     id: 'ecommerce',
     title: 'E-Commerce Platforms',
+    desc: 'High-speed storefronts with cart, checkout & Stripe/SSLCommerz.',
     stack: ['Next.js', 'Node.js', 'Stripe', 'Redis'],
     Icon: ShoppingBag,
     accent: '#f472b6',
@@ -30,6 +31,7 @@ const LEFT_CATEGORIES = [
   {
     id: 'saas',
     title: 'SaaS Dashboards',
+    desc: 'Multi-tenant analytics, billing & role-based workspaces.',
     stack: ['React.js', 'TypeScript', 'PostgreSQL', 'AWS'],
     Icon: Layers,
     accent: '#a78bfa',
@@ -37,6 +39,7 @@ const LEFT_CATEGORIES = [
   {
     id: '3d-webgl',
     title: '3D & WebGL Worlds',
+    desc: 'Interactive Three.js scenes, shaders & 60 FPS GSAP motion.',
     stack: ['Three.js', 'GSAP', 'Tailwind', 'React.js'],
     Icon: Box,
     accent: '#c084fc',
@@ -44,6 +47,7 @@ const LEFT_CATEGORIES = [
   {
     id: 'marketplace',
     title: 'Multi-Vendor Marketplaces',
+    desc: 'Vendor portals, split payouts & scalable catalog search.',
     stack: ['Next.js', 'MongoDB', 'Node.js', 'Docker'],
     Icon: Globe,
     accent: '#38bdf8',
@@ -51,6 +55,7 @@ const LEFT_CATEGORIES = [
   {
     id: 'dropshipping',
     title: 'Dropshipping Portals',
+    desc: 'Automated supplier sync, order tracking & webhook pipelines.',
     stack: ['React.js', 'Node.js', 'Stripe', 'MongoDB'],
     Icon: Rocket,
     accent: '#fb923c',
@@ -58,16 +63,15 @@ const LEFT_CATEGORIES = [
   {
     id: 'lms',
     title: 'LMS & Course Selling',
+    desc: 'Video streaming, quizzes, certificates & student progress.',
     stack: ['Next.js', 'PostgreSQL', 'AWS', 'Stripe'],
     Icon: GraduationCap,
     accent: '#34d399',
   },
-];
-
-const RIGHT_CATEGORIES = [
   {
     id: 'inventory',
     title: 'Inventory & POS Systems',
+    desc: 'Real-time stock sync, barcode billing & warehouse logs.',
     stack: ['React.js', 'Node.js', 'MongoDB', 'Redis'],
     Icon: Database,
     accent: '#60a5fa',
@@ -75,6 +79,7 @@ const RIGHT_CATEGORIES = [
   {
     id: 'gaming',
     title: 'Gaming & Esports Hubs',
+    desc: 'Live tournaments, leaderboards & real-time match rooms.',
     stack: ['Three.js', 'GSAP', 'Node.js', 'Redis'],
     Icon: Gamepad2,
     accent: '#f87171',
@@ -82,6 +87,7 @@ const RIGHT_CATEGORIES = [
   {
     id: 'cms',
     title: 'Custom Admin CMS',
+    desc: 'Tailored content management with instant live publishing.',
     stack: ['React.js', 'TypeScript', 'MongoDB', 'Tailwind'],
     Icon: LayoutDashboard,
     accent: '#fbbf24',
@@ -89,6 +95,7 @@ const RIGHT_CATEGORIES = [
   {
     id: 'ai-tools',
     title: 'AI & Automation Tools',
+    desc: 'LLM-powered workflows, smart assistants & background jobs.',
     stack: ['Next.js', 'TypeScript', 'Node.js', 'Docker'],
     Icon: Cpu,
     accent: '#2dd4bf',
@@ -96,6 +103,7 @@ const RIGHT_CATEGORIES = [
   {
     id: 'landing',
     title: 'High-Converting Landing',
+    desc: '99+ Lighthouse speed with bespoke scroll storytelling.',
     stack: ['React.js', 'GSAP', 'Tailwind', 'Three.js'],
     Icon: Zap,
     accent: '#facc15',
@@ -103,6 +111,7 @@ const RIGHT_CATEGORIES = [
   {
     id: 'enterprise',
     title: 'Enterprise Web Portals',
+    desc: 'Hardened cloud architecture with CI/CD & zero-downtime scale.',
     stack: ['TypeScript', 'PostgreSQL', 'Docker', 'AWS'],
     Icon: Briefcase,
     accent: '#818cf8',
@@ -110,18 +119,19 @@ const RIGHT_CATEGORIES = [
 ];
 
 const CORE_TECH_STACK = [
-  { name: 'TypeScript', color: '#3178C6', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
-  { name: 'React.js', color: '#61DAFB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
-  { name: 'Next.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
-  { name: 'Tailwind', color: '#06B6D4', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
-  { name: 'Three.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
-  { name: 'GSAP', color: '#88CE02', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
-  { name: 'Node.js', color: '#5FA04E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
-  { name: 'MongoDB', color: '#47A248', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
-  { name: 'PostgreSQL', color: '#4169E1', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
-  { name: 'Redis', color: '#FF4438', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
-  { name: 'Docker', color: '#2496ED', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
-  { name: 'AWS', color: '#FF9900', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+  { name: 'React.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+  { name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+  { name: 'Tailwind', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
+  { name: 'Three.js', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
+  { name: 'GSAP', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
+  { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+  { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
+  { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+  { name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
+  { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
+  { name: 'AWS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { name: 'Stripe', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
 ];
 
 function createSoftParticleTexture() {
@@ -146,13 +156,10 @@ export default function ShowcaseSection() {
   const sectionRef = useRef(null);
   const canvasWrapRef = useRef(null);
   const headerRef = useRef(null);
-  const networkWrapRef = useRef(null);
-  const coreRef = useRef(null);
-  const nodeRefs = useRef({});
+  const dockRef = useRef(null);
+  const gridRef = useRef(null);
 
-  const [hoveredCat, setHoveredCat] = useState(null);
-  const [hoveredTech, setHoveredTech] = useState(null);
-  const [lines, setLines] = useState({ width: 1000, height: 600, paths: [] });
+  const [selectedTech, setSelectedTech] = useState(null);
 
   // 1. Three.js 3D Animated Cosmic Particle Wave Background
   useEffect(() => {
@@ -181,8 +188,8 @@ export default function ShowcaseSection() {
 
     const particleTex = createSoftParticleTexture();
 
-    const cols = 60;
-    const rows = 34;
+    const cols = 56;
+    const rows = 32;
     const totalWave = cols * rows;
     const wavePositions = new Float32Array(totalWave * 3);
     const waveColors = new Float32Array(totalWave * 3);
@@ -220,7 +227,7 @@ export default function ShowcaseSection() {
       map: particleTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.65,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -229,7 +236,7 @@ export default function ShowcaseSection() {
     wavePoints.position.y = -2.2;
     scene.add(wavePoints);
 
-    const starCount = 340;
+    const starCount = 300;
     const starPositions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       starPositions[i * 3] = (Math.random() - 0.5) * 42;
@@ -241,11 +248,11 @@ export default function ShowcaseSection() {
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
 
     const starMat = new THREE.PointsMaterial({
-      size: 0.15,
+      size: 0.14,
       map: particleTex,
       color: 0xe9d5ff,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.45,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -289,7 +296,6 @@ export default function ShowcaseSection() {
         }
       }
       posAttr.needsUpdate = true;
-
       starField.rotation.y = t * 0.025;
 
       mouse.sx += (mouse.tx - mouse.sx) * 0.04;
@@ -313,9 +319,7 @@ export default function ShowcaseSection() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible = entry.isIntersecting;
-        if (isVisible && !rafId) {
-          rafId = requestAnimationFrame(animate);
-        }
+        if (isVisible && !rafId) rafId = requestAnimationFrame(animate);
       },
       { rootMargin: '150px 0px' }
     );
@@ -324,7 +328,6 @@ export default function ShowcaseSection() {
     window.addEventListener('resize', handleResize);
     window.addEventListener('mousemove', onPointerMove, { passive: true });
     window.addEventListener('touchmove', onPointerMove, { passive: true });
-
     rafId = requestAnimationFrame(animate);
 
     return () => {
@@ -345,63 +348,7 @@ export default function ShowcaseSection() {
     };
   }, []);
 
-  // 2. Compute Live SVG Bezier Network Connections from Central Core to all 12 Category Nodes
-  useEffect(() => {
-    const wrap = networkWrapRef.current;
-    const core = coreRef.current;
-    if (!wrap || !core) return;
-
-    const computeLines = () => {
-      if (window.innerWidth < 1024) {
-        setLines((prev) => (prev.paths.length ? { width: 1, height: 1, paths: [] } : prev));
-        return;
-      }
-
-      const wrapRect = wrap.getBoundingClientRect();
-      const coreRect = core.getBoundingClientRect();
-      const cx = coreRect.left - wrapRect.left + coreRect.width / 2;
-      const cy = coreRect.top - wrapRect.top + coreRect.height / 2;
-
-      const allCats = [...LEFT_CATEGORIES, ...RIGHT_CATEGORIES];
-      const paths = [];
-
-      allCats.forEach((cat) => {
-        const el = nodeRefs.current[cat.id];
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        const isLeft = LEFT_CATEGORIES.some((c) => c.id === cat.id);
-        const ex = isLeft ? r.right - wrapRect.left : r.left - wrapRect.left;
-        const ey = r.top - wrapRect.top + r.height / 2;
-
-        const sx = isLeft ? cx - coreRect.width * 0.36 : cx + coreRect.width * 0.36;
-        const midX = (sx + ex) / 2;
-
-        paths.push({
-          id: cat.id,
-          accent: cat.accent,
-          stack: cat.stack,
-          d: `M ${sx.toFixed(1)} ${cy.toFixed(1)} C ${midX.toFixed(1)} ${cy.toFixed(1)}, ${midX.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-        });
-      });
-
-      setLines({
-        width: Math.max(1, Math.round(wrapRect.width)),
-        height: Math.max(1, Math.round(wrapRect.height)),
-        paths,
-      });
-    };
-
-    computeLines();
-    const ro = new ResizeObserver(computeLines);
-    ro.observe(wrap);
-    window.addEventListener('resize', computeLines);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', computeLines);
-    };
-  }, []);
-
-  // 3. GSAP Scroll-In-View Choreography (replays on every entry)
+  // 2. Continuous GSAP Scroll-In-View Choreography
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
@@ -418,26 +365,26 @@ export default function ShowcaseSection() {
         );
       }
 
-      if (coreRef.current) {
+      if (dockRef.current) {
         tl.fromTo(
-          coreRef.current,
-          { opacity: 0, scale: 0.85 },
-          { opacity: 1, scale: 1, duration: 0.75, ease: 'back.out(1.4)' },
+          dockRef.current,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' },
           0.2
         );
       }
 
-      const nodes = section.querySelectorAll('.net-cat-node');
-      if (nodes.length > 0) {
+      if (gridRef.current) {
+        const cards = gridRef.current.querySelectorAll('.clean-cat-card');
         tl.fromTo(
-          nodes,
-          { opacity: 0, y: 18, scale: 0.94 },
+          cards,
+          { opacity: 0, y: 24, scale: 0.96 },
           {
             opacity: 1,
             y: 0,
             scale: 1,
-            duration: 0.5,
-            stagger: 0.05,
+            duration: 0.55,
+            stagger: 0.045,
             ease: 'power3.out',
           },
           0.3
@@ -464,29 +411,24 @@ export default function ShowcaseSection() {
     return () => ctx.revert();
   }, []);
 
-  const isCatHighlighted = (cat) => {
-    if (hoveredCat) return hoveredCat === cat.id;
-    if (hoveredTech) return cat.stack.includes(hoveredTech);
-    return false;
-  };
-
   const handleCardTilt = (e, el) => {
+    if (window.innerWidth < 1024) return;
     const rect = el.getBoundingClientRect();
-    const rx = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -7;
-    const ry = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 7;
-    el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+    const rx = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -5;
+    const ry = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 5;
+    el.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
   };
 
   const handleCardReset = (el) => {
-    el.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+    el.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
   };
 
   return (
     <section
       id="showcase"
       ref={sectionRef}
-      aria-label="Tech Stack & Website Categories Network"
-      className="relative w-full min-h-screen py-20 sm:py-24 bg-[#06050c] overflow-hidden flex flex-col justify-center"
+      aria-label="Tech Stack & Website Categories"
+      className="relative w-full min-h-screen py-20 sm:py-28 bg-[#06050c] overflow-hidden"
     >
       {/* Atmospheric Lavender / Indigo Glows */}
       <div className="absolute inset-0 pointer-events-none z-0">
@@ -494,11 +436,11 @@ export default function ShowcaseSection() {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 75% 55% at 50% 50%, rgba(126, 34, 206, 0.2) 0%, rgba(76, 29, 149, 0.1) 42%, rgba(6, 5, 12, 0) 78%)',
+              'radial-gradient(ellipse 75% 55% at 50% 50%, rgba(126, 34, 206, 0.18) 0%, rgba(76, 29, 149, 0.08) 45%, rgba(6, 5, 12, 0) 78%)',
           }}
         />
-        <div className="absolute top-[15%] left-[12%] w-[440px] h-[440px] rounded-full bg-purple-700/15 blur-[140px]" />
-        <div className="absolute bottom-[10%] right-[12%] w-[480px] h-[380px] rounded-full bg-indigo-700/15 blur-[140px]" />
+        <div className="absolute top-[12%] left-[10%] w-[420px] h-[420px] rounded-full bg-purple-700/12 blur-[140px]" />
+        <div className="absolute bottom-[10%] right-[10%] w-[440px] h-[360px] rounded-full bg-indigo-700/12 blur-[140px]" />
       </div>
 
       {/* Three.js 3D Animated Cosmic Particle Wave Canvas */}
@@ -514,216 +456,128 @@ export default function ShowcaseSection() {
         }}
       />
 
-      {/* Foreground Networking Architecture */}
-      <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-8 lg:px-12">
+      {/* Clean Structured Content */}
+      <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
-        <div ref={headerRef} className="max-w-3xl mx-auto text-center mb-10 sm:mb-14">
-          <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/80 mb-3 opacity-0">
-            04. TECH ECOSYSTEM &amp; SOLUTIONS
+        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-8 sm:mb-10">
+          <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-3 opacity-0">
+            04. TECH STACK &amp; SOLUTIONS
           </p>
           <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-white leading-tight mb-3 opacity-0">
-            Connected Tech Stack &amp;{' '}
-            <span className="text-lavender-glow font-bold">12 Web Architectures</span>
+            Connected Stack &amp;{' '}
+            <span className="text-lavender-glow font-bold">12 Web Categories</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300/75 max-w-xl mx-auto opacity-0">
-            Hover any technology or category node to trace the live full-stack architecture powering each solution.
+          <p className="text-xs sm:text-sm text-slate-300/75 opacity-0">
+            Select any technology below to highlight the platforms powered by it.
           </p>
         </div>
 
-        {/* 3D Interactive Networking Hub */}
+        {/* Clean Interactive Tech Stack Dock */}
         <div
-          ref={networkWrapRef}
-          className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center"
+          ref={dockRef}
+          className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8 sm:mb-12 opacity-0"
         >
-          {/* SVG Bezier Energy Lines (Desktop) */}
-          {lines.paths.length > 0 && (
-            <svg
-              aria-hidden="true"
-              width={lines.width}
-              height={lines.height}
-              viewBox={`0 0 ${lines.width} ${lines.height}`}
-              className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
-            >
-              {lines.paths.map((p) => {
-                const active =
-                  hoveredCat === p.id || (hoveredTech && p.stack.includes(hoveredTech));
-                return (
-                  <g key={p.id}>
-                    <path
-                      d={p.d}
-                      fill="none"
-                      stroke={active ? p.accent : 'rgba(192, 132, 252, 0.2)'}
-                      strokeWidth={active ? 2.4 : 1.2}
-                      className="transition-all duration-300"
-                    />
-                    {active && (
-                      <path
-                        d={p.d}
-                        fill="none"
-                        stroke={p.accent}
-                        strokeWidth="6"
-                        opacity="0.25"
-                        style={{ filter: 'blur(4px)' }}
-                      />
-                    )}
-                    <circle r={active ? 3.5 : 2} fill={active ? '#ffffff' : p.accent} opacity={active ? 1 : 0.65}>
-                      <animateMotion
-                        dur={active ? '1.4s' : '3.6s'}
-                        repeatCount="indefinite"
-                        path={p.d}
-                      />
-                    </circle>
-                  </g>
-                );
-              })}
-            </svg>
-          )}
+          <button
+            type="button"
+            onClick={() => setSelectedTech(null)}
+            className={`px-3.5 py-2 rounded-xl text-xs font-mono tracking-wider uppercase border transition-all duration-200 ${
+              selectedTech === null
+                ? 'bg-purple-500/25 border-purple-300/60 text-white shadow-[0_0_20px_rgba(168,85,247,0.3)]'
+                : 'bg-[#0e0622]/75 border-white/10 text-purple-200/70 hover:text-white hover:border-purple-300/35'
+            }`}
+          >
+            All (12)
+          </button>
 
-          {/* Left Wing: 6 Website Category Nodes */}
-          <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3 relative z-10 order-2 lg:order-1">
-            {LEFT_CATEGORIES.map((cat) => {
-              const Icon = cat.Icon;
-              const active = isCatHighlighted(cat);
-              return (
-                <div
-                  key={cat.id}
-                  ref={(el) => {
-                    nodeRefs.current[cat.id] = el;
+          {CORE_TECH_STACK.map((tech) => {
+            const isSelected = selectedTech === tech.name;
+            return (
+              <button
+                key={tech.name}
+                type="button"
+                onClick={() => setSelectedTech(isSelected ? null : tech.name)}
+                className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all duration-200 ${
+                  isSelected
+                    ? 'bg-purple-500/25 border-purple-300/65 text-white shadow-[0_0_20px_rgba(168,85,247,0.35)] scale-[1.03]'
+                    : 'bg-[#0e0622]/75 border-white/10 text-purple-100/80 hover:text-white hover:border-purple-300/40'
+                }`}
+              >
+                <img
+                  src={tech.icon}
+                  alt={tech.name}
+                  loading="lazy"
+                  className="w-4 h-4 object-contain shrink-0"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
                   }}
-                  onMouseEnter={() => setHoveredCat(cat.id)}
-                  onMouseLeave={(e) => {
-                    setHoveredCat(null);
-                    handleCardReset(e.currentTarget);
-                  }}
-                  onMouseMove={(e) => handleCardTilt(e, e.currentTarget)}
-                  className={`net-cat-node group relative rounded-2xl p-3 sm:p-3.5 bg-[#100626]/80 backdrop-blur-md border transition-all duration-300 cursor-pointer ${
-                    active
-                      ? 'border-purple-300/70 shadow-[0_0_28px_rgba(168,85,247,0.35)]'
-                      : 'border-purple-300/15 hover:border-purple-300/45'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
-                      style={{ backgroundColor: `${cat.accent}18` }}
-                    >
-                      <Icon className="w-4 h-4" style={{ color: cat.accent }} />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-xs sm:text-sm font-semibold text-white truncate">
-                        {cat.title}
-                      </h3>
-                      <p className="text-[10px] font-mono text-purple-200/60 truncate">
-                        {cat.stack.join(' • ')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Center Power Core: 12 Interactive Tech Stack Logo Nodes */}
-          <div className="lg:col-span-4 flex justify-center relative z-20 order-1 lg:order-2">
-            <div
-              ref={coreRef}
-              className="relative w-full max-w-[360px] rounded-3xl p-5 sm:p-6 bg-[#0d0521]/85 backdrop-blur-xl border border-purple-300/30 shadow-[0_0_60px_rgba(126,34,206,0.28)] text-center"
-            >
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-300/30 mb-3">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-purple-200">
-                  Full-Stack Power Core
+                />
+                <span className="text-[11px] sm:text-xs font-medium whitespace-nowrap">
+                  {tech.name}
                 </span>
-              </div>
+              </button>
+            );
+          })}
+        </div>
 
-              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight mb-4">
-                Core Technologies
-              </h3>
+        {/* Clean 12-Category Responsive Bento Grid (1-col Mobile -> 2-col Tablet -> 3/4-col Desktop) */}
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4"
+        >
+          {WEBSITE_CATEGORIES.map((cat) => {
+            const Icon = cat.Icon;
+            const isDimmed = selectedTech && !cat.stack.includes(selectedTech);
+            const isHighlighted = selectedTech && cat.stack.includes(selectedTech);
 
-              <div className="grid grid-cols-4 gap-2.5">
-                {CORE_TECH_STACK.map((tech) => {
-                  const activeByCat =
-                    hoveredCat &&
-                    [...LEFT_CATEGORIES, ...RIGHT_CATEGORIES]
-                      .find((c) => c.id === hoveredCat)
-                      ?.stack.includes(tech.name);
-                  const active = hoveredTech === tech.name || activeByCat;
-
-                  return (
-                    <button
-                      key={tech.name}
-                      type="button"
-                      onMouseEnter={() => setHoveredTech(tech.name)}
-                      onMouseLeave={() => setHoveredTech(null)}
-                      title={tech.name}
-                      className={`group flex flex-col items-center justify-center gap-1.5 p-2 rounded-xl border transition-all duration-300 ${
-                        active
-                          ? 'bg-purple-500/25 border-purple-300/70 scale-105 shadow-[0_0_18px_rgba(192,132,252,0.4)]'
-                          : 'bg-white/[0.03] border-white/10 hover:border-purple-300/40 hover:bg-white/[0.06]'
-                      }`}
-                    >
-                      <img
-                        src={tech.icon}
-                        alt={tech.name}
-                        loading="lazy"
-                        className="w-5 h-5 sm:w-6 sm:h-6 object-contain"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                      <span className="text-[9px] font-mono text-purple-100/80 truncate w-full">
-                        {tech.name}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Wing: 6 Website Category Nodes */}
-          <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3 relative z-10 order-3">
-            {RIGHT_CATEGORIES.map((cat) => {
-              const Icon = cat.Icon;
-              const active = isCatHighlighted(cat);
-              return (
-                <div
-                  key={cat.id}
-                  ref={(el) => {
-                    nodeRefs.current[cat.id] = el;
-                  }}
-                  onMouseEnter={() => setHoveredCat(cat.id)}
-                  onMouseLeave={(e) => {
-                    setHoveredCat(null);
-                    handleCardReset(e.currentTarget);
-                  }}
-                  onMouseMove={(e) => handleCardTilt(e, e.currentTarget)}
-                  className={`net-cat-node group relative rounded-2xl p-3 sm:p-3.5 bg-[#100626]/80 backdrop-blur-md border transition-all duration-300 cursor-pointer ${
-                    active
-                      ? 'border-purple-300/70 shadow-[0_0_28px_rgba(168,85,247,0.35)]'
-                      : 'border-purple-300/15 hover:border-purple-300/45'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
-                      style={{ backgroundColor: `${cat.accent}18` }}
-                    >
-                      <Icon className="w-4 h-4" style={{ color: cat.accent }} />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-xs sm:text-sm font-semibold text-white truncate">
-                        {cat.title}
-                      </h3>
-                      <p className="text-[10px] font-mono text-purple-200/60 truncate">
-                        {cat.stack.join(' • ')}
-                      </p>
-                    </div>
-                  </div>
+            return (
+              <div
+                key={cat.id}
+                onMouseMove={(e) => handleCardTilt(e, e.currentTarget)}
+                onMouseLeave={(e) => handleCardReset(e.currentTarget)}
+                className={`clean-cat-card rounded-2xl p-4 sm:p-5 bg-[#0f0624]/80 backdrop-blur-md border transition-all duration-300 ${
+                  isHighlighted
+                    ? 'border-purple-300/65 shadow-[0_0_28px_rgba(168,85,247,0.28)]'
+                    : isDimmed
+                    ? 'border-white/5 opacity-35 scale-[0.98]'
+                    : 'border-purple-300/15 hover:border-purple-300/45'
+                }`}
+              >
+                <div className="flex items-center gap-3 mb-2.5">
+                  <span
+                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border border-white/10"
+                    style={{ backgroundColor: `${cat.accent}18` }}
+                  >
+                    <Icon className="w-4 h-4" style={{ color: cat.accent }} />
+                  </span>
+                  <h3 className="text-sm sm:text-[15px] font-semibold text-white leading-snug">
+                    {cat.title}
+                  </h3>
                 </div>
-              );
-            })}
-          </div>
+
+                <p className="text-xs text-slate-300/75 leading-relaxed mb-3.5">
+                  {cat.desc}
+                </p>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {cat.stack.map((techName) => {
+                    const match = selectedTech === techName;
+                    return (
+                      <span
+                        key={techName}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition-colors ${
+                          match
+                            ? 'bg-purple-500/30 border-purple-300/60 text-white'
+                            : 'bg-white/[0.03] border-white/10 text-purple-200/70'
+                        }`}
+                      >
+                        {techName}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
