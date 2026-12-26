@@ -15,7 +15,7 @@ export default function Navbar({ onOpenContact }) {
   const navItems = [
     { label: 'Home', href: '#home' },
     { label: 'Work', href: '#work' },
-    { label: 'About', href: '#process' },
+    { label: 'About', href: '#about' },
     { label: 'Contact', href: '#contact' },
   ];
 

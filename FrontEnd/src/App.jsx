@@ -6,6 +6,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import IntroSplash from './components/IntroSplash';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
+import AboutMe from './components/AboutMe';
 import CreativeProcess from './components/CreativeProcess';
 import Projects from './components/Projects';
 import Experiments from './components/Experiments';
@@ -50,12 +51,15 @@ export default function App() {
       {/* Minimal Cinematic Navigation */}
       <Navbar />
 
-      {/* 5-Scene Seamless Portfolio Experience */}
+      {/* Seamless Portfolio Experience */}
       <main>
         {/* 01. Full-Screen 100vh Hero + 3D Hanging ID Card */}
         <Hero />
 
-        {/* 02. Creative Process — 5-Step Vertical Journey */}
+        {/* 02. About Me — Full 100vw × 100vh Clean White Canvas */}
+        <AboutMe />
+
+        {/* 03. Creative Process — 5-Step Vertical Journey */}
         <CreativeProcess />
 
         {/* 03. Selected Works — 105+ Projects */}
