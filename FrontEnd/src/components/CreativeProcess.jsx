@@ -72,6 +72,7 @@ const PROCESS_STEPS = [
 
 export default function CreativeProcess() {
   const sectionRef = useRef(null);
+  const headerRef = useRef(null);
   const timelineWrapRef = useRef(null);
   const nodeRefs = useRef([]);
   const snakePathRef = useRef(null);
@@ -177,28 +178,185 @@ export default function CreativeProcess() {
         }
       }
 
-      // Animate each step card & update active index on scroll
-      const stepNodes = gsap.utils.toArray('.process-step-item');
-      stepNodes.forEach((node, idx) => {
-        const isEven = idx % 2 === 0;
-        gsap.fromTo(
-          node,
-          { opacity: 0.2, y: 48, x: isEven ? -24 : 24 },
-          {
-            opacity: 1,
-            y: 0,
-            x: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: node,
-              start: 'top 78%',
-              end: 'bottom 45%',
-              onEnter: () => setActiveStep(idx),
-              onEnterBack: () => setActiveStep(idx),
+      // 1. Continuous Scroll-In-View Choreography for Section Header
+      if (headerRef.current) {
+        const headerItems = headerRef.current.querySelectorAll('.cp-header-item');
+        const pillItems = headerRef.current.querySelectorAll('.cp-pill-item');
+        const headerTl = gsap.timeline({ paused: true });
+
+        headerTl
+          .fromTo(
+            headerItems,
+            { opacity: 0, y: 26, rotateX: 16, transformPerspective: 900 },
+            {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              duration: 0.7,
+              stagger: 0.12,
+              ease: 'power3.out',
             },
-          }
-        );
+            0
+          )
+          .fromTo(
+            pillItems,
+            { opacity: 0, y: 14, scale: 0.88 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.45,
+              stagger: 0.07,
+              ease: 'back.out(1.6)',
+            },
+            0.35
+          );
+
+        ScrollTrigger.create({
+          trigger: headerRef.current,
+          start: 'top 84%',
+          end: 'bottom 15%',
+          onEnter: () => headerTl.restart(true),
+          onEnterBack: () => headerTl.restart(true),
+        });
+
+        ScrollTrigger.create({
+          trigger: headerRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onLeave: () => headerTl.pause(0),
+          onLeaveBack: () => headerTl.pause(0),
+        });
+      }
+
+      // 2. Continuous Per-Element Sequential Scroll-In-View Choreography for Every Step
+      const stepNodes = gsap.utils.toArray('.process-step-item');
+      stepNodes.forEach((stepEl, idx) => {
+        const isEven = idx % 2 === 0;
+        const badgeNode = stepEl.querySelector('.cp-step-node');
+        const cardShell = stepEl.querySelector('.cp-card-shell');
+        const cardTop = stepEl.querySelector('.cp-card-top');
+        const cardTitle = stepEl.querySelector('.cp-card-title');
+        const cardDesc = stepEl.querySelector('.cp-card-desc');
+        const pills = stepEl.querySelectorAll('.cp-card-pill');
+        const cardFooter = stepEl.querySelector('.cp-card-footer');
+        const sideNum = stepEl.querySelector('.cp-side-num');
+
+        const stepTl = gsap.timeline({ paused: true });
+
+        if (badgeNode) {
+          stepTl.fromTo(
+            badgeNode,
+            { opacity: 0, scale: 0.5 },
+            { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(1.8)' },
+            0
+          );
+        }
+
+        if (cardShell) {
+          stepTl.fromTo(
+            cardShell,
+            {
+              opacity: 0,
+              x: isEven ? -28 : 28,
+              y: 26,
+              rotateY: isEven ? 7 : -7,
+              transformPerspective: 1000,
+            },
+            {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              rotateY: 0,
+              duration: 0.72,
+              ease: 'power3.out',
+            },
+            0.08
+          );
+        }
+
+        if (cardTop) {
+          stepTl.fromTo(
+            cardTop,
+            { opacity: 0, y: -10 },
+            { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
+            0.24
+          );
+        }
+
+        if (cardTitle) {
+          stepTl.fromTo(
+            cardTitle,
+            { opacity: 0, y: 16 },
+            { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' },
+            0.32
+          );
+        }
+
+        if (cardDesc) {
+          stepTl.fromTo(
+            cardDesc,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+            0.42
+          );
+        }
+
+        if (pills.length > 0) {
+          stepTl.fromTo(
+            pills,
+            { opacity: 0, y: 10, scale: 0.86 },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.4,
+              stagger: 0.08,
+              ease: 'back.out(1.5)',
+            },
+            0.52
+          );
+        }
+
+        if (cardFooter) {
+          stepTl.fromTo(
+            cardFooter,
+            { opacity: 0, y: 10 },
+            { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
+            0.66
+          );
+        }
+
+        if (sideNum) {
+          stepTl.fromTo(
+            sideNum,
+            { opacity: 0, x: isEven ? 24 : -24 },
+            { opacity: 0.5, x: 0, duration: 0.7, ease: 'power3.out' },
+            0.25
+          );
+        }
+
+        ScrollTrigger.create({
+          trigger: stepEl,
+          start: 'top 82%',
+          end: 'bottom 18%',
+          onEnter: () => {
+            setActiveStep(idx);
+            stepTl.restart(true);
+          },
+          onEnterBack: () => {
+            setActiveStep(idx);
+            stepTl.restart(true);
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: stepEl,
+          start: 'top bottom',
+          end: 'bottom top',
+          onLeave: () => stepTl.pause(0),
+          onLeaveBack: () => stepTl.pause(0),
+        });
       });
     }, sectionRef);
 
@@ -232,15 +390,15 @@ export default function CreativeProcess() {
 
       <div className="relative z-10 max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Section Header */}
-        <div className="max-w-2xl mx-auto text-center mb-20 sm:mb-28">
-          <p className="text-[11px] font-mono tracking-[0.36em] uppercase text-purple-300/75 mb-4">
+        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-20 sm:mb-28">
+          <p className="cp-header-item text-[11px] font-mono tracking-[0.36em] uppercase text-purple-300/75 mb-4">
             03. ENGINEERING WORKFLOW
           </p>
-          <h2 className="text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-white leading-[1.12] mb-5">
+          <h2 className="cp-header-item text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-white leading-[1.12] mb-5">
             From System Blueprint to{' '}
             <span className="text-lavender-glow font-bold">Production Scale</span>
           </h2>
-          <p className="text-sm sm:text-base text-slate-300/75 leading-relaxed">
+          <p className="cp-header-item text-sm sm:text-base text-slate-300/75 leading-relaxed">
             A five-stage full-stack software engineering workflow built for resilient architecture,
             sub-second speed, hardened security, and automated cloud delivery.
           </p>
@@ -256,7 +414,7 @@ export default function CreativeProcess() {
                     .getElementById(`process-step-${s.number}`)
                     ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }}
-                className={`px-4 py-1.5 rounded-full text-[11px] font-mono tracking-[0.18em] uppercase transition-all duration-300 ${
+                className={`cp-pill-item px-4 py-1.5 rounded-full text-[11px] font-mono tracking-[0.18em] uppercase transition-all duration-300 ${
                   activeStep === idx
                     ? 'bg-gradient-to-r from-purple-500/35 to-pink-500/35 border border-purple-300/60 text-white shadow-[0_0_25px_rgba(192,132,252,0.35)]'
                     : 'bg-white/[0.03] border border-white/10 text-white/55 hover:text-white hover:border-purple-400/30'
@@ -353,7 +511,7 @@ export default function CreativeProcess() {
                     type="button"
                     aria-label={`Select step ${step.number}: ${step.phase}`}
                     onClick={() => setActiveStep(idx)}
-                    className={`absolute ${
+                    className={`cp-step-node absolute ${
                       isEven
                         ? 'left-5 md:left-[43%]'
                         : 'left-[calc(100%-1.25rem)] md:left-[57%]'
@@ -377,14 +535,14 @@ export default function CreativeProcess() {
                     <div
                       onMouseMove={(e) => handleTiltMove(e, e.currentTarget)}
                       onMouseLeave={(e) => handleTiltReset(e.currentTarget)}
-                      className={`cinematic-card rounded-3xl p-7 sm:p-9 transition-all duration-300 ${
+                      className={`cp-card-shell cinematic-card rounded-3xl p-7 sm:p-9 transition-all duration-300 ${
                         isActive
                           ? 'border-purple-300/45 shadow-[0_25px_75px_-12px_rgba(168,85,247,0.28)]'
                           : ''
                       }`}
                     >
                       {/* Step Eyebrow & Icon */}
-                      <div className="flex items-center justify-between mb-5">
+                      <div className="cp-card-top flex items-center justify-between mb-5">
                         <div className="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-purple-500/10 border border-purple-400/25">
                           <span className="text-[11px] font-mono tracking-[0.22em] text-purple-300 uppercase">
                             STEP {step.number}
@@ -395,15 +553,15 @@ export default function CreativeProcess() {
                         </div>
                       </div>
 
-                      {/* Step Title: e.g. 01 Discover — Ideas & Inspiration */}
-                      <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight mb-2">
+                      {/* Step Title */}
+                      <h3 className="cp-card-title text-2xl sm:text-3xl font-semibold text-white tracking-tight mb-2">
                         {step.phase}{' '}
                         <span className="text-lavender-glow font-normal">
                           — {step.subtitle}
                         </span>
                       </h3>
 
-                      <p className="text-sm sm:text-[15px] text-slate-300/80 leading-relaxed mb-6">
+                      <p className="cp-card-desc text-sm sm:text-[15px] text-slate-300/80 leading-relaxed mb-6">
                         {step.description}
                       </p>
 
@@ -412,7 +570,7 @@ export default function CreativeProcess() {
                         {step.deliverables.map((item) => (
                           <span
                             key={item}
-                            className="px-3 py-1 rounded-full text-[11px] font-mono text-purple-200/85 bg-white/[0.04] border border-white/[0.08]"
+                            className="cp-card-pill px-3 py-1 rounded-full text-[11px] font-mono text-purple-200/85 bg-white/[0.04] border border-white/[0.08]"
                           >
                             {item}
                           </span>
@@ -420,7 +578,7 @@ export default function CreativeProcess() {
                       </div>
 
                       {/* Functional Interactive Action Button */}
-                      <div className="pt-4 border-t border-white/[0.07] flex items-center justify-between gap-3">
+                      <div className="cp-card-footer pt-4 border-t border-white/[0.07] flex items-center justify-between gap-3">
                         <a
                           href={step.targetSection}
                           onClick={(e) => {
@@ -448,7 +606,7 @@ export default function CreativeProcess() {
                   {/* Opposite Spacer Column for Asymmetrical Balance */}
                   <div className="hidden md:flex md:w-[calc(50%-3.5rem)] items-center justify-center py-8">
                     <div
-                      className={`text-right ${
+                      className={`cp-side-num text-right ${
                         isEven ? 'md:text-left' : 'md:text-right'
                       } w-full px-6 opacity-50`}
                     >
