@@ -6,9 +6,9 @@ import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
 gsap.registerPlugin(ScrollTrigger);
 
 const DESKTOP_MARQUEE_TEXT =
-  'ABU KALAM   ✦   FULL-STACK ENGINEER   ✦   105+ PROJECTS   ✦   SAAS & E-COMMERCE   ✦   3D & GSAP MOTION';
+  'ABU KALAM  ✦  FULL-STACK ENGINEER  ✦  105+ PROJECTS  ✦  3D & GSAP MOTION';
 const MOBILE_MARQUEE_TEXT =
-  'ABU KALAM   ✦   FULL-STACK ENGINEER   ✦   105+ PROJECTS   ✦   3D & GSAP';
+  'ABU KALAM  ✦  FULL-STACK ENGINEER  ✦  105+ PROJECTS  ✦  3D & GSAP';
 const INNER_ORBIT_TEXT =
   'REACT  •  NEXT.JS  •  NODE.JS  •  MONGODB  •  THREE.JS  •  GSAP  •  DHAKA';
 
@@ -406,11 +406,11 @@ export default function AboutMe() {
         height,
         cx: width * 0.5,
         cy: crestY + R,
-        rOuter: R + (isMobile ? 28 : 44),
-        rInner: R + (isMobile ? 11 : 17),
+        rOuter: R + (isMobile ? 36 : 56),
+        rInner: R + (isMobile ? 13 : 20),
         isMobile,
-        sectors: isMobile ? 3 : 4,
-        innerSectors: isMobile ? 4 : 5,
+        sectors: isMobile ? 2 : 3,
+        innerSectors: isMobile ? 3 : 4,
       });
     }
 
@@ -843,12 +843,12 @@ export default function AboutMe() {
                   <g key={`outer-${idx}`} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
                     <text
                       fill="url(#about-orbit-text-grad)"
-                      fontSize={arcGeo.isMobile ? 11.5 : 19}
+                      fontSize={arcGeo.isMobile ? 16 : 30}
                       fontWeight="700"
-                      letterSpacing={arcGeo.isMobile ? '0.16em' : '0.22em'}
+                      letterSpacing={arcGeo.isMobile ? '0.14em' : '0.18em'}
                       style={{
                         textTransform: 'uppercase',
-                        filter: 'drop-shadow(0 0 14px rgba(192, 132, 252, 0.55))',
+                        filter: 'drop-shadow(0 0 16px rgba(192, 132, 252, 0.6))',
                       }}
                     >
                       <textPath
@@ -871,10 +871,10 @@ export default function AboutMe() {
                 return (
                   <g key={`inner-${idx}`} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
                     <text
-                      fill="rgba(216, 180, 254, 0.56)"
-                      fontSize={arcGeo.isMobile ? 8.5 : 11}
+                      fill="rgba(216, 180, 254, 0.64)"
+                      fontSize={arcGeo.isMobile ? 10.5 : 14}
                       fontWeight="500"
-                      letterSpacing={arcGeo.isMobile ? '0.22em' : '0.3em'}
+                      letterSpacing={arcGeo.isMobile ? '0.2em' : '0.26em'}
                       style={{ textTransform: 'uppercase' }}
                     >
                       <textPath
