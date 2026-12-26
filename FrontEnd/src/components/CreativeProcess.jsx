@@ -101,13 +101,21 @@ export default function CreativeProcess() {
 
       if (pts.length < 2) return;
 
+      const isMobile = wrapRect.width < 768;
       let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
       for (let i = 0; i < pts.length - 1; i++) {
         const p0 = pts[i];
         const p1 = pts[i + 1];
-        const midY = (p0.y + p1.y) / 2;
-        // Smooth serpentine S-curve weaving between alternating left/right nodes on both mobile & desktop
-        d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        const dy = p1.y - p0.y;
+        if (isMobile) {
+          // Stay beside the card, then sweep cleanly across the gap between cards
+          const y1 = p0.y + dy * 0.74;
+          const y2 = p0.y + dy * 0.56;
+          d += ` C ${p0.x.toFixed(1)} ${y1.toFixed(1)}, ${p1.x.toFixed(1)} ${y2.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        } else {
+          const midY = (p0.y + p1.y) / 2;
+          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
       }
 
       setSnakeGeo({
@@ -269,7 +277,7 @@ export default function CreativeProcess() {
               width={snakeGeo.width}
               height={snakeGeo.height}
               viewBox={`0 0 ${snakeGeo.width} ${snakeGeo.height}`}
-              className="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible"
+              className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
             >
               <defs>
                 <linearGradient id="snake-wave-grad" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -362,7 +370,7 @@ export default function CreativeProcess() {
 
                   {/* Card Column following alternating Left/Right S-Wave */}
                   <div
-                    className={`w-full md:w-[calc(50%-4.5rem)] ${
+                    className={`relative z-10 w-full md:w-[calc(50%-4.5rem)] ${
                       isEven ? 'pl-14 pr-1 md:pl-0 md:pr-4' : 'pr-14 pl-1 md:pr-0 md:pl-4'
                     }`}
                   >
@@ -412,7 +420,7 @@ export default function CreativeProcess() {
                       </div>
 
                       {/* Functional Interactive Action Button */}
-                      <div className="pt-4 border-t border-white/[0.07] flex items-center justify-between">
+                      <div className="pt-4 border-t border-white/[0.07] flex items-center justify-between gap-3">
                         <a
                           href={step.targetSection}
                           onClick={(e) => {
@@ -422,15 +430,15 @@ export default function CreativeProcess() {
                               .querySelector(step.targetSection)
                               ?.scrollIntoView({ behavior: 'smooth' });
                           }}
-                          className="group/btn inline-flex items-center gap-2.5 text-xs font-mono tracking-[0.2em] uppercase text-purple-300 hover:text-white transition-colors"
+                          className="group/btn inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono tracking-[0.16em] sm:tracking-[0.2em] uppercase text-purple-300 hover:text-white transition-colors"
                         >
                           <span>{step.actionLabel}</span>
-                          <span className="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/30 flex items-center justify-center group-hover/btn:bg-purple-500 group-hover/btn:rotate-45 transition-all duration-300">
+                          <span className="w-7 h-7 rounded-full bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0 group-hover/btn:bg-purple-500 group-hover/btn:rotate-45 transition-all duration-300">
                             <ArrowUpRight className="w-3.5 h-3.5" />
                           </span>
                         </a>
 
-                        <span className="text-[10px] font-mono tracking-[0.25em] uppercase text-white/35">
+                        <span className="text-[10px] font-mono tracking-[0.22em] uppercase text-white/35 whitespace-nowrap shrink-0">
                           0{idx + 1} / 05
                         </span>
                       </div>
