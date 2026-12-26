@@ -2,116 +2,44 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ShoppingBag,
-  Layers,
-  Box,
-  Globe,
-  Rocket,
-  GraduationCap,
-  Database,
-  Gamepad2,
-  LayoutDashboard,
-  Cpu,
-  Zap,
-  Briefcase,
-} from 'lucide-react';
+import { Layers } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const CATEGORIES = [
-  {
-    id: 'ecommerce',
-    title: 'E-Commerce Platforms',
-    stack: 'Next.js, Node.js, Stripe, Redis',
-    Icon: ShoppingBag,
-    accent: '#c084fc',
-  },
-  {
-    id: 'saas',
-    title: 'SaaS Dashboards & Billing',
-    stack: 'React.js, TypeScript, PostgreSQL, AWS',
-    Icon: Layers,
-    accent: '#a855f7',
-  },
-  {
-    id: '3d-webgl',
-    title: '3D & WebGL Experiences',
-    stack: 'Three.js, GSAP, Tailwind CSS, WebGL',
-    Icon: Box,
-    accent: '#e879f9',
-  },
-  {
-    id: 'marketplace',
-    title: 'Multi-Vendor Marketplaces',
-    stack: 'Next.js, MongoDB, Microservices, Docker',
-    Icon: Globe,
-    accent: '#38bdf8',
-  },
-  {
-    id: 'dropshipping',
-    title: 'Dropshipping & Fulfillment',
-    stack: 'React.js, Node.js, Webhooks, Stripe',
-    Icon: Rocket,
-    accent: '#fb923c',
-  },
-  {
-    id: 'lms',
-    title: 'LMS & Course Selling',
-    stack: 'Next.js, PostgreSQL, Video CDN, Auth',
-    Icon: GraduationCap,
-    accent: '#34d399',
-  },
-  {
-    id: 'inventory',
-    title: 'Inventory & POS Systems',
-    stack: 'React.js, Node.js, Socket.io, MongoDB',
-    Icon: Database,
-    accent: '#60a5fa',
-  },
-  {
-    id: 'gaming',
-    title: 'Gaming & Esports Portals',
-    stack: 'Three.js, GSAP, Node.js, Redis',
-    Icon: Gamepad2,
-    accent: '#f472b6',
-  },
-  {
-    id: 'cms',
-    title: 'Custom Admin CMS & AI',
-    stack: 'TypeScript, Next.js, LLM APIs, MongoDB',
-    Icon: Cpu,
-    accent: '#2dd4bf',
-  },
-  {
-    id: 'landing',
-    title: 'High-Converting Landing',
-    stack: 'React.js, GSAP ScrollTrigger, 99+ Speed',
-    Icon: Zap,
-    accent: '#facc15',
-  },
-  {
-    id: 'enterprise',
-    title: 'Enterprise Cloud Portals',
-    stack: 'Docker, Kubernetes, Nginx, AWS, CI/CD',
-    Icon: Briefcase,
-    accent: '#818cf8',
-  },
+/* ============================================================================
+   12 Left Tech Stacks (Frontend, 3D & Motion)
+   ============================================================================ */
+const LEFT_TECH_STACK = [
+  { id: 'typescript', name: 'TypeScript', role: 'Strict Type-Safe Code', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+  { id: 'javascript', name: 'JavaScript ES2025', role: 'Core Web Runtime', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
+  { id: 'react', name: 'React.js', role: 'Component UI Engine', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+  { id: 'nextjs', name: 'Next.js', role: 'SSR & App Router', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+  { id: 'tailwind', name: 'Tailwind CSS', role: 'Utility Design System', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
+  { id: 'threejs', name: 'Three.js', role: '3D WebGL Scenes', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
+  { id: 'gsap', name: 'GSAP Motion', role: '60 FPS Scroll Timelines', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
+  { id: 'redux', name: 'Redux Toolkit', role: 'Global State Engine', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg' },
+  { id: 'vite', name: 'Vite', role: 'Ultra-Fast Bundler', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg' },
+  { id: 'html5', name: 'HTML5 & CSS3', role: 'Semantic Core Web', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg' },
+  { id: 'framer', name: 'Framer Motion', role: 'Fluid UI Transitions', icon: 'https://cdn.simpleicons.org/framer/FFFFFF' },
+  { id: 'webgl', name: 'GLSL Shaders', role: 'Custom GPU Visuals', icon: 'https://cdn.simpleicons.org/webgl/990000' },
 ];
 
-const CORE_TECH_STACK = [
-  { name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
-  { name: 'React.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
-  { name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
-  { name: 'Tailwind', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
-  { name: 'Three.js', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
-  { name: 'GSAP', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
-  { name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
-  { name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
-  { name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
-  { name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
-  { name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
-  { name: 'AWS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+/* ============================================================================
+   12 Right Tech Stacks (Backend, Databases, Cloud & DevOps)
+   ============================================================================ */
+const RIGHT_TECH_STACK = [
+  { id: 'nodejs', name: 'Node.js', role: 'Event-Driven Backend', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+  { id: 'express', name: 'Express.js', role: 'REST API Framework', icon: 'https://cdn.simpleicons.org/express/FFFFFF' },
+  { id: 'nestjs', name: 'NestJS', role: 'Modular Enterprise API', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
+  { id: 'graphql', name: 'GraphQL', role: 'Typed Query Layer', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg' },
+  { id: 'socketio', name: 'Socket.io', role: 'Real-Time WebSockets', icon: 'https://cdn.simpleicons.org/socketdotio/FFFFFF' },
+  { id: 'mongodb', name: 'MongoDB', role: 'NoSQL Document DB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
+  { id: 'postgresql', name: 'PostgreSQL', role: 'Relational SQL Engine', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+  { id: 'prisma', name: 'Prisma ORM', role: 'Type-Safe DB Client', icon: 'https://cdn.simpleicons.org/prisma/FFFFFF' },
+  { id: 'redis', name: 'Redis', role: 'In-Memory Caching', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
+  { id: 'docker', name: 'Docker', role: 'Containerized Deploys', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
+  { id: 'aws', name: 'AWS & Cloudflare', role: 'Global Edge Cloud', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { id: 'stripe', name: 'Stripe & CI/CD', role: 'Payments & Automation', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
 ];
 
 function createSoftParticleTexture() {
@@ -138,22 +66,22 @@ export default function ShowcaseSection() {
   const headerRef = useRef(null);
   const treeWrapRef = useRef(null);
   const coreCardRef = useRef(null);
-  const rowRefs = useRef([]);
+  const rowRefs = useRef({});
 
+  // Cycles 0..23 continuously across Left (0..11) and Right (12..23)
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [treeGeo, setTreeGeo] = useState({ width: 1000, height: 600, paths: [] });
 
-  // Continuous auto-cycling animation down the network tree
   useEffect(() => {
     if (isPaused) return;
     const timer = setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % CATEGORIES.length);
-    }, 2400);
+      setActiveIndex((prev) => (prev + 1) % 24);
+    }, 1800);
     return () => clearInterval(timer);
   }, [isPaused]);
 
-  // 1. Three.js 3D Animated Cosmic Particle Wave Background
+  // 1. Three.js 3D Cosmic Particle Wave Background
   useEffect(() => {
     const section = sectionRef.current;
     const wrap = bgWrapRef.current;
@@ -216,7 +144,7 @@ export default function ShowcaseSection() {
       map: particleTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.5,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -286,7 +214,7 @@ export default function ShowcaseSection() {
     };
   }, []);
 
-  // 2. Compute Clean Bezier Tree Branches from Left Core Card to Every Right Category Row
+  // 2. Compute Symmetrical Bezier Branches from Center Core to Left 12 + Right 12 Tech Rows
   useEffect(() => {
     const wrap = treeWrapRef.current;
     const core = coreCardRef.current;
@@ -300,23 +228,41 @@ export default function ShowcaseSection() {
 
       const wrapRect = wrap.getBoundingClientRect();
       const coreRect = core.getBoundingClientRect();
-      const sx = coreRect.right - wrapRect.left;
-      const sy = coreRect.top - wrapRect.top + coreRect.height / 2;
+      const coreLeftX = coreRect.left - wrapRect.left;
+      const coreRightX = coreRect.right - wrapRect.left;
+      const coreCenterY = coreRect.top - wrapRect.top + coreRect.height / 2;
 
-      const paths = CATEGORIES.map((cat, idx) => {
-        const rowEl = rowRefs.current[idx];
-        if (!rowEl) return null;
-        const r = rowEl.getBoundingClientRect();
+      const paths = [];
+
+      LEFT_TECH_STACK.forEach((tech, idx) => {
+        const el = rowRefs.current[tech.id];
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const ex = r.right - wrapRect.left;
+        const ey = r.top - wrapRect.top + r.height / 2;
+        const cx1 = coreLeftX + (ex - coreLeftX) * 0.48;
+        const cx2 = coreLeftX + (ex - coreLeftX) * 0.52;
+        paths.push({
+          id: tech.id,
+          globalIdx: idx,
+          d: `M ${coreLeftX.toFixed(1)} ${coreCenterY.toFixed(1)} C ${cx1.toFixed(1)} ${coreCenterY.toFixed(1)}, ${cx2.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        });
+      });
+
+      RIGHT_TECH_STACK.forEach((tech, idx) => {
+        const el = rowRefs.current[tech.id];
+        if (!el) return;
+        const r = el.getBoundingClientRect();
         const ex = r.left - wrapRect.left;
         const ey = r.top - wrapRect.top + r.height / 2;
-        const cx1 = sx + (ex - sx) * 0.45;
-        const cx2 = sx + (ex - sx) * 0.55;
-
-        return {
-          id: cat.id,
-          d: `M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${cx1.toFixed(1)} ${sy.toFixed(1)}, ${cx2.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
-        };
-      }).filter(Boolean);
+        const cx1 = coreRightX + (ex - coreRightX) * 0.48;
+        const cx2 = coreRightX + (ex - coreRightX) * 0.52;
+        paths.push({
+          id: tech.id,
+          globalIdx: 12 + idx,
+          d: `M ${coreRightX.toFixed(1)} ${coreCenterY.toFixed(1)} C ${cx1.toFixed(1)} ${coreCenterY.toFixed(1)}, ${cx2.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`,
+        });
+      });
 
       setTreeGeo({
         width: Math.max(1, Math.round(wrapRect.width)),
@@ -355,24 +301,29 @@ export default function ShowcaseSection() {
       if (coreCardRef.current) {
         tl.fromTo(
           coreCardRef.current,
-          { opacity: 0, x: -26, scale: 0.96 },
-          { opacity: 1, x: 0, scale: 1, duration: 0.7, ease: 'power3.out' },
+          { opacity: 0, scale: 0.9 },
+          { opacity: 1, scale: 1, duration: 0.7, ease: 'back.out(1.4)' },
           0.18
         );
       }
 
-      const validRows = rowRefs.current.filter(Boolean);
-      if (validRows.length > 0) {
+      const leftRows = section.querySelectorAll('.tech-row-left');
+      const rightRows = section.querySelectorAll('.tech-row-right');
+
+      if (leftRows.length > 0) {
         tl.fromTo(
-          validRows,
-          { opacity: 0, x: 24 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.5,
-            stagger: 0.045,
-            ease: 'power3.out',
-          },
+          leftRows,
+          { opacity: 0, x: -20 },
+          { opacity: 1, x: 0, duration: 0.45, stagger: 0.035, ease: 'power3.out' },
+          0.25
+        );
+      }
+
+      if (rightRows.length > 0) {
+        tl.fromTo(
+          rightRows,
+          { opacity: 0, x: 20 },
+          { opacity: 1, x: 0, duration: 0.45, stagger: 0.035, ease: 'power3.out' },
           0.25
         );
       }
@@ -401,7 +352,7 @@ export default function ShowcaseSection() {
     <section
       id="showcase"
       ref={sectionRef}
-      aria-label="Tech Stack & Solutions Tree Network"
+      aria-label="24 Tech Stack Symmetrical Network"
       className="relative w-full min-h-screen py-20 sm:py-24 bg-[#06050c] overflow-hidden flex flex-col justify-center"
     >
       {/* Atmospheric Glows */}
@@ -428,27 +379,27 @@ export default function ShowcaseSection() {
         }}
       />
 
-      <div className="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-10">
+      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-10">
         {/* Section Header */}
         <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-10 sm:mb-12">
           <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-2.5 opacity-0">
-            04. TECH STACK &amp; SOLUTIONS
+            04. TECHNOLOGY STACK
           </p>
           <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-white leading-tight mb-2.5 opacity-0">
-            Core Stack &amp;{' '}
-            <span className="text-lavender-glow font-bold">11 Web Architectures</span>
+            Full-Stack{' '}
+            <span className="text-lavender-glow font-bold">24 Tech Network</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-300/75 opacity-0">
-            Continuous live routing from our full-stack core to every specialized web category.
+            12 Frontend &amp; 3D technologies paired with 12 Backend, Database &amp; Cloud systems.
           </p>
         </div>
 
-        {/* Reference-Matched Tree Network: Left Core Hub -> Curved Bezier Branches -> Right Row Stack */}
+        {/* Symmetrical Tree Network: 12 Left Techs <-> Center Core <-> 12 Right Techs */}
         <div
           ref={treeWrapRef}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="relative grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-16 items-center"
+          className="relative grid grid-cols-1 lg:grid-cols-[1fr_240px_1fr] gap-5 lg:gap-14 items-center"
         >
           {/* SVG Bezier Tree Branches (Desktop) */}
           {treeGeo.paths.length > 0 && (
@@ -459,15 +410,15 @@ export default function ShowcaseSection() {
               viewBox={`0 0 ${treeGeo.width} ${treeGeo.height}`}
               className="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
             >
-              {treeGeo.paths.map((p, idx) => {
-                const isActive = idx === activeIndex;
+              {treeGeo.paths.map((p) => {
+                const isActive = p.globalIdx === activeIndex;
                 return (
                   <g key={p.id}>
                     <path
                       d={p.d}
                       fill="none"
                       stroke={isActive ? '#c084fc' : 'rgba(192, 132, 252, 0.16)'}
-                      strokeWidth={isActive ? 2.4 : 1.25}
+                      strokeWidth={isActive ? 2.4 : 1.2}
                       className="transition-all duration-300"
                     />
                     {isActive && (
@@ -480,8 +431,8 @@ export default function ShowcaseSection() {
                           opacity="0.25"
                           style={{ filter: 'blur(4px)' }}
                         />
-                        <circle r="3.5" fill="#ffffff">
-                          <animateMotion dur="1.3s" repeatCount="indefinite" path={p.d} />
+                        <circle r="3.2" fill="#ffffff">
+                          <animateMotion dur="1.1s" repeatCount="indefinite" path={p.d} />
                         </circle>
                       </>
                     )}
@@ -491,100 +442,151 @@ export default function ShowcaseSection() {
             </svg>
           )}
 
-          {/* Left Column: Dark Glass "CORE STACK" Headquarters Card */}
-          <div className="lg:col-span-4 relative z-10 flex justify-center lg:justify-start">
-            <div
-              ref={coreCardRef}
-              className="w-full max-w-sm rounded-3xl p-6 bg-[#11062b]/90 backdrop-blur-xl border border-purple-300/35 shadow-[0_20px_60px_rgba(107,33,168,0.28)]"
-            >
-              <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-300/35 flex items-center justify-center mb-4">
-                <LayoutDashboard className="w-5 h-5 text-purple-200" />
-              </div>
-
-              <p className="text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/80 mb-1">
-                ENGINEERING CORE
-              </p>
-              <h3 className="text-xl font-bold text-white tracking-tight mb-1.5">
-                Abu Kalam Stack
-              </h3>
-              <p className="text-xs text-slate-300/75 mb-5">
-                12 production technologies powering scalable digital platforms.
-              </p>
-
-              {/* Clean 4x3 Brand Logo Pills inside Headquarters Card */}
-              <div className="grid grid-cols-3 gap-2">
-                {CORE_TECH_STACK.map((tech) => (
-                  <div
-                    key={tech.name}
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/[0.05] border border-white/10"
-                  >
-                    <img
-                      src={tech.icon}
-                      alt={tech.name}
-                      loading="lazy"
-                      className="w-3.5 h-3.5 object-contain shrink-0"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none';
-                      }}
-                    />
-                    <span className="text-[10px] font-medium text-purple-100 truncate">
-                      {tech.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Clean Vertical Stack of Horizontal Category Rows */}
-          <div className="lg:col-span-8 relative z-10 flex flex-col gap-2.5">
-            {CATEGORIES.map((cat, idx) => {
-              const Icon = cat.Icon;
-              const isActive = idx === activeIndex;
-
+          {/* Left Column: 12 Tech Stack Rows */}
+          <div className="relative z-10 flex flex-col gap-2 order-2 lg:order-1">
+            {LEFT_TECH_STACK.map((tech, idx) => {
+              const isActive = activeIndex === idx;
               return (
                 <button
-                  key={cat.id}
+                  key={tech.id}
                   type="button"
                   ref={(el) => {
-                    rowRefs.current[idx] = el;
+                    rowRefs.current[tech.id] = el;
                   }}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => setActiveIndex(idx)}
-                  className={`w-full text-left flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+                  className={`tech-row-left w-full text-left flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
                     isActive
-                      ? 'bg-purple-500/15 border-purple-300/65 shadow-[0_0_28px_rgba(168,85,247,0.22)]'
-                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/35'
+                      ? 'bg-purple-500/15 border-purple-300/70 shadow-[0_0_24px_rgba(168,85,247,0.24)]'
+                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <span
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border transition-colors duration-300 ${
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
                         isActive
-                          ? 'bg-purple-500/30 border-purple-300/60 text-white'
-                          : 'bg-white/[0.04] border-white/10 text-purple-200/70'
+                          ? 'bg-purple-500/30 border-purple-300/60'
+                          : 'bg-white/[0.04] border-white/10'
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
+                      <img
+                        src={tech.icon}
+                        alt={tech.name}
+                        loading="lazy"
+                        className="w-4 h-4 object-contain"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
                     </span>
-
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-white truncate">
-                        {cat.title}
+                      <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
+                        {tech.name}
                       </h4>
-                      <p className="text-[11px] font-mono text-purple-200/65 truncate">
-                        {cat.stack}
+                      <p className="text-[10px] font-mono text-purple-200/60 truncate">
+                        {tech.role}
                       </p>
                     </div>
                   </div>
 
-                  {/* Right Status Dot */}
-                  <span className="relative flex items-center justify-center w-4 h-4 shrink-0">
+                  <span className="relative flex items-center justify-center w-3.5 h-3.5 shrink-0">
                     {isActive && (
-                      <span className="absolute w-3.5 h-3.5 rounded-full bg-purple-400/40 animate-ping" />
+                      <span className="absolute w-3 h-3 rounded-full bg-purple-400/40 animate-ping" />
                     )}
                     <span
-                      className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                      className={`w-2 h-2 rounded-full transition-colors ${
+                        isActive ? 'bg-purple-300' : 'bg-white/20'
+                      }`}
+                    />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Center Core Card */}
+          <div className="relative z-20 flex justify-center order-1 lg:order-2">
+            <div
+              ref={coreCardRef}
+              className="w-full max-w-[260px] lg:max-w-none rounded-3xl p-6 bg-[#11062b]/92 backdrop-blur-xl border border-purple-300/40 shadow-[0_20px_60px_rgba(107,33,168,0.32)] text-center"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-300/40 flex items-center justify-center mx-auto mb-4">
+                <Layers className="w-6 h-6 text-purple-200" />
+              </div>
+
+              <p className="text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/80 mb-1.5">
+                CORE ENGINE
+              </p>
+              <h3 className="text-xl font-bold text-white tracking-tight mb-2">
+                Tech Stack
+              </h3>
+              <p className="text-[11px] text-slate-300/75 leading-relaxed mb-4">
+                24 Production Technologies
+              </p>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-300/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[10px] font-mono tracking-wider uppercase text-purple-200">
+                  12 Left • 12 Right
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: 12 Tech Stack Rows */}
+          <div className="relative z-10 flex flex-col gap-2 order-3">
+            {RIGHT_TECH_STACK.map((tech, idx) => {
+              const globalIdx = 12 + idx;
+              const isActive = activeIndex === globalIdx;
+              return (
+                <button
+                  key={tech.id}
+                  type="button"
+                  ref={(el) => {
+                    rowRefs.current[tech.id] = el;
+                  }}
+                  onMouseEnter={() => setActiveIndex(globalIdx)}
+                  onClick={() => setActiveIndex(globalIdx)}
+                  className={`tech-row-right w-full text-left flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+                    isActive
+                      ? 'bg-purple-500/15 border-purple-300/70 shadow-[0_0_24px_rgba(168,85,247,0.24)]'
+                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
+                        isActive
+                          ? 'bg-purple-500/30 border-purple-300/60'
+                          : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <img
+                        src={tech.icon}
+                        alt={tech.name}
+                        loading="lazy"
+                        className="w-4 h-4 object-contain"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                        }}
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
+                        {tech.name}
+                      </h4>
+                      <p className="text-[10px] font-mono text-purple-200/60 truncate">
+                        {tech.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="relative flex items-center justify-center w-3.5 h-3.5 shrink-0">
+                    {isActive && (
+                      <span className="absolute w-3 h-3 rounded-full bg-purple-400/40 animate-ping" />
+                    )}
+                    <span
+                      className={`w-2 h-2 rounded-full transition-colors ${
                         isActive ? 'bg-purple-300' : 'bg-white/20'
                       }`}
                     />
