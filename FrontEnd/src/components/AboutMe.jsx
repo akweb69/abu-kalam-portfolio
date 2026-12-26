@@ -415,20 +415,20 @@ export default function AboutMe() {
           counter,
           {
             val: stat.target,
-            duration: 1.25,
-            ease: 'power2.out',
+            duration: 2.5,
+            ease: 'power1.out',
             onUpdate: () => {
               el.textContent = `${Math.round(counter.val)}${stat.suffix}`;
             },
             onComplete: () => {
               gsap.fromTo(
                 el,
-                { scale: 1.08 },
-                { scale: 1, duration: 0.3, ease: 'power2.out' }
+                { scale: 1.06 },
+                { scale: 1, duration: 0.4, ease: 'power2.out' }
               );
             },
           },
-          0.68 + idx * 0.11
+          0.65 + idx * 0.14
         );
       });
 
