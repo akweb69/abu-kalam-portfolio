@@ -5,6 +5,13 @@ import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const ABOUT_STATS = [
+  { target: 105, suffix: '+', label: 'Projects Delivered' },
+  { target: 5, suffix: '+ Yrs', label: 'Full-Stack Exp' },
+  { target: 99, suffix: '%', label: 'Speed Score' },
+  { target: 24, suffix: '/7', label: 'Global Delivery' },
+];
+
 /* ============================================================================
    Ring 1 (Outer): Greeting -> Name -> BSc Engineer -> Designations
    ============================================================================ */
@@ -282,6 +289,8 @@ function normalizeAngleDiff(angle, span = Math.PI * 2) {
 export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
+  const headerRef = useRef(null);
+  const statNumsRef = useRef([]);
   const orbitStateRef = useRef({
     outerProgress: 0,
     techProgress: 0,
@@ -325,6 +334,46 @@ export default function AboutMe() {
           },
         }
       );
+
+      // Editorial Header + KPI Stats Bar entrance & count-up
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current.children,
+          { opacity: 0, y: 22 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      ABOUT_STATS.forEach((stat, idx) => {
+        const el = statNumsRef.current[idx];
+        if (!el) return;
+        const counter = { val: 0 };
+        gsap.to(counter, {
+          val: stat.target,
+          duration: 1.6,
+          delay: 0.25 + idx * 0.1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 82%',
+            once: true,
+          },
+          onUpdate: () => {
+            el.textContent = `${Math.round(counter.val)}${stat.suffix}`;
+          },
+        });
+      });
 
       const outerTween = gsap.to(orbitState, {
         outerProgress: -1,
@@ -816,7 +865,7 @@ export default function AboutMe() {
       const R = isMobile
         ? Math.max(width * 0.85, Math.max(height, 560) * 0.42)
         : Math.max(width * 0.62, height * 0.92);
-      const crestY = isMobile ? height * 0.43 : height * 0.41;
+      const crestY = isMobile ? height * 0.47 : height * 0.46;
       const cx = width * 0.5 + state.smoothMouseX * (isMobile ? 10 : 26);
       const cy = crestY + R + state.smoothMouseY * (isMobile ? 8 : 18);
 
@@ -1156,12 +1205,57 @@ export default function AboutMe() {
         }}
       />
 
+      {/* Editorial About Header + GSAP Count-Up Glass Stats Bar (Upper Zone) */}
+      <div
+        ref={headerRef}
+        className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 pt-[72px] sm:pt-[76px] text-center pointer-events-none"
+      >
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-300/25 backdrop-blur-md">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-purple-200/90">
+            About Me • B.Sc. Engineer
+          </span>
+        </div>
+
+        <h2 className="mt-2 sm:mt-2.5 text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-tight">
+          Engineering{' '}
+          <span className="bg-gradient-to-r from-purple-200 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
+            High-Velocity Web, SaaS &amp; 3D Worlds
+          </span>
+        </h2>
+
+        <p className="mt-1.5 text-[11px] sm:text-sm text-purple-100/75 max-w-xl mx-auto leading-relaxed">
+          Full-Stack Software Engineer from Dhaka crafting ultra-fast E-Commerce, SaaS platforms &amp; interactive GSAP/Three.js experiences.
+        </p>
+
+        <div className="mt-3 sm:mt-4 grid grid-cols-4 gap-1.5 sm:gap-3 max-w-2xl mx-auto pointer-events-auto">
+          {ABOUT_STATS.map((stat, idx) => (
+            <div
+              key={stat.label}
+              className="px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-[#110529]/70 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/45 transition-colors"
+            >
+              <div
+                ref={(el) => {
+                  statNumsRef.current[idx] = el;
+                }}
+                className="text-sm sm:text-lg md:text-xl font-bold tracking-tight text-white tabular-nums"
+              >
+                0{stat.suffix}
+              </div>
+              <div className="text-[9px] sm:text-[11px] font-medium tracking-wider uppercase text-purple-200/70 truncate">
+                {stat.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Transparent Profile Cutout — Clean Bottom Center (Unobstructed) */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full">
         <img
           src={aboutPortrait}
           alt="Abu Kalam — Full-Stack Software Engineer"
-          className="w-[82vw] max-w-[340px] max-h-[48vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[52vh] sm:max-h-[660px] sm:min-h-[240px] object-contain object-bottom select-none"
+          className="w-[78vw] max-w-[320px] max-h-[45vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[48vh] sm:max-h-[600px] sm:min-h-[220px] object-contain object-bottom select-none"
           style={{
             maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
