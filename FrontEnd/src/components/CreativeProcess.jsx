@@ -101,20 +101,13 @@ export default function CreativeProcess() {
 
       if (pts.length < 2) return;
 
-      const isMobile = wrapRect.width < 768;
       let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
       for (let i = 0; i < pts.length - 1; i++) {
         const p0 = pts[i];
         const p1 = pts[i + 1];
         const midY = (p0.y + p1.y) / 2;
-        if (isMobile) {
-          // Gentle serpentine wave on mobile along left side
-          const amp = i % 2 === 0 ? 18 : -14;
-          d += ` C ${(p0.x + amp).toFixed(1)} ${midY.toFixed(1)}, ${(p1.x + amp).toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-        } else {
-          // Pronounced S-curve snake wave weaving smoothly from node to node
-          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-        }
+        // Smooth serpentine S-curve weaving between alternating left/right nodes on both mobile & desktop
+        d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
       }
 
       setSnakeGeo({
@@ -344,7 +337,7 @@ export default function CreativeProcess() {
                     isEven ? 'md:flex-row' : 'md:flex-row-reverse'
                   } gap-8 md:gap-14 cursor-pointer`}
                 >
-                  {/* Glowing Node Anchored on S-Wave Crests */}
+                  {/* Glowing Node Anchored on Alternating Left/Right S-Wave Crests */}
                   <button
                     ref={(el) => {
                       nodeRefs.current[idx] = el;
@@ -352,9 +345,11 @@ export default function CreativeProcess() {
                     type="button"
                     aria-label={`Select step ${step.number}: ${step.phase}`}
                     onClick={() => setActiveStep(idx)}
-                    className={`absolute left-6 ${
-                      isEven ? 'md:left-[43%]' : 'md:left-[57%]'
-                    } -translate-x-1/2 top-8 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ${
+                    className={`absolute ${
+                      isEven
+                        ? 'left-5 md:left-[43%]'
+                        : 'left-[calc(100%-1.25rem)] md:left-[57%]'
+                    } -translate-x-1/2 top-8 z-20 w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-500 ${
                       isActive
                         ? 'bg-[#120b24] border-2 border-purple-300 shadow-[0_0_35px_rgba(216,180,254,0.85)] scale-110'
                         : 'bg-[#0b0816] border border-purple-400/30 hover:border-purple-300/70'
@@ -365,10 +360,10 @@ export default function CreativeProcess() {
                     </span>
                   </button>
 
-                  {/* Card Column following S-Wave offset */}
+                  {/* Card Column following alternating Left/Right S-Wave */}
                   <div
-                    className={`w-full md:w-[calc(50%-4.5rem)] pl-16 md:pl-0 ${
-                      isEven ? 'md:pr-4' : 'md:pl-4'
+                    className={`w-full md:w-[calc(50%-4.5rem)] ${
+                      isEven ? 'pl-14 pr-1 md:pl-0 md:pr-4' : 'pr-14 pl-1 md:pr-0 md:pl-4'
                     }`}
                   >
                     <div
