@@ -495,13 +495,13 @@ export default function AboutMe() {
         ? Math.max(w * 0.85, Math.max(h, 560) * 0.42)
         : Math.max(w * 0.62, h * 0.92);
 
-      // Concentric radii above the globe rim
-      const rOuter = R + (isMobile ? 56 : 86);
-      const rTech = R + (isMobile ? 28 : 42);
+      // Concentric radii above the globe rim (2 crisp rings on mobile, 3 on desktop)
+      const rOuter = R + (isMobile ? 42 : 86);
+      const rTech = R + (isMobile ? 16 : 42);
       const rCat = R + (isMobile ? 10 : 14);
 
       // 1. Ring 1: Outer Designations (Large & Bold)
-      const baseFontSize = isMobile ? 24 : 44;
+      const baseFontSize = isMobile ? 18 : 44;
       const outerItems = [];
       let outerPhraseAngle = 0;
 
@@ -557,8 +557,8 @@ export default function AboutMe() {
       };
 
       // 2. Ring 2: 24 Senior Full-Stack Tech Stacks WITH Original Brand Logos along the arc
-      const techFontSize = isMobile ? 11 : 15;
-      const iconSize = isMobile ? 16 : 22;
+      const techFontSize = isMobile ? 9.5 : 15;
+      const iconSize = isMobile ? 13 : 22;
       const techFont = `700 ${techFontSize}px "Space Grotesk", "Inter", system-ui, sans-serif`;
       ctx.font = techFont;
       const techTracking = techFontSize * 0.14;
@@ -813,36 +813,38 @@ export default function AboutMe() {
       }
       ctx.restore();
 
-      // Ring 3: 13 Project Categories hugging the glowing globe rim
-      ctx.save();
-      ctx.font = catCache.font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const catBase = orbitState.catProgress * catCache.span;
-      for (let c = 0; c < catCache.copies; c++) {
-        const copyBase = catBase + c * catCache.sectorAngle;
-        for (let i = 0; i < catCache.items.length; i++) {
-          const item = catCache.items[i];
-          const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle, catCache.span);
-          if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
+      // Ring 3: 13 Project Categories hugging the glowing globe rim (desktop/tablet for clean mobile)
+      if (!isMobile) {
+        ctx.save();
+        ctx.font = catCache.font;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const catBase = orbitState.catProgress * catCache.span;
+        for (let c = 0; c < catCache.copies; c++) {
+          const copyBase = catBase + c * catCache.sectorAngle;
+          for (let i = 0; i < catCache.items.length; i++) {
+            const item = catCache.items[i];
+            const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle, catCache.span);
+            if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
 
-          const edgeFade = Math.max(
-            0,
-            Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
-          );
-          const alpha = alphaMaster * edgeFade * (item.isSep ? 0.85 : 0.78);
-          if (alpha <= 0.01) continue;
+            const edgeFade = Math.max(
+              0,
+              Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
+            );
+            const alpha = alphaMaster * edgeFade * (item.isSep ? 0.85 : 0.78);
+            if (alpha <= 0.01) continue;
 
-          ctx.save();
-          ctx.translate(cx, arcCy);
-          ctx.rotate(relAngle);
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = item.isSep ? '#fde68a' : '#d8b4fe';
-          ctx.fillText(item.ch, 0, -catCache.rCat);
-          ctx.restore();
+            ctx.save();
+            ctx.translate(cx, arcCy);
+            ctx.rotate(relAngle);
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = item.isSep ? '#fde68a' : '#d8b4fe';
+            ctx.fillText(item.ch, 0, -catCache.rCat);
+            ctx.restore();
+          }
         }
+        ctx.restore();
       }
-      ctx.restore();
     }
 
     function render(now) {
@@ -865,7 +867,7 @@ export default function AboutMe() {
       const R = isMobile
         ? Math.max(width * 0.85, Math.max(height, 560) * 0.42)
         : Math.max(width * 0.62, height * 0.92);
-      const crestY = isMobile ? height * 0.47 : height * 0.46;
+      const crestY = isMobile ? height * 0.54 : height * 0.46;
       const cx = width * 0.5 + state.smoothMouseX * (isMobile ? 10 : 26);
       const cy = crestY + R + state.smoothMouseY * (isMobile ? 8 : 18);
 
@@ -1190,9 +1192,9 @@ export default function AboutMe() {
       id="about"
       ref={sectionRef}
       aria-label="About Me"
-      className="relative z-10 w-full h-screen min-h-[560px] bg-transparent overflow-hidden"
+      className="relative z-10 w-full h-screen min-h-[680px] sm:min-h-[560px] bg-transparent overflow-hidden"
     >
-      {/* Cosmic Purple Globe Horizon + 3-Ring Zero-Jitter GSAP Orbital Canvas */}
+      {/* Cosmic Purple Globe Horizon + Zero-Jitter GSAP Orbital Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -1217,32 +1219,32 @@ export default function AboutMe() {
           </span>
         </div>
 
-        <h2 className="mt-2 sm:mt-2.5 text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-tight">
+        <h2 className="mt-2 sm:mt-2.5 text-[22px] sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-tight">
           Engineering{' '}
           <span className="bg-gradient-to-r from-purple-200 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
             High-Velocity Web, SaaS &amp; 3D Worlds
           </span>
         </h2>
 
-        <p className="mt-1.5 text-[11px] sm:text-sm text-purple-100/75 max-w-xl mx-auto leading-relaxed">
+        <p className="hidden sm:block mt-1.5 text-sm text-purple-100/75 max-w-xl mx-auto leading-relaxed">
           Full-Stack Software Engineer from Dhaka crafting ultra-fast E-Commerce, SaaS platforms &amp; interactive GSAP/Three.js experiences.
         </p>
 
-        <div className="mt-3 sm:mt-4 grid grid-cols-4 gap-1.5 sm:gap-3 max-w-2xl mx-auto pointer-events-auto">
+        <div className="mt-3 sm:mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 max-w-sm sm:max-w-2xl mx-auto pointer-events-auto">
           {ABOUT_STATS.map((stat, idx) => (
             <div
               key={stat.label}
-              className="px-2 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-[#110529]/70 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/45 transition-colors"
+              className="px-3 py-2 rounded-xl bg-[#110529]/75 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/45 transition-colors"
             >
               <div
                 ref={(el) => {
                   statNumsRef.current[idx] = el;
                 }}
-                className="text-sm sm:text-lg md:text-xl font-bold tracking-tight text-white tabular-nums"
+                className="text-base sm:text-lg md:text-xl font-bold tracking-tight text-white tabular-nums"
               >
                 0{stat.suffix}
               </div>
-              <div className="text-[9px] sm:text-[11px] font-medium tracking-wider uppercase text-purple-200/70 truncate">
+              <div className="text-[10px] sm:text-[11px] font-medium tracking-wider uppercase text-purple-200/75">
                 {stat.label}
               </div>
             </div>
@@ -1255,7 +1257,7 @@ export default function AboutMe() {
         <img
           src={aboutPortrait}
           alt="Abu Kalam — Full-Stack Software Engineer"
-          className="w-[78vw] max-w-[320px] max-h-[45vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[48vh] sm:max-h-[600px] sm:min-h-[220px] object-contain object-bottom select-none"
+          className="w-[70vw] max-w-[270px] max-h-[38vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[48vh] sm:max-h-[600px] sm:min-h-[220px] object-contain object-bottom select-none"
           style={{
             maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
