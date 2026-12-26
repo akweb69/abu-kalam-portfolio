@@ -290,14 +290,20 @@ function normalizeAngleDiff(angle, span = Math.PI * 2) {
 export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
-  const headerRef = useRef(null);
+  const badgeRef = useRef(null);
+  const headlineRef = useRef(null);
+  const bioRef = useRef(null);
+  const statCardsRef = useRef([]);
   const statNumsRef = useRef([]);
+  const portraitRef = useRef(null);
   const orbitStateRef = useRef({
     outerProgress: 0,
     techProgress: 0,
     catProgress: 0,
     entranceAlpha: 0,
-    entranceOffset: 26,
+    entranceOffset: 36,
+    globeRiseOffset: 60,
+    globeAlpha: 0.15,
   });
 
   useEffect(() => {
@@ -318,41 +324,75 @@ export default function AboutMe() {
       return { ...tech, img };
     });
 
-    // GSAP drives all 3 concentric orbital rings + entrance + scroll-velocity boost
+    // GSAP drives sequential Scroll-In-View choreography + orbital loops + scroll-velocity boost
     const gsapCtx = gsap.context(() => {
-      gsap.fromTo(
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 72%',
+          once: true,
+        },
+      });
+
+      // 1. Cosmic Globe Horizon rises smoothly into view
+      tl.fromTo(
         orbitState,
-        { entranceAlpha: 0, entranceOffset: 26 },
+        { globeRiseOffset: 65, globeAlpha: 0.12 },
         {
-          entranceAlpha: 1,
-          entranceOffset: 0,
-          duration: 1.25,
+          globeRiseOffset: 0,
+          globeAlpha: 1,
+          duration: 0.95,
           ease: 'power3.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 80%',
-            once: true,
-          },
-        }
+        },
+        0
       );
 
-      // Editorial Header + KPI Stats Bar entrance & count-up
-      if (headerRef.current) {
-        gsap.fromTo(
-          headerRef.current.children,
-          { opacity: 0, y: 22 },
+      // 2. Eyebrow Badge pops in
+      if (badgeRef.current) {
+        tl.fromTo(
+          badgeRef.current,
+          { opacity: 0, y: -16, scale: 0.88 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.6)' },
+          0.18
+        );
+      }
+
+      // 3. Main Editorial Headline 3D-flips up
+      if (headlineRef.current) {
+        tl.fromTo(
+          headlineRef.current,
+          { opacity: 0, y: 26, rotateX: 24, transformPerspective: 900 },
+          { opacity: 1, y: 0, rotateX: 0, duration: 0.75, ease: 'power3.out' },
+          0.32
+        );
+      }
+
+      // 4. Short Bio slides up
+      if (bioRef.current) {
+        tl.fromTo(
+          bioRef.current,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out' },
+          0.5
+        );
+      }
+
+      // 5. Stat Cards stagger in one-by-one + synchronized GSAP number count-up
+      const validCards = statCardsRef.current.filter(Boolean);
+      if (validCards.length > 0) {
+        tl.fromTo(
+          validCards,
+          { opacity: 0, y: 24, scale: 0.92, rotateX: 18, transformPerspective: 800 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
-            stagger: 0.1,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 82%',
-              once: true,
-            },
-          }
+            scale: 1,
+            rotateX: 0,
+            duration: 0.55,
+            stagger: 0.11,
+            ease: 'back.out(1.45)',
+          },
+          0.62
         );
       }
 
@@ -360,21 +400,49 @@ export default function AboutMe() {
         const el = statNumsRef.current[idx];
         if (!el) return;
         const counter = { val: 0 };
-        gsap.to(counter, {
-          val: stat.target,
-          duration: 1.6,
-          delay: 0.25 + idx * 0.1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 82%',
-            once: true,
+        tl.to(
+          counter,
+          {
+            val: stat.target,
+            duration: 1.25,
+            ease: 'power2.out',
+            onUpdate: () => {
+              el.textContent = `${Math.round(counter.val)}${stat.suffix}`;
+            },
+            onComplete: () => {
+              gsap.fromTo(
+                el,
+                { scale: 1.08 },
+                { scale: 1, duration: 0.3, ease: 'power2.out' }
+              );
+            },
           },
-          onUpdate: () => {
-            el.textContent = `${Math.round(counter.val)}${stat.suffix}`;
-          },
-        });
+          0.68 + idx * 0.11
+        );
       });
+
+      // 6. Curved 3D Extruded Orbital Designations emerge above the globe rim
+      tl.fromTo(
+        orbitState,
+        { entranceAlpha: 0, entranceOffset: 34 },
+        {
+          entranceAlpha: 1,
+          entranceOffset: 0,
+          duration: 0.9,
+          ease: 'power3.out',
+        },
+        0.98
+      );
+
+      // 7. Bottom-Center Portrait rises cleanly into the globe horizon
+      if (portraitRef.current) {
+        tl.fromTo(
+          portraitRef.current,
+          { opacity: 0, y: 56, scale: 0.94 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.95, ease: 'power3.out' },
+          1.12
+        );
+      }
 
       const outerTween = gsap.to(orbitState, {
         outerProgress: -1,
@@ -868,7 +936,11 @@ export default function AboutMe() {
         : Math.max(width * 0.62, height * 0.92);
       const crestY = isMobile ? height * 0.54 : height * 0.46;
       const cx = width * 0.5 + state.smoothMouseX * (isMobile ? 10 : 26);
-      const cy = crestY + R + state.smoothMouseY * (isMobile ? 8 : 18);
+      const cy =
+        crestY + R + orbitState.globeRiseOffset + state.smoothMouseY * (isMobile ? 8 : 18);
+
+      ctx.save();
+      ctx.globalAlpha = orbitState.globeAlpha;
 
       // Ambient atmospheric halo behind planet crest
       const haloRadius = R * 0.55;
@@ -1153,6 +1225,8 @@ export default function AboutMe() {
       ctx.stroke();
       ctx.restore();
 
+      ctx.restore();
+
       rafId = requestAnimationFrame(render);
     }
 
@@ -1207,25 +1281,31 @@ export default function AboutMe() {
       />
 
       {/* Editorial About Header + GSAP Count-Up Glass Stats Bar (Upper Zone) */}
-      <div
-        ref={headerRef}
-        className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 pt-[72px] sm:pt-[76px] text-center pointer-events-none"
-      >
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-300/25 backdrop-blur-md">
+      <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 pt-[72px] sm:pt-[76px] text-center pointer-events-none">
+        <div
+          ref={badgeRef}
+          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/60 border border-purple-300/25 backdrop-blur-md opacity-0"
+        >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
           <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.24em] uppercase text-purple-200/90">
             About Me • B.Sc. Engineer
           </span>
         </div>
 
-        <h2 className="mt-2 sm:mt-2.5 text-[22px] sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-tight">
+        <h2
+          ref={headlineRef}
+          className="mt-2 sm:mt-2.5 text-[22px] sm:text-3xl md:text-4xl font-bold tracking-tight text-white leading-tight opacity-0"
+        >
           Engineering{' '}
           <span className="bg-gradient-to-r from-purple-200 via-fuchsia-200 to-amber-200 bg-clip-text text-transparent">
             High-Velocity Web, SaaS &amp; 3D Worlds
           </span>
         </h2>
 
-        <p className="hidden sm:block mt-1.5 text-sm text-purple-100/75 max-w-xl mx-auto leading-relaxed">
+        <p
+          ref={bioRef}
+          className="hidden sm:block mt-1.5 text-sm text-purple-100/75 max-w-xl mx-auto leading-relaxed opacity-0"
+        >
           Full-Stack Software Engineer from Dhaka crafting ultra-fast E-Commerce, SaaS platforms &amp; interactive GSAP/Three.js experiences.
         </p>
 
@@ -1233,7 +1313,10 @@ export default function AboutMe() {
           {ABOUT_STATS.map((stat, idx) => (
             <div
               key={stat.label}
-              className="px-3 py-2 rounded-xl bg-[#110529]/75 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/45 transition-colors"
+              ref={(el) => {
+                statCardsRef.current[idx] = el;
+              }}
+              className="px-3 py-2 rounded-xl bg-[#110529]/75 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/45 transition-colors opacity-0"
             >
               <div
                 ref={(el) => {
@@ -1252,7 +1335,10 @@ export default function AboutMe() {
       </div>
 
       {/* Transparent Profile Cutout — Clean Bottom Center (Unobstructed) */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full">
+      <div
+        ref={portraitRef}
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full opacity-0"
+      >
         <img
           src={aboutPortrait}
           alt="Abu Kalam — Full-Stack Software Engineer"
