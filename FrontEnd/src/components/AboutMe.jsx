@@ -326,12 +326,23 @@ export default function AboutMe() {
 
     // GSAP drives sequential Scroll-In-View choreography + orbital loops + scroll-velocity boost
     const gsapCtx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 72%',
-          once: true,
-        },
+      const tl = gsap.timeline({ paused: true });
+
+      // Reset to initial state when completely offscreen; replay cleanly on every entry from top or bottom
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 78%',
+        end: 'bottom 22%',
+        onEnter: () => tl.restart(true),
+        onEnterBack: () => tl.restart(true),
+      });
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top bottom',
+        end: 'bottom top',
+        onLeave: () => tl.pause(0),
+        onLeaveBack: () => tl.pause(0),
       });
 
       // 1. Cosmic Globe Horizon rises smoothly into view
