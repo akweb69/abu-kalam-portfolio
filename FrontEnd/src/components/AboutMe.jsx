@@ -6,7 +6,7 @@ import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
 gsap.registerPlugin(ScrollTrigger);
 
 /* ============================================================================
-   Bespoke Per-Designation Typography Styles for the Outer Orbital Ring
+   Bespoke Per-Designation Typography Styles for the Curved Orbital Marquee
    ============================================================================ */
 const OUTER_SEGMENTS = [
   {
@@ -15,11 +15,11 @@ const OUTER_SEGMENTS = [
     fontWeight: '700',
     fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
     fontStyle: 'normal',
-    sizeScale: 1.05,
-    tracking: 0.16,
+    sizeScale: 1.06,
+    tracking: 0.14,
     fill: '#ffffff',
-    glow: 'rgba(216, 180, 254, 0.75)',
-    glowBlur: 14,
+    glow: 'rgba(216, 180, 254, 0.8)',
+    glowBlur: 16,
   },
   {
     text: 'FULL-STACK ENGINEER',
@@ -28,11 +28,11 @@ const OUTER_SEGMENTS = [
     fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
     fontStyle: 'normal',
     sizeScale: 1.0,
-    tracking: 0.14,
-    fill: 'rgba(168, 85, 247, 0.14)',
-    stroke: 'rgba(233, 213, 255, 0.92)',
-    glow: 'rgba(192, 132, 252, 0.5)',
-    glowBlur: 10,
+    tracking: 0.12,
+    fill: 'rgba(168, 85, 247, 0.16)',
+    stroke: 'rgba(233, 213, 255, 0.95)',
+    glow: 'rgba(192, 132, 252, 0.55)',
+    glowBlur: 12,
   },
   {
     text: '105+ PROJECTS',
@@ -41,10 +41,10 @@ const OUTER_SEGMENTS = [
     fontFamily: 'Georgia, "Times New Roman", serif',
     fontStyle: 'italic',
     sizeScale: 1.08,
-    tracking: 0.1,
+    tracking: 0.08,
     fill: '#fde68a',
-    glow: 'rgba(245, 158, 11, 0.55)',
-    glowBlur: 14,
+    glow: 'rgba(245, 158, 11, 0.6)',
+    glowBlur: 16,
   },
   {
     text: 'SAAS & E-COMMERCE',
@@ -52,11 +52,11 @@ const OUTER_SEGMENTS = [
     fontWeight: '600',
     fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
     fontStyle: 'normal',
-    sizeScale: 0.92,
-    tracking: 0.2,
+    sizeScale: 0.9,
+    tracking: 0.16,
     fill: '#c4b5fd',
-    glow: 'rgba(139, 92, 246, 0.6)',
-    glowBlur: 12,
+    glow: 'rgba(139, 92, 246, 0.65)',
+    glowBlur: 14,
   },
   {
     text: '3D & GSAP MOTION',
@@ -65,38 +65,41 @@ const OUTER_SEGMENTS = [
     fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
     fontStyle: 'normal',
     sizeScale: 1.02,
-    tracking: 0.15,
+    tracking: 0.13,
     fill: '#f5d0fe',
-    glow: 'rgba(217, 70, 239, 0.72)',
-    glowBlur: 16,
+    glow: 'rgba(217, 70, 239, 0.78)',
+    glowBlur: 18,
   },
 ];
 
-const INNER_SEGMENTS = [
-  'TYPESCRIPT',
-  'JAVASCRIPT ES2025',
-  'REACT.JS',
-  'NEXT.JS',
-  'TAILWIND CSS',
-  'THREE.JS & WEBGL',
-  'GSAP MOTION',
-  'REDUX & ZUSTAND',
-  'NODE.JS',
-  'EXPRESS.JS',
-  'NESTJS',
-  'GRAPHQL & REST APIS',
-  'SOCKET.IO',
-  'MONGODB',
-  'POSTGRESQL',
-  'PRISMA ORM',
-  'REDIS',
-  'DOCKER',
-  'KUBERNETES',
-  'AWS & CLOUDFLARE',
-  'CI/CD & GITHUB ACTIONS',
-  'NGINX',
-  'STRIPE & WEBHOOKS',
-  'MICROSERVICES',
+/* ============================================================================
+   24 Senior Full-Stack Tech Stacks with Original Brand Logos
+   ============================================================================ */
+const TECH_STACK_LOGOS = [
+  { name: 'TypeScript', color: '#3178C6', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+  { name: 'JavaScript', color: '#F7DF1E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
+  { name: 'React.js', color: '#61DAFB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+  { name: 'Next.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+  { name: 'Tailwind CSS', color: '#06B6D4', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
+  { name: 'Three.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
+  { name: 'GSAP', color: '#88CE02', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
+  { name: 'Redux', color: '#764ABC', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg' },
+  { name: 'Node.js', color: '#5FA04E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+  { name: 'Express.js', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/express/FFFFFF' },
+  { name: 'NestJS', color: '#E0234E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
+  { name: 'GraphQL', color: '#E10098', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg' },
+  { name: 'Socket.io', color: '#FFFFFF', icon: 'https://cdn.simpleicons.org/socketdotio/FFFFFF' },
+  { name: 'MongoDB', color: '#47A248', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
+  { name: 'PostgreSQL', color: '#4169E1', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+  { name: 'Prisma ORM', color: '#38BDF8', icon: 'https://cdn.simpleicons.org/prisma/FFFFFF' },
+  { name: 'Redis', color: '#FF4438', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
+  { name: 'Docker', color: '#2496ED', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
+  { name: 'Kubernetes', color: '#326CE5', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kubernetes/kubernetes-original.svg' },
+  { name: 'AWS', color: '#FF9900', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { name: 'Cloudflare', color: '#F38020', icon: 'https://cdn.simpleicons.org/cloudflare/F38020' },
+  { name: 'GitHub Actions', color: '#2088FF', icon: 'https://cdn.simpleicons.org/githubactions/2088FF' },
+  { name: 'Nginx', color: '#009639', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nginx/nginx-original.svg' },
+  { name: 'Stripe', color: '#635BFF', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
 ];
 
 /* ============================================================================
@@ -229,9 +232,11 @@ function normalizeAngleDiff(angle, span = Math.PI * 2) {
 export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
+  const techMarqueeWrapRef = useRef(null);
+  const techTrackRef = useRef(null);
+  const techTweenRef = useRef(null);
   const orbitStateRef = useRef({
-    outerAngle: 0,
-    innerProgress: 0,
+    outerProgress: 0,
     entranceAlpha: 0,
     entranceOffset: 24,
   });
@@ -239,6 +244,8 @@ export default function AboutMe() {
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
+    const techTrack = techTrackRef.current;
+    const techWrap = techMarqueeWrapRef.current;
     if (!section || !canvas) return;
 
     const ctx = canvas.getContext('2d', { alpha: true });
@@ -246,7 +253,7 @@ export default function AboutMe() {
 
     const orbitState = orbitStateRef.current;
 
-    // GSAP drives the orbital angles, entrance & scroll-velocity boost (zero-jitter Canvas renders them)
+    // GSAP drives orbital marquee, tech logo marquee & scroll-velocity boost
     const gsapCtx = gsap.context(() => {
       gsap.fromTo(
         orbitState,
@@ -265,18 +272,39 @@ export default function AboutMe() {
       );
 
       const outerTween = gsap.to(orbitState, {
-        outerAngle: -Math.PI * 2,
-        duration: 58,
+        outerProgress: -1,
+        duration: 54,
         ease: 'none',
         repeat: -1,
       });
 
-      const innerTween = gsap.to(orbitState, {
-        innerProgress: 1,
-        duration: 68,
-        ease: 'none',
-        repeat: -1,
-      });
+      let techTween = null;
+      if (techTrack && techWrap) {
+        gsap.fromTo(
+          techWrap,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 1.0,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 75%',
+              once: true,
+            },
+          }
+        );
+
+        techTween = gsap.to(techTrack, {
+          xPercent: -50,
+          duration: 42,
+          ease: 'none',
+          repeat: -1,
+          force3D: true,
+        });
+        techTweenRef.current = techTween;
+      }
 
       let boostReset = null;
       ScrollTrigger.create({
@@ -287,9 +315,10 @@ export default function AboutMe() {
           const velocity = Math.min(Math.abs(self.getVelocity()) / 950, 2.0);
           const targetScale = 1 + velocity;
           outerTween.timeScale(targetScale);
-          innerTween.timeScale(targetScale);
+          if (techTween) techTween.timeScale(targetScale);
           if (boostReset) boostReset.kill();
-          boostReset = gsap.to([outerTween, innerTween], {
+          const targets = techTween ? [outerTween, techTween] : [outerTween];
+          boostReset = gsap.to(targets, {
             timeScale: 1,
             duration: 0.95,
             ease: 'power2.out',
@@ -364,7 +393,6 @@ export default function AboutMe() {
     let stars = [];
     let rimParticles = [];
     let outerGlyphCache = null;
-    let innerGlyphCache = null;
     let isVisible = true;
     let rafId = null;
     let lastTime = performance.now();
@@ -374,12 +402,9 @@ export default function AboutMe() {
       const R = isMobile
         ? Math.max(w * 0.85, h * 0.42)
         : Math.max(w * 0.62, h * 0.92);
-      const rOuter = R + (isMobile ? 36 : 56);
-      const rInner = R + (isMobile ? 14 : 22);
-      const baseFontSize = isMobile ? 15 : 28;
-      const innerFontSize = isMobile ? 10 : 13.5;
+      const rOuter = R + (isMobile ? 38 : 54);
+      const baseFontSize = isMobile ? 21 : 38;
 
-      // Measure outer bespoke segments into flat per-character records
       const outerItems = [];
       let outerPhraseAngle = 0;
 
@@ -406,72 +431,33 @@ export default function AboutMe() {
           outerPhraseAngle += dTheta;
         });
 
-        // Glowing diamond separator after each designation
-        const sepFont = `600 ${Math.round(baseFontSize * 0.75)}px system-ui, sans-serif`;
+        const sepFont = `600 ${Math.round(baseFontSize * 0.72)}px system-ui, sans-serif`;
         ctx.font = sepFont;
-        const sepPad = sz * 0.95;
+        const sepPad = sz * 0.85;
         const sepW = ctx.measureText('✦').width + sepPad * 2;
         const sepDTheta = sepW / rOuter;
         outerItems.push({
           ch: '✦',
           font: sepFont,
           style: 'separator',
-          fill: 'rgba(216, 180, 254, 0.85)',
+          fill: 'rgba(216, 180, 254, 0.88)',
           glow: 'rgba(192, 132, 252, 0.8)',
-          glowBlur: 10,
+          glowBlur: 12,
           offsetAngle: outerPhraseAngle + sepDTheta * 0.5,
         });
         outerPhraseAngle += sepDTheta;
       });
 
-      const outerCopies = Math.max(2, Math.floor((Math.PI * 2) / outerPhraseAngle));
-      const outerSectorAngle = (Math.PI * 2) / outerCopies;
+      const outerCopies = Math.max(1, Math.floor((Math.PI * 2) / outerPhraseAngle));
+      const outerSpan =
+        outerCopies === 1 ? Math.max(Math.PI * 2, outerPhraseAngle) : Math.PI * 2;
 
       outerGlyphCache = {
         rOuter,
         items: outerItems,
         copies: outerCopies,
-        sectorAngle: outerSectorAngle,
-      };
-
-      // Measure inner tech-stack segments
-      const innerItems = [];
-      let innerPhraseAngle = 0;
-      const innerFont = `500 ${innerFontSize}px "JetBrains Mono", ui-monospace, monospace`;
-      ctx.font = innerFont;
-      const innerTracking = innerFontSize * 0.24;
-
-      INNER_SEGMENTS.forEach((label) => {
-        Array.from(label).forEach((ch) => {
-          const cw = ctx.measureText(ch).width + innerTracking;
-          const dTheta = cw / rInner;
-          innerItems.push({
-            ch,
-            offsetAngle: innerPhraseAngle + dTheta * 0.5,
-          });
-          innerPhraseAngle += dTheta;
-        });
-
-        const sepW = ctx.measureText('•').width + innerFontSize * 1.4;
-        const sepDTheta = sepW / rInner;
-        innerItems.push({
-          ch: '•',
-          isSep: true,
-          offsetAngle: innerPhraseAngle + sepDTheta * 0.5,
-        });
-        innerPhraseAngle += sepDTheta;
-      });
-
-      const innerCopies = Math.max(1, Math.floor((Math.PI * 2) / innerPhraseAngle));
-      const innerSpan =
-        innerCopies === 1 ? Math.max(Math.PI * 2, innerPhraseAngle) : Math.PI * 2;
-      innerGlyphCache = {
-        rInner,
-        font: innerFont,
-        items: innerItems,
-        copies: innerCopies,
-        sectorAngle: innerSpan / innerCopies,
-        span: innerSpan,
+        sectorAngle: outerSpan / outerCopies,
+        span: outerSpan,
       };
     }
 
@@ -515,34 +501,36 @@ export default function AboutMe() {
       state.targetMouseY = (clientY / Math.max(1, height) - 0.5) * 2;
     }
 
-    function renderOrbitalTypography(cx, cy, R, isMobile) {
+    function renderOrbitalTypography(cx, cy, isMobile) {
       const alphaMaster = orbitState.entranceAlpha;
-      if (alphaMaster <= 0.01 || !outerGlyphCache || !innerGlyphCache) return;
+      if (alphaMaster <= 0.01 || !outerGlyphCache) return;
 
       const arcCy = cy + orbitState.entranceOffset;
-      const maxVisibleHalfSpan = isMobile ? Math.PI * 0.38 : Math.PI * 0.44;
+      const maxVisibleHalfSpan = isMobile ? Math.PI * 0.4 : Math.PI * 0.45;
+      const baseAngle = orbitState.outerProgress * outerGlyphCache.span;
 
-      // Subtle dashed orbital guide arc between the two rings
-      const guideR = (outerGlyphCache.rOuter + innerGlyphCache.rInner) * 0.5 + (isMobile ? 2 : 3);
+      // Subtle dashed orbital guide arc
       ctx.save();
       ctx.globalAlpha = 0.16 * alphaMaster;
       ctx.strokeStyle = '#d8a8ff';
       ctx.lineWidth = 1;
-      ctx.setLineDash([3, 10]);
+      ctx.setLineDash([4, 12]);
       ctx.beginPath();
-      ctx.arc(cx, arcCy, guideR, -Math.PI * 0.88, -Math.PI * 0.12);
+      ctx.arc(cx, arcCy, outerGlyphCache.rOuter - (isMobile ? 20 : 28), -Math.PI * 0.88, -Math.PI * 0.12);
       ctx.stroke();
       ctx.restore();
 
-      // Render Outer Ring (bespoke typography per designation)
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       for (let c = 0; c < outerGlyphCache.copies; c++) {
-        const copyBase = orbitState.outerAngle + c * outerGlyphCache.sectorAngle;
+        const copyBase = baseAngle + c * outerGlyphCache.sectorAngle;
         for (let i = 0; i < outerGlyphCache.items.length; i++) {
           const item = outerGlyphCache.items[i];
-          const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle);
+          const relAngle = normalizeAngleDiff(
+            copyBase + item.offsetAngle,
+            outerGlyphCache.span
+          );
           if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
 
           const edgeFade = Math.max(
@@ -563,47 +551,13 @@ export default function AboutMe() {
           if (item.style === 'outline') {
             ctx.fillStyle = item.fill;
             ctx.fillText(item.ch, 0, -outerGlyphCache.rOuter);
-            ctx.lineWidth = isMobile ? 1.05 : 1.45;
+            ctx.lineWidth = isMobile ? 1.2 : 1.75;
             ctx.strokeStyle = item.stroke;
             ctx.strokeText(item.ch, 0, -outerGlyphCache.rOuter);
           } else {
             ctx.fillStyle = item.fill;
             ctx.fillText(item.ch, 0, -outerGlyphCache.rOuter);
           }
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-
-      // Render Inner Counter-Orbiting Tech Ring (24 Senior Full-Stack Technologies)
-      ctx.save();
-      ctx.font = innerGlyphCache.font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const innerBaseAngle = orbitState.innerProgress * innerGlyphCache.span;
-      for (let c = 0; c < innerGlyphCache.copies; c++) {
-        const copyBase = innerBaseAngle + c * innerGlyphCache.sectorAngle;
-        for (let i = 0; i < innerGlyphCache.items.length; i++) {
-          const item = innerGlyphCache.items[i];
-          const relAngle = normalizeAngleDiff(
-            copyBase + item.offsetAngle,
-            innerGlyphCache.span
-          );
-          if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
-
-          const edgeFade = Math.max(
-            0,
-            Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
-          );
-          const alpha = alphaMaster * edgeFade * (item.isSep ? 0.75 : 0.62);
-          if (alpha <= 0.01) continue;
-
-          ctx.save();
-          ctx.translate(cx, arcCy);
-          ctx.rotate(relAngle);
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = item.isSep ? '#e9d5ff' : '#d8b4fe';
-          ctx.fillText(item.ch, 0, -innerGlyphCache.rInner);
           ctx.restore();
         }
       }
@@ -628,9 +582,9 @@ export default function AboutMe() {
 
       const isMobile = width < 640;
       const R = isMobile
-        ? Math.max(width * 0.85, height * 0.42)
+        ? Math.max(width * 0.85, hOrMin(height) * 0.42)
         : Math.max(width * 0.62, height * 0.92);
-      const crestY = isMobile ? height * 0.38 : height * 0.34;
+      const crestY = isMobile ? height * 0.4 : height * 0.36;
       const cx = width * 0.5 + state.smoothMouseX * (isMobile ? 10 : 26);
       const cy = crestY + R + state.smoothMouseY * (isMobile ? 8 : 18);
 
@@ -647,7 +601,6 @@ export default function AboutMe() {
       ctx.fillRect(0, 0, width, height);
       ctx.restore();
 
-      // Twinkling stars & rim dust
       for (let i = 0; i < stars.length; i++) {
         const s = stars[i];
         const twinkle = 0.45 + 0.55 * Math.sin(timeSec * s.speed + s.phase);
@@ -669,8 +622,8 @@ export default function AboutMe() {
         ctx.fill();
       }
 
-      // Zero-jitter GSAP-driven curved orbital typography above the globe rim
-      renderOrbitalTypography(cx, cy, R, isMobile);
+      // Large, bold, zero-jitter curved orbital typography above the globe rim
+      renderOrbitalTypography(cx, cy, isMobile);
 
       // Outer atmospheric bloom around the sphere
       ctx.save();
@@ -921,6 +874,10 @@ export default function AboutMe() {
       rafId = requestAnimationFrame(render);
     }
 
+    function hOrMin(h) {
+      return Math.max(h, 560);
+    }
+
     resize();
 
     const observer = new IntersectionObserver(
@@ -951,6 +908,18 @@ export default function AboutMe() {
     };
   }, []);
 
+  const handleTechEnter = () => {
+    if (techTweenRef.current) {
+      gsap.to(techTweenRef.current, { timeScale: 0.25, duration: 0.4, ease: 'power2.out' });
+    }
+  };
+
+  const handleTechLeave = () => {
+    if (techTweenRef.current) {
+      gsap.to(techTweenRef.current, { timeScale: 1, duration: 0.6, ease: 'power2.out' });
+    }
+  };
+
   return (
     <section
       id="about"
@@ -958,7 +927,7 @@ export default function AboutMe() {
       aria-label="About Me"
       className="relative z-10 w-full h-screen min-h-[560px] bg-transparent overflow-hidden"
     >
-      {/* Cosmic Purple Globe Horizon + Zero-Jitter GSAP Orbital Typography Canvas */}
+      {/* Cosmic Purple Globe Horizon + Large Zero-Jitter GSAP Orbital Typography Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -976,12 +945,60 @@ export default function AboutMe() {
         <img
           src={aboutPortrait}
           alt="Abu Kalam — Full-Stack Software Engineer"
-          className="w-[86vw] max-w-[360px] max-h-[52vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[58vh] sm:max-h-[720px] sm:min-h-[240px] object-contain object-bottom select-none"
+          className="w-[82vw] max-w-[340px] max-h-[50vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[56vh] sm:max-h-[700px] sm:min-h-[240px] object-contain object-bottom select-none"
           style={{
-            maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+            maskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
           }}
         />
+      </div>
+
+      {/* 24 Senior Full-Stack Tech Stack Showcase with Original Brand Logos */}
+      <div
+        ref={techMarqueeWrapRef}
+        onMouseEnter={handleTechEnter}
+        onMouseLeave={handleTechLeave}
+        className="absolute bottom-3 sm:bottom-5 left-0 right-0 z-20 overflow-hidden py-1.5"
+        style={{
+          maskImage:
+            'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)',
+        }}
+      >
+        <div ref={techTrackRef} className="flex w-max items-center will-change-transform">
+          {[0, 1].map((dupIdx) => (
+            <div key={dupIdx} className="flex items-center gap-3 sm:gap-4 pr-3 sm:pr-4 shrink-0">
+              {TECH_STACK_LOGOS.map((tech, idx) => (
+                <div
+                  key={`${dupIdx}-${idx}`}
+                  className="group flex items-center gap-2.5 sm:gap-3 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#0e0524]/80 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/55 hover:-translate-y-0.5 transition-all duration-300 shadow-[0_8px_24px_rgba(6,5,12,0.55)]"
+                >
+                  <span
+                    className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0"
+                    style={{
+                      backgroundColor: `${tech.color}18`,
+                      boxShadow: `0 0 14px ${tech.color}30`,
+                    }}
+                  >
+                    <img
+                      src={tech.icon}
+                      alt={tech.name}
+                      loading="lazy"
+                      className="w-4 h-4 sm:w-5 sm:h-5 object-contain"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  </span>
+                  <span className="text-xs sm:text-sm font-semibold tracking-wide text-purple-50/90 whitespace-nowrap group-hover:text-white transition-colors">
+                    {tech.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
