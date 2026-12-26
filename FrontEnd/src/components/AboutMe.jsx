@@ -497,14 +497,13 @@ export default function AboutMe() {
         outerPhraseAngle += sepDTheta;
       });
 
-      const outerCopies = Math.max(1, Math.floor((Math.PI * 2) / outerPhraseAngle));
-      const outerSpan =
-        outerCopies === 1 ? Math.max(Math.PI * 2, outerPhraseAngle) : Math.PI * 2;
+      const outerCopies = Math.max(1, Math.ceil((Math.PI * 2) / outerPhraseAngle));
+      const outerSpan = outerCopies * outerPhraseAngle;
       outerCache = {
         rOuter,
         items: outerItems,
         copies: outerCopies,
-        sectorAngle: outerSpan / outerCopies,
+        sectorAngle: outerPhraseAngle,
         span: outerSpan,
       };
 
@@ -556,15 +555,14 @@ export default function AboutMe() {
         techPhraseAngle += sepDTheta;
       });
 
-      const techCopies = Math.max(1, Math.floor((Math.PI * 2) / techPhraseAngle));
-      const techSpan =
-        techCopies === 1 ? Math.max(Math.PI * 2, techPhraseAngle) : Math.PI * 2;
+      const techCopies = Math.max(1, Math.ceil((Math.PI * 2) / techPhraseAngle));
+      const techSpan = techCopies * techPhraseAngle;
       techCache = {
         rTech,
         font: techFont,
         items: techItems,
         copies: techCopies,
-        sectorAngle: techSpan / techCopies,
+        sectorAngle: techPhraseAngle,
         span: techSpan,
       };
 
@@ -599,15 +597,14 @@ export default function AboutMe() {
         catPhraseAngle += sepDTheta;
       });
 
-      const catCopies = Math.max(1, Math.floor((Math.PI * 2) / catPhraseAngle));
-      const catSpan =
-        catCopies === 1 ? Math.max(Math.PI * 2, catPhraseAngle) : Math.PI * 2;
+      const catCopies = Math.max(1, Math.ceil((Math.PI * 2) / catPhraseAngle));
+      const catSpan = catCopies * catPhraseAngle;
       catCache = {
         rCat,
         font: catFont,
         items: catItems,
         copies: catCopies,
-        sectorAngle: catSpan / catCopies,
+        sectorAngle: catPhraseAngle,
         span: catSpan,
       };
     }
