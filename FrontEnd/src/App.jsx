@@ -8,7 +8,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import AboutMe from './components/AboutMe';
 import CreativeProcess from './components/CreativeProcess';
-import Projects from './components/Projects';
 import Experiments from './components/Experiments';
 import Footer from './components/Footer';
 
@@ -75,11 +74,8 @@ export default function App() {
           <AboutMe />
         </div>
 
-        {/* 03. Creative Process — 5-Step Vertical Journey */}
+        {/* 03. Engineering Workflow — 5-Step Serpentine Journey */}
         <CreativeProcess />
-
-        {/* 03. Selected Works — 105+ Projects */}
-        <Projects />
 
         {/* 04. Start Your Project — 3D Interactive Project Builder & Contact */}
         <Experiments />
