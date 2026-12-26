@@ -1,22 +1,89 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const DESKTOP_MARQUEE_TEXT =
-  'ABU KALAM  ✦  FULL-STACK ENGINEER  ✦  105+ PROJECTS  ✦  3D & GSAP MOTION';
-const MOBILE_MARQUEE_TEXT =
-  'ABU KALAM  ✦  FULL-STACK ENGINEER  ✦  105+ PROJECTS  ✦  3D & GSAP';
-const INNER_ORBIT_TEXT =
-  'REACT  •  NEXT.JS  •  NODE.JS  •  MONGODB  •  THREE.JS  •  GSAP  •  DHAKA';
+/* ============================================================================
+   Bespoke Per-Designation Typography Styles for the Outer Orbital Ring
+   ============================================================================ */
+const OUTER_SEGMENTS = [
+  {
+    text: 'ABU KALAM',
+    style: 'solid-white',
+    fontWeight: '700',
+    fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
+    fontStyle: 'normal',
+    sizeScale: 1.05,
+    tracking: 0.16,
+    fill: '#ffffff',
+    glow: 'rgba(216, 180, 254, 0.75)',
+    glowBlur: 14,
+  },
+  {
+    text: 'FULL-STACK ENGINEER',
+    style: 'outline',
+    fontWeight: '800',
+    fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
+    fontStyle: 'normal',
+    sizeScale: 1.0,
+    tracking: 0.14,
+    fill: 'rgba(168, 85, 247, 0.14)',
+    stroke: 'rgba(233, 213, 255, 0.92)',
+    glow: 'rgba(192, 132, 252, 0.5)',
+    glowBlur: 10,
+  },
+  {
+    text: '105+ PROJECTS',
+    style: 'gold-serif',
+    fontWeight: '700',
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    fontStyle: 'italic',
+    sizeScale: 1.08,
+    tracking: 0.1,
+    fill: '#fde68a',
+    glow: 'rgba(245, 158, 11, 0.55)',
+    glowBlur: 14,
+  },
+  {
+    text: 'SAAS & E-COMMERCE',
+    style: 'tech-mono',
+    fontWeight: '600',
+    fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
+    fontStyle: 'normal',
+    sizeScale: 0.92,
+    tracking: 0.2,
+    fill: '#c4b5fd',
+    glow: 'rgba(139, 92, 246, 0.6)',
+    glowBlur: 12,
+  },
+  {
+    text: '3D & GSAP MOTION',
+    style: 'neon-display',
+    fontWeight: '800',
+    fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
+    fontStyle: 'normal',
+    sizeScale: 1.02,
+    tracking: 0.15,
+    fill: '#f5d0fe',
+    glow: 'rgba(217, 70, 239, 0.72)',
+    glowBlur: 16,
+  },
+];
+
+const INNER_SEGMENTS = [
+  'REACT & NEXT.JS',
+  'NODE.JS & MONGODB',
+  'THREE.JS & WEBGL',
+  'GSAP MOTION',
+  'DHAKA, BANGLADESH',
+];
 
 /* ============================================================================
    Compact Geographic World Map Polygons [lon, lat] in Degrees
    ============================================================================ */
 const LAND_POLYGONS = [
-  // North America
   [
     [-168, 66], [-162, 70], [-140, 70], [-125, 71], [-110, 68], [-95, 69],
     [-82, 64], [-78, 53], [-64, 59], [-55, 52], [-60, 46], [-70, 42],
@@ -25,42 +92,34 @@ const LAND_POLYGONS = [
     [-95, 16], [-105, 20], [-110, 24], [-115, 31], [-121, 35], [-124, 41],
     [-125, 49], [-134, 56], [-148, 60], [-162, 55], [-166, 61],
   ],
-  // Greenland
   [
     [-44, 60], [-36, 66], [-22, 71], [-18, 79], [-32, 83], [-52, 82],
     [-68, 77], [-56, 70], [-51, 63],
   ],
-  // South America
   [
     [-78, 9], [-72, 11], [-62, 10], [-52, 5], [-49, 0], [-35, -6],
     [-38, -14], [-41, -22], [-48, -26], [-53, -34], [-62, -40], [-66, -47],
     [-68, -54], [-73, -53], [-75, -45], [-72, -35], [-71, -20], [-81, -5],
     [-79, 2],
   ],
-  // Europe
   [
     [-9, 37], [-9, 43], [-2, 43], [-4, 48], [2, 51], [8, 54], [10, 57],
     [14, 54], [20, 55], [24, 59], [28, 60], [32, 69], [42, 68], [58, 69],
     [60, 55], [48, 46], [39, 45], [30, 46], [28, 41], [23, 37], [19, 40],
     [14, 45], [16, 40], [12, 42], [8, 44], [3, 43], [-5, 36],
   ],
-  // Scandinavia
   [
     [5, 59], [8, 63], [14, 67], [20, 70], [29, 71], [31, 67], [25, 65],
     [21, 61], [18, 59], [14, 56], [11, 58],
   ],
-  // UK & Ireland
   [[-6, 50], [1, 51], [1, 53], [-2, 58], [-6, 58], [-5, 54]],
   [[-10, 52], [-6, 52], [-6, 55], [-10, 54]],
-  // Africa
   [
     [-17, 15], [-13, 28], [-6, 36], [10, 37], [11, 33], [20, 32], [32, 31],
     [35, 25], [43, 12], [51, 11], [45, 2], [40, -10], [35, -24], [28, -33],
     [18, -34], [14, -22], [12, -10], [9, 0], [9, 4], [2, 6], [-8, 5], [-15, 11],
   ],
-  // Madagascar
   [[44, -25], [47, -25], [50, -15], [49, -12], [44, -18]],
-  // Middle East & Asia
   [
     [27, 40], [36, 37], [35, 31], [39, 22], [44, 13], [53, 17], [59, 22],
     [56, 26], [50, 29], [56, 27], [66, 25], [70, 22], [73, 19], [77, 8],
@@ -71,44 +130,27 @@ const LAND_POLYGONS = [
     [135, 72], [110, 74], [85, 73], [68, 70], [58, 68], [56, 52], [48, 46],
     [40, 42], [35, 41],
   ],
-  // Japan
   [
     [130, 32], [135, 34], [140, 36], [142, 40], [145, 44], [141, 44],
     [139, 39], [135, 36], [131, 34],
   ],
-  // Indonesia
   [[95, 5], [99, 2], [105, -5], [103, -6], [98, 0]],
   [[106, -6], [114, -8], [114, -7], [106, -6]],
   [[109, 1], [116, 6], [119, 1], [115, -3], [110, -2]],
-  // Philippines
   [[120, 18], [123, 14], [126, 7], [122, 7], [120, 14]],
-  // Australia
   [
     [114, -22], [122, -18], [131, -12], [136, -12], [142, -11], [146, -18],
     [153, -27], [150, -37], [141, -38], [135, -34], [125, -33], [115, -34],
     [113, -26],
   ],
-  // New Zealand
   [[167, -46], [171, -43], [174, -41], [178, -37], [174, -35], [172, -40], [166, -45]],
 ];
 
 const HUB_COORDS = [
-  [-74, 40.7],    // New York
-  [-118, 34],     // Los Angeles
-  [-46.6, -23.5], // Sao Paulo
-  [-0.1, 51.5],   // London
-  [2.3, 48.8],    // Paris
-  [13.4, 52.5],   // Berlin
-  [37.6, 55.7],   // Moscow
-  [31.2, 30.0],   // Cairo
-  [28.0, -26.2],  // Johannesburg
-  [55.3, 25.2],   // Dubai
-  [72.8, 19.1],   // Mumbai
-  [90.4, 23.8],   // Dhaka
-  [103.8, 1.3],   // Singapore
-  [116.4, 39.9],  // Beijing
-  [139.7, 35.7],  // Tokyo
-  [151.2, -33.9], // Sydney
+  [-74, 40.7], [-118, 34], [-46.6, -23.5], [-0.1, 51.5],
+  [2.3, 48.8], [13.4, 52.5], [37.6, 55.7], [31.2, 30.0],
+  [28.0, -26.2], [55.3, 25.2], [72.8, 19.1], [90.4, 23.8],
+  [103.8, 1.3], [116.4, 39.9], [139.7, 35.7], [151.2, -33.9],
 ];
 
 const THEME = {
@@ -156,54 +198,45 @@ function projectPoint(x, y, z, cosLon, sinLon, cosTilt, sinTilt, cx, cy, R) {
   const z1 = -x * sinLon + z * cosLon;
   const y2 = y * cosTilt - z1 * sinTilt;
   const z2 = y * sinTilt + z1 * cosTilt;
-  return {
-    sx: cx + x1 * R,
-    sy: cy - y2 * R,
-    z: z2,
-  };
+  return { sx: cx + x1 * R, sy: cy - y2 * R, z: z2 };
+}
+
+function normalizeAngleDiff(angle) {
+  let a = angle % (Math.PI * 2);
+  if (a > Math.PI) a -= Math.PI * 2;
+  if (a < -Math.PI) a += Math.PI * 2;
+  return a;
 }
 
 export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
-  const marqueeWrapRef = useRef(null);
-  const stage3dRef = useRef(null);
-  const orbitGroupRef = useRef(null);
-  const innerOrbitGroupRef = useRef(null);
-  const [arcGeo, setArcGeo] = useState({
-    width: 1280,
-    height: 800,
-    cx: 640,
-    cy: 1164,
-    rOuter: 936,
-    rInner: 908,
-    isMobile: false,
-    sectors: 4,
-    innerSectors: 5,
+  const orbitStateRef = useRef({
+    outerAngle: 0,
+    innerAngle: 0,
+    entranceAlpha: 0,
+    entranceOffset: 24,
   });
 
   useEffect(() => {
     const section = sectionRef.current;
-    const marqueeWrap = marqueeWrapRef.current;
-    const stage3d = stage3dRef.current;
-    const orbitGroup = orbitGroupRef.current;
-    const innerOrbitGroup = innerOrbitGroupRef.current;
-    if (!section || !marqueeWrap || !stage3d || !orbitGroup || !innerOrbitGroup) return;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return;
 
-    const outerStepDeg = 360 / arcGeo.sectors;
-    const innerStepDeg = 360 / arcGeo.innerSectors;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
 
-    const ctx = gsap.context(() => {
-      // 3D planetary ring entrance
+    const orbitState = orbitStateRef.current;
+
+    // GSAP drives the orbital angles, entrance & scroll-velocity boost (zero-jitter Canvas renders them)
+    const gsapCtx = gsap.context(() => {
       gsap.fromTo(
-        stage3d,
-        { opacity: 0, rotateX: 26, scale: 0.94, y: 24 },
+        orbitState,
+        { entranceAlpha: 0, entranceOffset: 26 },
         {
-          opacity: 1,
-          rotateX: 7,
-          scale: 1,
-          y: 0,
-          duration: 1.3,
+          entranceAlpha: 1,
+          entranceOffset: 0,
+          duration: 1.25,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: section,
@@ -213,42 +246,27 @@ export default function AboutMe() {
         }
       );
 
-      // Outer primary orbital ring (right-to-left over crest)
-      const outerTween = gsap.fromTo(
-        orbitGroup,
-        { rotation: 0 },
-        {
-          rotation: -outerStepDeg,
-          svgOrigin: `${arcGeo.cx} ${arcGeo.cy}`,
-          duration: arcGeo.isMobile ? 16 : 22,
-          ease: 'none',
-          repeat: -1,
-          force3D: true,
-        }
-      );
+      const outerTween = gsap.to(orbitState, {
+        outerAngle: -Math.PI * 2,
+        duration: 58,
+        ease: 'none',
+        repeat: -1,
+      });
 
-      // Inner counter-orbiting tech ring for 3D parallax depth
-      const innerTween = gsap.fromTo(
-        innerOrbitGroup,
-        { rotation: 0 },
-        {
-          rotation: innerStepDeg,
-          svgOrigin: `${arcGeo.cx} ${arcGeo.cy}`,
-          duration: arcGeo.isMobile ? 22 : 30,
-          ease: 'none',
-          repeat: -1,
-          force3D: true,
-        }
-      );
+      const innerTween = gsap.to(orbitState, {
+        innerAngle: Math.PI * 2,
+        duration: 74,
+        ease: 'none',
+        repeat: -1,
+      });
 
-      // Scroll-velocity kinetic boost (studio-grade GSAP timeScale)
       let boostReset = null;
       ScrollTrigger.create({
         trigger: section,
         start: 'top bottom',
         end: 'bottom top',
         onUpdate: (self) => {
-          const velocity = Math.min(Math.abs(self.getVelocity()) / 900, 1.8);
+          const velocity = Math.min(Math.abs(self.getVelocity()) / 950, 2.0);
           const targetScale = 1 + velocity;
           outerTween.timeScale(targetScale);
           innerTween.timeScale(targetScale);
@@ -261,40 +279,6 @@ export default function AboutMe() {
         },
       });
     }, sectionRef);
-
-    // Subtle 3D mouse tilt on desktop
-    const quickRotX = gsap.quickTo(stage3d, 'rotateX', {
-      duration: 0.8,
-      ease: 'power3.out',
-    });
-    const quickRotY = gsap.quickTo(stage3d, 'rotateY', {
-      duration: 0.8,
-      ease: 'power3.out',
-    });
-
-    const handleMouseMove = (e) => {
-      if (window.innerWidth < 768) return;
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      quickRotY(nx * 3.2);
-      quickRotX(7 - ny * 2.4);
-    };
-
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      ctx.revert();
-    };
-  }, [arcGeo.cx, arcGeo.cy, arcGeo.innerSectors, arcGeo.isMobile, arcGeo.sectors]);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    const canvas = canvasRef.current;
-    if (!section || !canvas) return;
-
-    const ctx = canvas.getContext('2d', { alpha: true });
-    if (!ctx) return;
 
     // Precompute landmass dots
     const landDots = [];
@@ -318,7 +302,6 @@ export default function AboutMe() {
       }
     }
 
-    // Precompute network hubs & links
     const hubs = HUB_COORDS.map(([lon, lat]) => {
       const latRad = (lat * Math.PI) / 180;
       const lonRad = (lon * Math.PI) / 180;
@@ -362,9 +345,114 @@ export default function AboutMe() {
     let height = 0;
     let stars = [];
     let rimParticles = [];
+    let outerGlyphCache = null;
+    let innerGlyphCache = null;
     let isVisible = true;
     let rafId = null;
     let lastTime = performance.now();
+
+    function buildOrbitalGlyphCache(w, h) {
+      const isMobile = w < 640;
+      const R = isMobile
+        ? Math.max(w * 0.85, h * 0.42)
+        : Math.max(w * 0.62, h * 0.92);
+      const rOuter = R + (isMobile ? 36 : 56);
+      const rInner = R + (isMobile ? 14 : 22);
+      const baseFontSize = isMobile ? 15 : 28;
+      const innerFontSize = isMobile ? 10 : 13.5;
+
+      // Measure outer bespoke segments into flat per-character records
+      const outerItems = [];
+      let outerPhraseAngle = 0;
+
+      OUTER_SEGMENTS.forEach((seg) => {
+        const sz = Math.round(baseFontSize * seg.sizeScale);
+        const font = `${seg.fontStyle} ${seg.fontWeight} ${sz}px ${seg.fontFamily}`;
+        ctx.font = font;
+        const trackingPx = sz * seg.tracking;
+        const chars = Array.from(seg.text);
+
+        chars.forEach((ch) => {
+          const cw = ctx.measureText(ch).width + trackingPx;
+          const dTheta = cw / rOuter;
+          outerItems.push({
+            ch,
+            font,
+            style: seg.style,
+            fill: seg.fill,
+            stroke: seg.stroke,
+            glow: seg.glow,
+            glowBlur: seg.glowBlur,
+            offsetAngle: outerPhraseAngle + dTheta * 0.5,
+          });
+          outerPhraseAngle += dTheta;
+        });
+
+        // Glowing diamond separator after each designation
+        const sepFont = `600 ${Math.round(baseFontSize * 0.75)}px system-ui, sans-serif`;
+        ctx.font = sepFont;
+        const sepPad = sz * 0.95;
+        const sepW = ctx.measureText('✦').width + sepPad * 2;
+        const sepDTheta = sepW / rOuter;
+        outerItems.push({
+          ch: '✦',
+          font: sepFont,
+          style: 'separator',
+          fill: 'rgba(216, 180, 254, 0.85)',
+          glow: 'rgba(192, 132, 252, 0.8)',
+          glowBlur: 10,
+          offsetAngle: outerPhraseAngle + sepDTheta * 0.5,
+        });
+        outerPhraseAngle += sepDTheta;
+      });
+
+      const outerCopies = Math.max(2, Math.floor((Math.PI * 2) / outerPhraseAngle));
+      const outerSectorAngle = (Math.PI * 2) / outerCopies;
+
+      outerGlyphCache = {
+        rOuter,
+        items: outerItems,
+        copies: outerCopies,
+        sectorAngle: outerSectorAngle,
+      };
+
+      // Measure inner tech-stack segments
+      const innerItems = [];
+      let innerPhraseAngle = 0;
+      const innerFont = `500 ${innerFontSize}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.font = innerFont;
+      const innerTracking = innerFontSize * 0.24;
+
+      INNER_SEGMENTS.forEach((label) => {
+        Array.from(label).forEach((ch) => {
+          const cw = ctx.measureText(ch).width + innerTracking;
+          const dTheta = cw / rInner;
+          innerItems.push({
+            ch,
+            offsetAngle: innerPhraseAngle + dTheta * 0.5,
+          });
+          innerPhraseAngle += dTheta;
+        });
+
+        const sepW = ctx.measureText('•').width + innerFontSize * 1.4;
+        const sepDTheta = sepW / rInner;
+        innerItems.push({
+          ch: '•',
+          isSep: true,
+          offsetAngle: innerPhraseAngle + sepDTheta * 0.5,
+        });
+        innerPhraseAngle += sepDTheta;
+      });
+
+      const innerCopies = Math.max(2, Math.floor((Math.PI * 2) / innerPhraseAngle));
+      innerGlyphCache = {
+        rInner,
+        font: innerFont,
+        items: innerItems,
+        copies: innerCopies,
+        sectorAngle: (Math.PI * 2) / innerCopies,
+      };
+    }
 
     function buildCosmicDust(w, h) {
       const starCount = Math.min(120, Math.floor((w * h) / 12000));
@@ -395,23 +483,7 @@ export default function AboutMe() {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       buildCosmicDust(width, height);
-
-      const isMobile = width < 640;
-      const R = isMobile
-        ? Math.max(width * 0.85, height * 0.42)
-        : Math.max(width * 0.62, height * 0.92);
-      const crestY = isMobile ? height * 0.38 : height * 0.34;
-      setArcGeo({
-        width,
-        height,
-        cx: width * 0.5,
-        cy: crestY + R,
-        rOuter: R + (isMobile ? 36 : 56),
-        rInner: R + (isMobile ? 13 : 20),
-        isMobile,
-        sectors: isMobile ? 2 : 3,
-        innerSectors: isMobile ? 3 : 4,
-      });
+      buildOrbitalGlyphCache(width, height);
     }
 
     function onPointerMove(e) {
@@ -420,6 +492,97 @@ export default function AboutMe() {
       if (clientX == null || clientY == null) return;
       state.targetMouseX = (clientX / Math.max(1, width) - 0.5) * 2;
       state.targetMouseY = (clientY / Math.max(1, height) - 0.5) * 2;
+    }
+
+    function renderOrbitalTypography(cx, cy, R, isMobile) {
+      const alphaMaster = orbitState.entranceAlpha;
+      if (alphaMaster <= 0.01 || !outerGlyphCache || !innerGlyphCache) return;
+
+      const arcCy = cy + orbitState.entranceOffset;
+      const maxVisibleHalfSpan = isMobile ? Math.PI * 0.38 : Math.PI * 0.44;
+
+      // Subtle dashed orbital guide arc between the two rings
+      const guideR = (outerGlyphCache.rOuter + innerGlyphCache.rInner) * 0.5 + (isMobile ? 2 : 3);
+      ctx.save();
+      ctx.globalAlpha = 0.16 * alphaMaster;
+      ctx.strokeStyle = '#d8a8ff';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 10]);
+      ctx.beginPath();
+      ctx.arc(cx, arcCy, guideR, -Math.PI * 0.88, -Math.PI * 0.12);
+      ctx.stroke();
+      ctx.restore();
+
+      // Render Outer Ring (bespoke typography per designation)
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let c = 0; c < outerGlyphCache.copies; c++) {
+        const copyBase = orbitState.outerAngle + c * outerGlyphCache.sectorAngle;
+        for (let i = 0; i < outerGlyphCache.items.length; i++) {
+          const item = outerGlyphCache.items[i];
+          const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle);
+          if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
+
+          const edgeFade = Math.max(
+            0,
+            Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
+          );
+          const alpha = alphaMaster * edgeFade;
+          if (alpha <= 0.01) continue;
+
+          ctx.save();
+          ctx.translate(cx, arcCy);
+          ctx.rotate(relAngle);
+          ctx.globalAlpha = alpha;
+          ctx.font = item.font;
+          ctx.shadowColor = item.glow;
+          ctx.shadowBlur = item.glowBlur;
+
+          if (item.style === 'outline') {
+            ctx.fillStyle = item.fill;
+            ctx.fillText(item.ch, 0, -outerGlyphCache.rOuter);
+            ctx.lineWidth = isMobile ? 1.05 : 1.45;
+            ctx.strokeStyle = item.stroke;
+            ctx.strokeText(item.ch, 0, -outerGlyphCache.rOuter);
+          } else {
+            ctx.fillStyle = item.fill;
+            ctx.fillText(item.ch, 0, -outerGlyphCache.rOuter);
+          }
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      // Render Inner Counter-Orbiting Tech Ring
+      ctx.save();
+      ctx.font = innerGlyphCache.font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let c = 0; c < innerGlyphCache.copies; c++) {
+        const copyBase = orbitState.innerAngle + c * innerGlyphCache.sectorAngle;
+        for (let i = 0; i < innerGlyphCache.items.length; i++) {
+          const item = innerGlyphCache.items[i];
+          const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle);
+          if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
+
+          const edgeFade = Math.max(
+            0,
+            Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
+          );
+          const alpha = alphaMaster * edgeFade * (item.isSep ? 0.75 : 0.62);
+          if (alpha <= 0.01) continue;
+
+          ctx.save();
+          ctx.translate(cx, arcCy);
+          ctx.rotate(relAngle);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = item.isSep ? '#e9d5ff' : '#d8b4fe';
+          ctx.fillText(item.ch, 0, -innerGlyphCache.rInner);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
     }
 
     function render(now) {
@@ -481,6 +644,9 @@ export default function AboutMe() {
         ctx.fill();
       }
 
+      // Zero-jitter GSAP-driven curved orbital typography above the globe rim
+      renderOrbitalTypography(cx, cy, R, isMobile);
+
       // Outer atmospheric bloom around the sphere
       ctx.save();
       const outerBloom = ctx.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.1);
@@ -540,7 +706,6 @@ export default function AboutMe() {
       const cosTilt = Math.cos(tiltAngle);
       const sinTilt = Math.sin(tiltAngle);
 
-      // Faint curved graticule lines
       ctx.strokeStyle = `rgba(${THEME.gridRgb[0]}, ${THEME.gridRgb[1]}, ${THEME.gridRgb[2]}, 0.08)`;
       ctx.lineWidth = 1;
 
@@ -612,7 +777,6 @@ export default function AboutMe() {
         ctx.stroke();
       }
 
-      // 3D-projected dotted world map
       const baseDotRadius = Math.max(1.25, R * 0.0023);
       const [dr, dg, db] = THEME.dotRgb;
       for (let i = 0; i < landDots.length; i++) {
@@ -630,7 +794,6 @@ export default function AboutMe() {
         ctx.fill();
       }
 
-      // Network hub nodes, constellation links & traveling light pulses
       const projectedHubs = hubs.map((h) =>
         projectPoint(h.x, h.y, h.z, cosLon, sinLon, cosTilt, sinTilt, cx, cy, R)
       );
@@ -708,7 +871,6 @@ export default function AboutMe() {
         ctx.fill();
       }
 
-      // Inner atmospheric Fresnel rim
       const innerRim = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, R);
       innerRim.addColorStop(0, 'rgba(0, 0, 0, 0)');
       innerRim.addColorStop(0.75, THEME.haloOuter);
@@ -720,7 +882,6 @@ export default function AboutMe() {
 
       ctx.restore();
 
-      // Luminous horizon rim highlight
       ctx.save();
       ctx.globalAlpha = 0.95;
       ctx.strokeStyle = THEME.rimCore;
@@ -757,6 +918,7 @@ export default function AboutMe() {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      gsapCtx.revert();
       observer.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onPointerMove);
@@ -771,127 +933,18 @@ export default function AboutMe() {
       aria-label="About Me"
       className="relative z-10 w-full h-screen min-h-[560px] bg-transparent overflow-hidden"
     >
-      {/* Cosmic Purple Globe Horizon Canvas — feathered top & bottom for zero seam */}
+      {/* Cosmic Purple Globe Horizon + Zero-Jitter GSAP Orbital Typography Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none"
         style={{
           maskImage:
-            'linear-gradient(to bottom, transparent 0%, black 16%, black 86%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
           WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, black 16%, black 86%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%)',
         }}
       />
-
-      {/* 3D GSAP Dual-Ring Curved Orbital Marquee Following the Globe Horizon */}
-      <div
-        ref={marqueeWrapRef}
-        className="absolute inset-0 z-10 pointer-events-none select-none overflow-hidden"
-        style={{
-          perspective: '1200px',
-          maskImage:
-            'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-        }}
-      >
-        <div
-          ref={stage3dRef}
-          className="w-full h-full will-change-transform"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          <svg
-            width="100%"
-            height="100%"
-            viewBox={`0 0 ${arcGeo.width} ${arcGeo.height}`}
-            className="w-full h-full overflow-visible"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="about-orbit-text-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#d8b4fe" />
-                <stop offset="50%" stopColor="#ffffff" />
-                <stop offset="100%" stopColor="#c084fc" />
-              </linearGradient>
-              <path
-                id="about-globe-orbit-outer"
-                d={`M ${arcGeo.cx} ${arcGeo.cy + arcGeo.rOuter} A ${arcGeo.rOuter} ${arcGeo.rOuter} 0 1 1 ${arcGeo.cx} ${arcGeo.cy - arcGeo.rOuter} A ${arcGeo.rOuter} ${arcGeo.rOuter} 0 1 1 ${arcGeo.cx} ${arcGeo.cy + arcGeo.rOuter}`}
-              />
-              <path
-                id="about-globe-orbit-inner"
-                d={`M ${arcGeo.cx} ${arcGeo.cy + arcGeo.rInner} A ${arcGeo.rInner} ${arcGeo.rInner} 0 1 1 ${arcGeo.cx} ${arcGeo.cy - arcGeo.rInner} A ${arcGeo.rInner} ${arcGeo.rInner} 0 1 1 ${arcGeo.cx} ${arcGeo.cy + arcGeo.rInner}`}
-              />
-            </defs>
-
-            {/* Subtle Dashed Orbital Guide Arc */}
-            <circle
-              cx={arcGeo.cx}
-              cy={arcGeo.cy}
-              r={(arcGeo.rOuter + arcGeo.rInner) * 0.5 + (arcGeo.isMobile ? 2 : 3)}
-              fill="none"
-              stroke="rgba(216, 168, 255, 0.14)"
-              strokeWidth="1"
-              strokeDasharray="3 10"
-            />
-
-            {/* Outer Primary 3D Luminous Track */}
-            <g ref={orbitGroupRef}>
-              {Array.from({ length: arcGeo.sectors }).map((_, idx) => {
-                const angle = idx * (360 / arcGeo.sectors);
-                return (
-                  <g key={`outer-${idx}`} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
-                    <text
-                      fill="url(#about-orbit-text-grad)"
-                      fontSize={arcGeo.isMobile ? 16 : 30}
-                      fontWeight="700"
-                      letterSpacing={arcGeo.isMobile ? '0.14em' : '0.18em'}
-                      style={{
-                        textTransform: 'uppercase',
-                        filter: 'drop-shadow(0 0 16px rgba(192, 132, 252, 0.6))',
-                      }}
-                    >
-                      <textPath
-                        href="#about-globe-orbit-outer"
-                        startOffset="50%"
-                        textAnchor="middle"
-                      >
-                        {arcGeo.isMobile ? MOBILE_MARQUEE_TEXT : DESKTOP_MARQUEE_TEXT}
-                      </textPath>
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-
-            {/* Inner Counter-Orbiting Depth Ring */}
-            <g ref={innerOrbitGroupRef}>
-              {Array.from({ length: arcGeo.innerSectors }).map((_, idx) => {
-                const angle = idx * (360 / arcGeo.innerSectors);
-                return (
-                  <g key={`inner-${idx}`} transform={`rotate(${angle} ${arcGeo.cx} ${arcGeo.cy})`}>
-                    <text
-                      fill="rgba(216, 180, 254, 0.64)"
-                      fontSize={arcGeo.isMobile ? 10.5 : 14}
-                      fontWeight="500"
-                      letterSpacing={arcGeo.isMobile ? '0.2em' : '0.26em'}
-                      style={{ textTransform: 'uppercase' }}
-                    >
-                      <textPath
-                        href="#about-globe-orbit-inner"
-                        startOffset="50%"
-                        textAnchor="middle"
-                      >
-                        {INNER_ORBIT_TEXT}
-                      </textPath>
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-          </svg>
-        </div>
-      </div>
 
       {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on mobile & desktop) */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full">
