@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Sparkles,
-  Compass,
-  Cpu,
-  Boxes,
-  Wand2,
+  Layers,
+  Code2,
+  Gauge,
+  ShieldCheck,
   Rocket,
   ArrowUpRight,
 } from 'lucide-react';
@@ -16,55 +15,55 @@ gsap.registerPlugin(ScrollTrigger);
 const PROCESS_STEPS = [
   {
     number: '01',
-    phase: 'Discover',
-    subtitle: 'Ideas & Inspiration',
+    phase: 'Architect',
+    subtitle: 'System & Database Design',
     description:
-      'Immersion into the artistic vision, core narrative, and atmospheric moodboards. Uncovering the emotional frequency that bridges human intuition with interactive technology.',
-    deliverables: ['Creative Direction', 'Atmospheric Moodboards', 'Spatial Architecture'],
-    actionLabel: 'Explore Discovery',
+      'Blueprint scalable microservices, domain-driven API contracts, and indexed MongoDB / PostgreSQL schemas engineered for high concurrency and zero bottlenecks.',
+    deliverables: ['System Architecture', 'DB Schema & Indexing', 'API Contract Design'],
+    actionLabel: 'Inspect Case Studies',
     targetSection: '#work',
-    icon: Compass,
+    icon: Layers,
   },
   {
     number: '02',
-    phase: 'Explore',
-    subtitle: 'AI & Concepts',
+    phase: 'Develop',
+    subtitle: 'Full-Stack Engineering',
     description:
-      'Rapid generative prototyping, neural visual synthesis, and shader concepting. Testing aesthetic boundaries with custom AI workflows and spatial light studies.',
-    deliverables: ['Generative Studies', 'Shader Prototypes', 'Visual Language'],
-    actionLabel: 'View AI Concepts',
-    targetSection: '#experiments',
-    icon: Sparkles,
+      'Crafting type-safe React, Next.js & Three.js frontends paired with resilient Node.js, Express, NestJS & GraphQL backends, WebSockets, and payment pipelines.',
+    deliverables: ['React / Next.js + 3D', 'Node.js & GraphQL APIs', 'Real-Time & Payments'],
+    actionLabel: 'Explore Live Builds',
+    targetSection: '#work',
+    icon: Code2,
   },
   {
     number: '03',
-    phase: 'Build',
-    subtitle: '3D & Creative Code',
+    phase: 'Optimize',
+    subtitle: 'Speed & Core Web Vitals',
     description:
-      'Engineering custom WebGL scenes in Three.js, procedural geometries, and resilient full-stack MERN foundations powered by native MongoDB pipelines.',
-    deliverables: ['Three.js / WebGL', 'React + Vite Architecture', 'Native MongoDB API'],
-    actionLabel: 'Inspect 3D Builds',
-    targetSection: '#work',
-    icon: Boxes,
+      'Eliminating latency with Redis caching, code-splitting, asset compression, query profiling, and GPU-accelerated GSAP motion locked at 60 FPS.',
+    deliverables: ['Redis Caching', '99+ Lighthouse Score', 'Query & Bundle Tuning'],
+    actionLabel: 'Test Performance Lab',
+    targetSection: '#experiments',
+    icon: Gauge,
   },
   {
     number: '04',
-    phase: 'Animate',
-    subtitle: 'Motion & Interaction',
+    phase: 'Secure',
+    subtitle: 'Security Audit & Testing',
     description:
-      'Choreographing scroll-driven timelines with GSAP ScrollTrigger, Lenis momentum physics, and tactile cursor-reactive micro-interactions at a locked 60 FPS.',
-    deliverables: ['GSAP Choreography', 'Cursor Physics', 'Scroll Storytelling'],
-    actionLabel: 'Test Motion Lab',
+      'Hardening production systems with JWT/OAuth2 RBAC, rate limiting, input sanitization, automated integration tests, and OWASP vulnerability audits.',
+    deliverables: ['Auth & RBAC Hardening', 'OWASP & Rate Limiting', 'Automated E2E Tests'],
+    actionLabel: 'Review Architecture',
     targetSection: '#experiments',
-    icon: Wand2,
+    icon: ShieldCheck,
   },
   {
     number: '05',
-    phase: 'Create',
-    subtitle: 'Final Experience',
+    phase: 'Deploy',
+    subtitle: 'CI/CD & Cloud Scale',
     description:
-      'Polishing every pixel, lighting gradient, and frame-rate budget into an unforgettable, production-hardened digital experience ready for the world.',
-    deliverables: ['Performance Tuning', 'Global Edge Launch', 'Live Telemetry'],
+      'Shipping zero-downtime releases via Docker, Kubernetes, GitHub Actions, Nginx, and AWS / Cloudflare edge networks with live telemetry and auto-scaling.',
+    deliverables: ['Docker & CI/CD', 'AWS / Cloudflare Edge', 'Zero-Downtime Scale'],
     actionLabel: 'Start Your Project',
     targetSection: '#contact',
     icon: Rocket,
@@ -151,15 +150,15 @@ export default function CreativeProcess() {
         {/* Section Header */}
         <div className="max-w-2xl mx-auto text-center mb-20 sm:mb-28">
           <p className="text-[11px] font-mono tracking-[0.36em] uppercase text-purple-300/75 mb-4">
-            02. CREATIVE PROCESS
+            03. ENGINEERING WORKFLOW
           </p>
           <h2 className="text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-white leading-[1.12] mb-5">
-            From Ethereal Concept to{' '}
-            <span className="text-lavender-glow font-bold">Living Code</span>
+            From System Blueprint to{' '}
+            <span className="text-lavender-glow font-bold">Production Scale</span>
           </h2>
           <p className="text-sm sm:text-base text-slate-300/75 leading-relaxed">
-            A five-stage creative-technology journey designed to transform abstract imagination
-            into tactile, high-performance 3D and web realities.
+            A five-stage full-stack software engineering workflow built for resilient architecture,
+            sub-second speed, hardened security, and automated cloud delivery.
           </p>
 
           {/* Interactive Step Quick-Jump Pills */}
