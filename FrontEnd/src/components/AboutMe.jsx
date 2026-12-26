@@ -1,5 +1,26 @@
 import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const MARQUEE_PRIMARY_ITEMS = [
+  { text: 'ABU KALAM', outline: false },
+  { text: 'FULL-STACK SOFTWARE ENGINEER', outline: true },
+  { text: '105+ DELIVERED PROJECTS', outline: false },
+  { text: 'E-COMMERCE & SAAS ARCHITECT', outline: true },
+  { text: '3D & GSAP MOTION SPECIALIST', outline: false },
+];
+
+const MARQUEE_SECONDARY_ITEMS = [
+  'REACT & NEXT.JS',
+  'NODE.JS & MONGODB',
+  'THREE.JS & WEBGL',
+  'GSAP MOTION',
+  'ULTRA-FAST ARCHITECTURE',
+  'DHAKA, BANGLADESH',
+];
 
 /* ============================================================================
    Compact Geographic World Map Polygons [lon, lat] in Degrees
@@ -155,6 +176,57 @@ function projectPoint(x, y, z, cosLon, sinLon, cosTilt, sinTilt, cx, cy, R) {
 export default function AboutMe() {
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
+  const marqueeWrapRef = useRef(null);
+  const trackOneRef = useRef(null);
+  const trackTwoRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const marqueeWrap = marqueeWrapRef.current;
+    const trackOne = trackOneRef.current;
+    const trackTwo = trackTwoRef.current;
+    if (!section || !marqueeWrap || !trackOne || !trackTwo) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        marqueeWrap,
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.05,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 78%',
+            once: true,
+          },
+        }
+      );
+
+      gsap.to(trackOne, {
+        xPercent: -50,
+        duration: 36,
+        ease: 'none',
+        repeat: -1,
+        force3D: true,
+      });
+
+      gsap.fromTo(
+        trackTwo,
+        { xPercent: -50 },
+        {
+          xPercent: 0,
+          duration: 44,
+          ease: 'none',
+          repeat: -1,
+          force3D: true,
+        }
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -634,6 +706,66 @@ export default function AboutMe() {
             'linear-gradient(to bottom, transparent 0%, black 16%, black 86%, transparent 100%)',
         }}
       />
+
+      {/* GSAP Seamless Dual-Track Marquee in the Atmospheric Halo Above Globe */}
+      <div
+        ref={marqueeWrapRef}
+        className="absolute top-[13%] sm:top-[14%] left-0 right-0 z-10 pointer-events-none select-none overflow-hidden"
+        style={{
+          maskImage:
+            'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
+        }}
+      >
+        {/* Primary Display Marquee */}
+        <div ref={trackOneRef} className="flex w-max items-center will-change-transform">
+          {[0, 1].map((dupIdx) => (
+            <div key={dupIdx} className="flex items-center shrink-0">
+              {MARQUEE_PRIMARY_ITEMS.map((item, idx) => (
+                <React.Fragment key={`${dupIdx}-${idx}`}>
+                  <span
+                    className={`text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-[-0.02em] uppercase whitespace-nowrap px-4 sm:px-6 ${
+                      item.outline ? 'text-transparent' : 'text-white/90'
+                    }`}
+                    style={
+                      item.outline
+                        ? {
+                            WebkitTextStroke: '1px rgba(216, 168, 255, 0.5)',
+                          }
+                        : undefined
+                    }
+                  >
+                    {item.text}
+                  </span>
+                  <span className="text-purple-300/60 text-sm sm:text-lg" aria-hidden="true">
+                    ✦
+                  </span>
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {/* Secondary Counter-Scrolling Stack Marquee */}
+        <div
+          ref={trackTwoRef}
+          className="flex w-max items-center mt-2 sm:mt-3 will-change-transform"
+        >
+          {[0, 1].map((dupIdx) => (
+            <div key={dupIdx} className="flex items-center shrink-0">
+              {MARQUEE_SECONDARY_ITEMS.map((label, idx) => (
+                <React.Fragment key={`${dupIdx}-${idx}`}>
+                  <span className="text-[10px] sm:text-xs font-medium tracking-[0.28em] uppercase text-purple-200/60 whitespace-nowrap px-4 sm:px-6">
+                    {label}
+                  </span>
+                  <span className="w-1 h-1 rounded-full bg-purple-300/45" aria-hidden="true" />
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on mobile & desktop) */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full">
