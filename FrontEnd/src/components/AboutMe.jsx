@@ -631,12 +631,12 @@ export default function AboutMe() {
         }}
       />
 
-      {/* Transparent Profile Cutout — Bottom Center */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end">
+      {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on all viewports) */}
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full">
         <img
           src={aboutPortrait}
           alt="Abu Kalam — Full-Stack Software Engineer"
-          className="w-[320px] sm:w-[390px] md:w-[460px] lg:w-[520px] xl:w-[560px] max-h-[78vh] h-auto object-contain select-none"
+          className="h-[58vh] max-h-[720px] min-h-[240px] w-auto max-w-[88vw] object-contain object-bottom select-none"
           style={{
             maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
