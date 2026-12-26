@@ -73,11 +73,30 @@ const OUTER_SEGMENTS = [
 ];
 
 const INNER_SEGMENTS = [
-  'REACT & NEXT.JS',
-  'NODE.JS & MONGODB',
+  'TYPESCRIPT',
+  'JAVASCRIPT ES2025',
+  'REACT.JS',
+  'NEXT.JS',
+  'TAILWIND CSS',
   'THREE.JS & WEBGL',
   'GSAP MOTION',
-  'DHAKA, BANGLADESH',
+  'REDUX & ZUSTAND',
+  'NODE.JS',
+  'EXPRESS.JS',
+  'NESTJS',
+  'GRAPHQL & REST APIS',
+  'SOCKET.IO',
+  'MONGODB',
+  'POSTGRESQL',
+  'PRISMA ORM',
+  'REDIS',
+  'DOCKER',
+  'KUBERNETES',
+  'AWS & CLOUDFLARE',
+  'CI/CD & GITHUB ACTIONS',
+  'NGINX',
+  'STRIPE & WEBHOOKS',
+  'MICROSERVICES',
 ];
 
 /* ============================================================================
@@ -201,10 +220,9 @@ function projectPoint(x, y, z, cosLon, sinLon, cosTilt, sinTilt, cx, cy, R) {
   return { sx: cx + x1 * R, sy: cy - y2 * R, z: z2 };
 }
 
-function normalizeAngleDiff(angle) {
-  let a = angle % (Math.PI * 2);
-  if (a > Math.PI) a -= Math.PI * 2;
-  if (a < -Math.PI) a += Math.PI * 2;
+function normalizeAngleDiff(angle, span = Math.PI * 2) {
+  let a = ((angle % span) + span) % span;
+  if (a > span * 0.5) a -= span;
   return a;
 }
 
@@ -213,7 +231,7 @@ export default function AboutMe() {
   const canvasRef = useRef(null);
   const orbitStateRef = useRef({
     outerAngle: 0,
-    innerAngle: 0,
+    innerProgress: 0,
     entranceAlpha: 0,
     entranceOffset: 24,
   });
@@ -254,8 +272,8 @@ export default function AboutMe() {
       });
 
       const innerTween = gsap.to(orbitState, {
-        innerAngle: Math.PI * 2,
-        duration: 74,
+        innerProgress: 1,
+        duration: 68,
         ease: 'none',
         repeat: -1,
       });
@@ -444,13 +462,16 @@ export default function AboutMe() {
         innerPhraseAngle += sepDTheta;
       });
 
-      const innerCopies = Math.max(2, Math.floor((Math.PI * 2) / innerPhraseAngle));
+      const innerCopies = Math.max(1, Math.floor((Math.PI * 2) / innerPhraseAngle));
+      const innerSpan =
+        innerCopies === 1 ? Math.max(Math.PI * 2, innerPhraseAngle) : Math.PI * 2;
       innerGlyphCache = {
         rInner,
         font: innerFont,
         items: innerItems,
         copies: innerCopies,
-        sectorAngle: (Math.PI * 2) / innerCopies,
+        sectorAngle: innerSpan / innerCopies,
+        span: innerSpan,
       };
     }
 
@@ -554,16 +575,20 @@ export default function AboutMe() {
       }
       ctx.restore();
 
-      // Render Inner Counter-Orbiting Tech Ring
+      // Render Inner Counter-Orbiting Tech Ring (24 Senior Full-Stack Technologies)
       ctx.save();
       ctx.font = innerGlyphCache.font;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      const innerBaseAngle = orbitState.innerProgress * innerGlyphCache.span;
       for (let c = 0; c < innerGlyphCache.copies; c++) {
-        const copyBase = orbitState.innerAngle + c * innerGlyphCache.sectorAngle;
+        const copyBase = innerBaseAngle + c * innerGlyphCache.sectorAngle;
         for (let i = 0; i < innerGlyphCache.items.length; i++) {
           const item = innerGlyphCache.items[i];
-          const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle);
+          const relAngle = normalizeAngleDiff(
+            copyBase + item.offsetAngle,
+            innerGlyphCache.span
+          );
           if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
 
           const edgeFade = Math.max(
