@@ -72,38 +72,121 @@ const PROCESS_STEPS = [
 
 export default function CreativeProcess() {
   const sectionRef = useRef(null);
-  const progressLineRef = useRef(null);
+  const timelineWrapRef = useRef(null);
+  const nodeRefs = useRef([]);
+  const snakePathRef = useRef(null);
+  const snakeGlowPathRef = useRef(null);
+  const snakeOrbRef = useRef(null);
+  const snakeOrbHaloRef = useRef(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [snakeGeo, setSnakeGeo] = useState({ width: 1000, height: 1200, d: '' });
+
+  // Build exact smooth cubic Bezier snake S-wave passing through every step node
+  useEffect(() => {
+    const wrap = timelineWrapRef.current;
+    if (!wrap) return;
+
+    const computePath = () => {
+      const wrapRect = wrap.getBoundingClientRect();
+      const pts = nodeRefs.current
+        .map((node) => {
+          if (!node) return null;
+          const r = node.getBoundingClientRect();
+          return {
+            x: r.left - wrapRect.left + r.width / 2,
+            y: r.top - wrapRect.top + r.height / 2,
+          };
+        })
+        .filter(Boolean);
+
+      if (pts.length < 2) return;
+
+      const isMobile = wrapRect.width < 768;
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        const midY = (p0.y + p1.y) / 2;
+        if (isMobile) {
+          // Gentle serpentine wave on mobile along left side
+          const amp = i % 2 === 0 ? 18 : -14;
+          d += ` C ${(p0.x + amp).toFixed(1)} ${midY.toFixed(1)}, ${(p1.x + amp).toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        } else {
+          // Pronounced S-curve snake wave weaving smoothly from node to node
+          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        }
+      }
+
+      setSnakeGeo({
+        width: Math.max(1, Math.round(wrapRect.width)),
+        height: Math.max(1, Math.round(wrapRect.height)),
+        d,
+      });
+    };
+
+    computePath();
+    const ro = new ResizeObserver(computePath);
+    ro.observe(wrap);
+    window.addEventListener('resize', computePath);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', computePath);
+    };
+  }, []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      // Animate glowing vertical path fill on scroll
-      if (progressLineRef.current) {
-        gsap.fromTo(
-          progressLineRef.current,
-          { height: '0%' },
-          {
-            height: '100%',
+      const snakePath = snakePathRef.current;
+      const snakeGlow = snakeGlowPathRef.current;
+      const orb = snakeOrbRef.current;
+      const orbHalo = snakeOrbHaloRef.current;
+
+      // GSAP Scroll-Scrubbed Snake Wave Draw + Traveling Energy Orb
+      if (snakePath && snakeGeo.d) {
+        const totalLen = snakePath.getTotalLength();
+        if (totalLen > 0) {
+          gsap.set([snakePath, snakeGlow], {
+            strokeDasharray: totalLen,
+            strokeDashoffset: totalLen,
+          });
+
+          const startPt = snakePath.getPointAtLength(0);
+          if (orb && orbHalo) {
+            gsap.set([orb, orbHalo], { attr: { cx: startPt.x, cy: startPt.y }, opacity: 1 });
+          }
+
+          gsap.to([snakePath, snakeGlow], {
+            strokeDashoffset: 0,
             ease: 'none',
             scrollTrigger: {
               trigger: '.process-timeline-wrapper',
               start: 'top 65%',
               end: 'bottom 55%',
-              scrub: 0.6,
+              scrub: 0.65,
+              onUpdate: (self) => {
+                if (!orb || !orbHalo) return;
+                const pt = snakePath.getPointAtLength(self.progress * totalLen);
+                orb.setAttribute('cx', pt.x.toFixed(1));
+                orb.setAttribute('cy', pt.y.toFixed(1));
+                orbHalo.setAttribute('cx', pt.x.toFixed(1));
+                orbHalo.setAttribute('cy', pt.y.toFixed(1));
+              },
             },
-          }
-        );
+          });
+        }
       }
 
       // Animate each step card & update active index on scroll
       const stepNodes = gsap.utils.toArray('.process-step-item');
       stepNodes.forEach((node, idx) => {
+        const isEven = idx % 2 === 0;
         gsap.fromTo(
           node,
-          { opacity: 0.25, y: 45 },
+          { opacity: 0.2, y: 48, x: isEven ? -24 : 24 },
           {
             opacity: 1,
             y: 0,
+            x: 0,
             duration: 0.9,
             ease: 'power3.out',
             scrollTrigger: {
@@ -119,7 +202,7 @@ export default function CreativeProcess() {
     }, sectionRef);
 
     return () => ctx.revert();
-  }, []);
+  }, [snakeGeo.d]);
 
   // Subtle 3D Hover Tilt Handler
   const handleTiltMove = (e, el) => {
@@ -184,16 +267,67 @@ export default function CreativeProcess() {
           </div>
         </div>
 
-        {/* 5-Step Vertical Glowing Journey */}
-        <div className="process-timeline-wrapper relative max-w-5xl mx-auto">
-          {/* Background Static Spine */}
-          <div className="absolute left-6 md:left-1/2 md:-translate-x-1/2 top-4 bottom-4 w-[2px] bg-white/[0.08]" />
-
-          {/* Scroll-Responsive Glowing Lavender/Pink Spine */}
-          <div
-            ref={progressLineRef}
-            className="absolute left-6 md:left-1/2 md:-translate-x-1/2 top-4 w-[2px] bg-gradient-to-b from-purple-400 via-fuchsia-400 to-cyan-300 shadow-[0_0_20px_rgba(216,180,254,0.9)]"
-          />
+        {/* 5-Step Serpentine S-Wave Glowing Journey */}
+        <div ref={timelineWrapRef} className="process-timeline-wrapper relative max-w-5xl mx-auto">
+          {/* Snake-Like S-Wave SVG Motion Path */}
+          {snakeGeo.d && (
+            <svg
+              aria-hidden="true"
+              width={snakeGeo.width}
+              height={snakeGeo.height}
+              viewBox={`0 0 ${snakeGeo.width} ${snakeGeo.height}`}
+              className="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible"
+            >
+              <defs>
+                <linearGradient id="snake-wave-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#c084fc" />
+                  <stop offset="50%" stopColor="#e879f9" />
+                  <stop offset="100%" stopColor="#67e8f9" />
+                </linearGradient>
+              </defs>
+              {/* Static Dim Snake Track */}
+              <path
+                d={snakeGeo.d}
+                fill="none"
+                stroke="rgba(255, 255, 255, 0.08)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              {/* Soft Ambient Wave Glow */}
+              <path
+                ref={snakeGlowPathRef}
+                d={snakeGeo.d}
+                fill="none"
+                stroke="url(#snake-wave-grad)"
+                strokeWidth="10"
+                strokeLinecap="round"
+                opacity="0.22"
+                style={{ filter: 'blur(6px)' }}
+              />
+              {/* Crisp Foreground Snake Beam */}
+              <path
+                ref={snakePathRef}
+                d={snakeGeo.d}
+                fill="none"
+                stroke="url(#snake-wave-grad)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              {/* Traveling Glowing Leading Orb */}
+              <circle
+                ref={snakeOrbHaloRef}
+                r="14"
+                fill="rgba(216, 180, 254, 0.28)"
+                opacity="0"
+              />
+              <circle
+                ref={snakeOrbRef}
+                r="5.5"
+                fill="#ffffff"
+                opacity="0"
+              />
+            </svg>
+          )}
 
           <div className="space-y-16 sm:space-y-24">
             {PROCESS_STEPS.map((step, idx) => {
@@ -210,12 +344,17 @@ export default function CreativeProcess() {
                     isEven ? 'md:flex-row' : 'md:flex-row-reverse'
                   } gap-8 md:gap-14 cursor-pointer`}
                 >
-                  {/* Glowing Center Node on the Spine */}
+                  {/* Glowing Node Anchored on S-Wave Crests */}
                   <button
+                    ref={(el) => {
+                      nodeRefs.current[idx] = el;
+                    }}
                     type="button"
                     aria-label={`Select step ${step.number}: ${step.phase}`}
                     onClick={() => setActiveStep(idx)}
-                    className={`absolute left-6 md:left-1/2 -translate-x-1/2 top-8 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ${
+                    className={`absolute left-6 ${
+                      isEven ? 'md:left-[43%]' : 'md:left-[57%]'
+                    } -translate-x-1/2 top-8 z-20 w-12 h-12 rounded-full flex items-center justify-center transition-all duration-500 ${
                       isActive
                         ? 'bg-[#120b24] border-2 border-purple-300 shadow-[0_0_35px_rgba(216,180,254,0.85)] scale-110'
                         : 'bg-[#0b0816] border border-purple-400/30 hover:border-purple-300/70'
@@ -226,8 +365,12 @@ export default function CreativeProcess() {
                     </span>
                   </button>
 
-                  {/* Card Column (50% width on desktop) */}
-                  <div className="w-full md:w-[calc(50%-3.5rem)] pl-16 md:pl-0">
+                  {/* Card Column following S-Wave offset */}
+                  <div
+                    className={`w-full md:w-[calc(50%-4.5rem)] pl-16 md:pl-0 ${
+                      isEven ? 'md:pr-4' : 'md:pl-4'
+                    }`}
+                  >
                     <div
                       onMouseMove={(e) => handleTiltMove(e, e.currentTarget)}
                       onMouseLeave={(e) => handleTiltReset(e.currentTarget)}
