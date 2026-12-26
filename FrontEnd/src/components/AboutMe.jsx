@@ -13,100 +13,101 @@ const ABOUT_STATS = [
 ];
 
 /* ============================================================================
-   Ring 1 (Outer): Greeting -> Name -> BSc Engineer -> Designations
+   Ring 1 (Outer): Sculpted 3D Extruded Typography (Zero Neon Glow)
+   Starts with: Assalamu Alaikum -> Abu Kalam -> BSc Engineer -> Designations
    ============================================================================ */
 const OUTER_SEGMENTS = [
   {
     text: 'ASSALAMU ALAIKUM',
-    style: 'greeting-emerald',
+    style: '3d-solid',
     fontWeight: '700',
     fontFamily: 'Georgia, "Times New Roman", serif',
     fontStyle: 'italic',
     sizeScale: 1.0,
     tracking: 0.1,
-    fill: '#a7f3d0',
-    glow: 'rgba(52, 211, 153, 0.75)',
-    glowBlur: 18,
-    phaseOffset: 0.0,
+    faceTop: '#ecfdf5',
+    faceBottom: '#a7f3d0',
+    extrudeColors: ['#064e3b', '#047857', '#059669'],
+    bevelHighlight: 'rgba(255, 255, 255, 0.55)',
   },
   {
     text: 'ABU KALAM',
-    style: 'solid-white',
+    style: '3d-solid',
     fontWeight: '800',
     fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
     fontStyle: 'normal',
     sizeScale: 1.12,
     tracking: 0.13,
-    fill: '#ffffff',
-    glow: 'rgba(216, 180, 254, 0.88)',
-    glowBlur: 20,
-    phaseOffset: 1.0,
+    faceTop: '#ffffff',
+    faceBottom: '#d8b4fe',
+    extrudeColors: ['#1e0744', '#3b0764', '#581c87'],
+    bevelHighlight: 'rgba(255, 255, 255, 0.85)',
   },
   {
     text: 'BSC ENGINEER',
-    style: 'cyan-badge',
+    style: '3d-solid',
     fontWeight: '700',
     fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
     fontStyle: 'normal',
     sizeScale: 0.96,
     tracking: 0.14,
-    fill: '#67e8f9',
-    glow: 'rgba(34, 211, 238, 0.75)',
-    glowBlur: 16,
-    phaseOffset: 2.0,
+    faceTop: '#e0f2fe',
+    faceBottom: '#7dd3fc',
+    extrudeColors: ['#0c4a6e', '#0369a1', '#0284c7'],
+    bevelHighlight: 'rgba(255, 255, 255, 0.6)',
   },
   {
     text: 'FULL-STACK ENGINEER',
-    style: 'outline',
+    style: '3d-outline',
     fontWeight: '800',
     fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
     fontStyle: 'normal',
     sizeScale: 1.02,
     tracking: 0.11,
-    fill: 'rgba(168, 85, 247, 0.18)',
-    stroke: 'rgba(243, 232, 255, 0.96)',
-    glow: 'rgba(192, 132, 252, 0.65)',
-    glowBlur: 14,
-    phaseOffset: 3.0,
+    faceTop: '#2e1065',
+    faceBottom: '#13042b',
+    stroke: '#e9d5ff',
+    extrudeColors: ['#090218', '#1e0845', '#4c1d95'],
+    bevelHighlight: 'rgba(255, 255, 255, 0.7)',
   },
   {
     text: '105+ PROJECTS',
-    style: 'gold-serif',
+    style: '3d-solid',
     fontWeight: '700',
     fontFamily: 'Georgia, "Times New Roman", serif',
     fontStyle: 'italic',
     sizeScale: 1.08,
     tracking: 0.08,
-    fill: '#fde68a',
-    glow: 'rgba(245, 158, 11, 0.75)',
-    glowBlur: 18,
-    phaseOffset: 4.0,
+    faceTop: '#fef3c7',
+    faceBottom: '#f59e0b',
+    extrudeColors: ['#451a03', '#78350f', '#b45309'],
+    bevelHighlight: 'rgba(255, 251, 235, 0.75)',
   },
   {
     text: 'SAAS & E-COMMERCE',
-    style: 'tech-mono',
+    style: '3d-solid',
     fontWeight: '700',
     fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
     fontStyle: 'normal',
     sizeScale: 0.92,
     tracking: 0.14,
-    fill: '#c4b5fd',
-    glow: 'rgba(139, 92, 246, 0.75)',
-    glowBlur: 16,
-    phaseOffset: 5.0,
+    faceTop: '#f1f5f9',
+    faceBottom: '#94a3b8',
+    extrudeColors: ['#0f172a', '#1e293b', '#334155'],
+    bevelHighlight: 'rgba(255, 255, 255, 0.65)',
   },
   {
     text: '3D & GSAP MOTION',
-    style: 'neon-display',
+    style: '3d-solid',
     fontWeight: '800',
     fontFamily: '"Space Grotesk", "Inter", system-ui, sans-serif',
     fontStyle: 'normal',
     sizeScale: 1.04,
     tracking: 0.12,
-    fill: '#f5d0fe',
-    glow: 'rgba(217, 70, 239, 0.85)',
-    glowBlur: 20,
-    phaseOffset: 6.0,
+    faceTop: '#fae8ff',
+    faceBottom: '#c084fc',
+    extrudeColors: ['#2e0249', '#4a044e', '#701a75'],
+    bevelHighlight: 'rgba(255, 255, 255, 0.75)',
   },
 ];
 
@@ -516,31 +517,33 @@ export default function AboutMe() {
           const dTheta = cw / rOuter;
           outerItems.push({
             ch,
+            sz,
             font,
             style: seg.style,
-            fill: seg.fill,
+            faceTop: seg.faceTop,
+            faceBottom: seg.faceBottom,
             stroke: seg.stroke,
-            glow: seg.glow,
-            glowBlur: seg.glowBlur,
-            phaseOffset: seg.phaseOffset,
+            extrudeColors: seg.extrudeColors,
+            bevelHighlight: seg.bevelHighlight,
             offsetAngle: outerPhraseAngle + dTheta * 0.5,
           });
           outerPhraseAngle += dTheta;
         });
 
-        const sepFont = `600 ${Math.round(baseFontSize * 0.72)}px system-ui, sans-serif`;
+        const sepSz = Math.round(baseFontSize * 0.7);
+        const sepFont = `600 ${sepSz}px system-ui, sans-serif`;
         ctx.font = sepFont;
         const sepPad = sz * 0.72;
         const sepW = ctx.measureText('✦').width + sepPad * 2;
         const sepDTheta = sepW / rOuter;
         outerItems.push({
           ch: '✦',
+          sz: sepSz,
           font: sepFont,
           style: 'separator',
-          fill: 'rgba(216, 180, 254, 0.88)',
-          glow: 'rgba(192, 132, 252, 0.85)',
-          glowBlur: 14,
-          phaseOffset: seg.phaseOffset + 0.5,
+          faceTop: '#f3e8ff',
+          faceBottom: '#a855f7',
+          extrudeColors: ['#1e0744', '#4c1d95'],
           offsetAngle: outerPhraseAngle + sepDTheta * 0.5,
         });
         outerPhraseAngle += sepDTheta;
@@ -716,11 +719,13 @@ export default function AboutMe() {
       ctx.stroke();
       ctx.restore();
 
-      // Ring 1: Outer Designations (Assalamu Alaikum -> Abu Kalam -> BSc Engineer -> Designations)
+      // Ring 1: Sculpted 3D Extruded Designations (Zero Neon Glow)
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const outerBase = orbitState.outerProgress * outerCache.span;
+      const depthStep = isMobile ? 0.85 : 1.35;
+
       for (let c = 0; c < outerCache.copies; c++) {
         const copyBase = outerBase + c * outerCache.sectorAngle;
         for (let i = 0; i < outerCache.items.length; i++) {
@@ -732,8 +737,7 @@ export default function AboutMe() {
             0,
             Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
           );
-          const wave = 0.85 + 0.15 * Math.sin(timeSec * 2.2 + (item.phaseOffset || 0));
-          const alpha = alphaMaster * edgeFade * wave;
+          const alpha = alphaMaster * edgeFade;
           if (alpha <= 0.01) continue;
 
           ctx.save();
@@ -741,18 +745,45 @@ export default function AboutMe() {
           ctx.rotate(relAngle);
           ctx.globalAlpha = alpha;
           ctx.font = item.font;
-          ctx.shadowColor = item.glow;
-          ctx.shadowBlur = item.glowBlur;
 
-          if (item.style === 'outline') {
-            ctx.fillStyle = item.fill;
-            ctx.fillText(item.ch, 0, -outerCache.rOuter);
-            ctx.lineWidth = isMobile ? 1.4 : 2.1;
+          const baseY = -outerCache.rOuter;
+
+          // 1. Deep Drop Shadow (no neon blur, crisp 3D elevation)
+          ctx.fillStyle = 'rgba(4, 1, 12, 0.72)';
+          ctx.fillText(item.ch, depthStep * 2.2, baseY + depthStep * 4.2);
+
+          // 2. Multi-Layer 3D Extrusion Wall (back-to-front)
+          const layers = item.extrudeColors || [];
+          for (let l = 0; l < layers.length; l++) {
+            const dist = (layers.length - l) * depthStep;
+            ctx.fillStyle = layers[l];
+            ctx.fillText(item.ch, dist * 0.45, baseY + dist);
+          }
+
+          // 3. Top Metallic/Matte 3D Face Gradient
+          const faceGrad = ctx.createLinearGradient(
+            0,
+            baseY - item.sz * 0.5,
+            0,
+            baseY + item.sz * 0.5
+          );
+          faceGrad.addColorStop(0, item.faceTop);
+          faceGrad.addColorStop(1, item.faceBottom);
+
+          if (item.style === '3d-outline') {
+            ctx.fillStyle = faceGrad;
+            ctx.fillText(item.ch, 0, baseY);
+            ctx.lineWidth = isMobile ? 1.3 : 1.9;
             ctx.strokeStyle = item.stroke;
-            ctx.strokeText(item.ch, 0, -outerCache.rOuter);
+            ctx.strokeText(item.ch, 0, baseY);
           } else {
-            ctx.fillStyle = item.fill;
-            ctx.fillText(item.ch, 0, -outerCache.rOuter);
+            ctx.fillStyle = faceGrad;
+            ctx.fillText(item.ch, 0, baseY);
+            if (item.bevelHighlight) {
+              ctx.lineWidth = isMobile ? 0.4 : 0.65;
+              ctx.strokeStyle = item.bevelHighlight;
+              ctx.strokeText(item.ch, 0, baseY - 0.4);
+            }
           }
           ctx.restore();
         }
