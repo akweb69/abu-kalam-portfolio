@@ -495,8 +495,8 @@ export default function AboutMe() {
         ? Math.max(w * 0.85, Math.max(h, 560) * 0.42)
         : Math.max(w * 0.62, h * 0.92);
 
-      // Concentric radii above the globe rim (2 crisp rings on mobile, 3 on desktop)
-      const rOuter = R + (isMobile ? 42 : 86);
+      // Concentric radii above the globe rim (Desktop: designations only; Mobile: designations + tech logos)
+      const rOuter = R + (isMobile ? 42 : 58);
       const rTech = R + (isMobile ? 16 : 42);
       const rCat = R + (isMobile ? 10 : 14);
 
@@ -759,87 +759,55 @@ export default function AboutMe() {
       }
       ctx.restore();
 
-      // Ring 2: 24 Senior Full-Stack Tech Stacks WITH Original Brand Logos
-      ctx.save();
-      ctx.font = techCache.font;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const techBase = orbitState.techProgress * techCache.span;
-      for (let c = 0; c < techCache.copies; c++) {
-        const copyBase = techBase + c * techCache.sectorAngle;
-        for (let i = 0; i < techCache.items.length; i++) {
-          const item = techCache.items[i];
-          const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle, techCache.span);
-          if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
-
-          const edgeFade = Math.max(
-            0,
-            Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
-          );
-          const alpha = alphaMaster * edgeFade;
-          if (alpha <= 0.01) continue;
-
-          ctx.save();
-          ctx.translate(cx, arcCy);
-          ctx.rotate(relAngle);
-          ctx.globalAlpha = alpha;
-
-          if (item.type === 'icon') {
-            const sz = item.iconSize;
-            const pulse = 0.85 + 0.15 * Math.sin(timeSec * 2.6 + item.phaseOffset);
-            // Soft brand-colored glow halo behind original logo
-            ctx.save();
-            ctx.globalAlpha = alpha * 0.28 * pulse;
-            ctx.fillStyle = item.color;
-            ctx.beginPath();
-            ctx.arc(0, -techCache.rTech, sz * 0.72, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            if (item.img && item.img.complete && item.img.naturalWidth > 0) {
-              ctx.drawImage(item.img, -sz * 0.5, -techCache.rTech - sz * 0.5, sz, sz);
-            }
-          } else if (item.type === 'sep') {
-            ctx.fillStyle = 'rgba(216, 180, 254, 0.55)';
-            ctx.fillText(item.ch, 0, -techCache.rTech);
-          } else {
-            ctx.fillStyle = 'rgba(243, 232, 255, 0.92)';
-            ctx.shadowColor = item.color;
-            ctx.shadowBlur = 8;
-            ctx.fillText(item.ch, 0, -techCache.rTech);
-          }
-          ctx.restore();
-        }
-      }
-      ctx.restore();
-
-      // Ring 3: 13 Project Categories hugging the glowing globe rim (desktop/tablet for clean mobile)
-      if (!isMobile) {
+      // Ring 2: 24 Senior Full-Stack Tech Stacks WITH Original Brand Logos (mobile only; hidden on desktop per request)
+      if (isMobile) {
         ctx.save();
-        ctx.font = catCache.font;
+        ctx.font = techCache.font;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const catBase = orbitState.catProgress * catCache.span;
-        for (let c = 0; c < catCache.copies; c++) {
-          const copyBase = catBase + c * catCache.sectorAngle;
-          for (let i = 0; i < catCache.items.length; i++) {
-            const item = catCache.items[i];
-            const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle, catCache.span);
+        const techBase = orbitState.techProgress * techCache.span;
+        for (let c = 0; c < techCache.copies; c++) {
+          const copyBase = techBase + c * techCache.sectorAngle;
+          for (let i = 0; i < techCache.items.length; i++) {
+            const item = techCache.items[i];
+            const relAngle = normalizeAngleDiff(copyBase + item.offsetAngle, techCache.span);
             if (Math.abs(relAngle) > maxVisibleHalfSpan) continue;
 
             const edgeFade = Math.max(
               0,
               Math.min(1, (maxVisibleHalfSpan - Math.abs(relAngle)) / 0.22)
             );
-            const alpha = alphaMaster * edgeFade * (item.isSep ? 0.85 : 0.78);
+            const alpha = alphaMaster * edgeFade;
             if (alpha <= 0.01) continue;
 
             ctx.save();
             ctx.translate(cx, arcCy);
             ctx.rotate(relAngle);
             ctx.globalAlpha = alpha;
-            ctx.fillStyle = item.isSep ? '#fde68a' : '#d8b4fe';
-            ctx.fillText(item.ch, 0, -catCache.rCat);
+
+            if (item.type === 'icon') {
+              const sz = item.iconSize;
+              const pulse = 0.85 + 0.15 * Math.sin(timeSec * 2.6 + item.phaseOffset);
+              ctx.save();
+              ctx.globalAlpha = alpha * 0.28 * pulse;
+              ctx.fillStyle = item.color;
+              ctx.beginPath();
+              ctx.arc(0, -techCache.rTech, sz * 0.72, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+
+              if (item.img && item.img.complete && item.img.naturalWidth > 0) {
+                ctx.drawImage(item.img, -sz * 0.5, -techCache.rTech - sz * 0.5, sz, sz);
+              }
+            } else if (item.type === 'sep') {
+              ctx.fillStyle = 'rgba(216, 180, 254, 0.55)';
+              ctx.fillText(item.ch, 0, -techCache.rTech);
+            } else {
+              ctx.fillStyle = 'rgba(243, 232, 255, 0.92)';
+              ctx.shadowColor = item.color;
+              ctx.shadowBlur = 8;
+              ctx.fillText(item.ch, 0, -techCache.rTech);
+            }
             ctx.restore();
           }
         }
