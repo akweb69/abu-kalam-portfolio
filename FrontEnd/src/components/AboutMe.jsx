@@ -289,9 +289,13 @@ export default function AboutMe() {
 
       ctx.clearRect(0, 0, width, height);
 
-      const R = Math.max(width * 0.62, height * 0.92);
-      const cx = width * 0.5 + state.smoothMouseX * 26;
-      const cy = height * 0.34 + R + state.smoothMouseY * 18;
+      const isMobile = width < 640;
+      const R = isMobile
+        ? Math.max(width * 0.85, height * 0.42)
+        : Math.max(width * 0.62, height * 0.92);
+      const crestY = isMobile ? height * 0.38 : height * 0.34;
+      const cx = width * 0.5 + state.smoothMouseX * (isMobile ? 10 : 26);
+      const cy = crestY + R + state.smoothMouseY * (isMobile ? 8 : 18);
 
       // Ambient atmospheric halo behind planet crest
       const haloRadius = R * 0.55;
@@ -616,7 +620,7 @@ export default function AboutMe() {
       id="about"
       ref={sectionRef}
       aria-label="About Me"
-      className="relative z-10 w-full h-screen bg-transparent overflow-hidden"
+      className="relative z-10 w-full h-screen min-h-[560px] bg-transparent overflow-hidden"
     >
       {/* Cosmic Purple Globe Horizon Canvas — feathered top & bottom for zero seam */}
       <canvas
@@ -631,12 +635,12 @@ export default function AboutMe() {
         }}
       />
 
-      {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on all viewports) */}
+      {/* Transparent Profile Cutout — Bottom Center (locked inside globe horizon on mobile & desktop) */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end w-full">
         <img
           src={aboutPortrait}
           alt="Abu Kalam — Full-Stack Software Engineer"
-          className="h-[58vh] max-h-[720px] min-h-[240px] w-auto max-w-[88vw] object-contain object-bottom select-none"
+          className="w-[86vw] max-w-[360px] max-h-[52vh] h-auto sm:w-auto sm:max-w-[88vw] sm:h-[58vh] sm:max-h-[720px] sm:min-h-[240px] object-contain object-bottom select-none"
           style={{
             maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
             WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
