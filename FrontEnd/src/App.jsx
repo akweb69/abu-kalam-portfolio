@@ -8,7 +8,6 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import AboutMe from './components/AboutMe';
 import CreativeProcess from './components/CreativeProcess';
-import Experiments from './components/Experiments';
 import Footer from './components/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -76,9 +75,6 @@ export default function App() {
 
         {/* 03. Engineering Workflow — 5-Step Serpentine Journey */}
         <CreativeProcess />
-
-        {/* 04. Start Your Project — 3D Interactive Project Builder & Contact */}
-        <Experiments />
       </main>
 
       {/* 05. Footer — "Have an idea worth bringing to life?" */}
