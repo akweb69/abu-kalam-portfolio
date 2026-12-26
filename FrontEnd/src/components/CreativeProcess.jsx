@@ -12,6 +12,13 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const HEADER_PREFIX_TEXT = 'From System Blueprint to';
+const HEADER_ROTATING_WORDS = [
+  'Production Scale',
+  'Full-Stack Speed',
+  'Cloud Resilience',
+];
+
 const PROCESS_STEPS = [
   {
     number: '01',
@@ -73,6 +80,8 @@ const PROCESS_STEPS = [
 export default function CreativeProcess() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
+  const typedPrefixRef = useRef(null);
+  const rotatingWordRef = useRef(null);
   const timelineWrapRef = useRef(null);
   const nodeRefs = useRef([]);
   const snakePathRef = useRef(null);
@@ -80,6 +89,7 @@ export default function CreativeProcess() {
   const snakeOrbRef = useRef(null);
   const snakeOrbHaloRef = useRef(null);
   const [activeStep, setActiveStep] = useState(0);
+  const [wordIndex, setWordIndex] = useState(0);
   const [snakeGeo, setSnakeGeo] = useState({ width: 1000, height: 1200, d: '' });
 
   // Build exact smooth cubic Bezier snake S-wave passing through every step node
@@ -136,6 +146,39 @@ export default function CreativeProcess() {
     };
   }, []);
 
+  // Continuous 3-designation GSAP rotation in the section headline
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!rotatingWordRef.current) return;
+      gsap.to(rotatingWordRef.current, {
+        y: -18,
+        rotateX: 42,
+        opacity: 0,
+        duration: 0.36,
+        ease: 'power2.in',
+        transformPerspective: 800,
+        onComplete: () => {
+          setWordIndex((prev) => (prev + 1) % HEADER_ROTATING_WORDS.length);
+          if (!rotatingWordRef.current) return;
+          gsap.fromTo(
+            rotatingWordRef.current,
+            { y: 20, rotateX: -42, opacity: 0 },
+            {
+              y: 0,
+              rotateX: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: 'back.out(1.4)',
+              transformPerspective: 800,
+            }
+          );
+        },
+      });
+    }, 2800);
+
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     const ctx = gsap.context(() => {
       const snakePath = snakePathRef.current;
@@ -179,38 +222,81 @@ export default function CreativeProcess() {
       }
 
       // 1. Continuous Scroll-In-View Choreography for Section Header
+      //    (Eyebrow -> Typing Title -> Fade Subtitle -> Bouncy 5 Step Pills)
       if (headerRef.current) {
-        const headerItems = headerRef.current.querySelectorAll('.cp-header-item');
+        const eyebrowEl = headerRef.current.querySelector('.cp-eyebrow');
+        const subtitleEl = headerRef.current.querySelector('.cp-subtitle');
+        const rotatingSlotEl = headerRef.current.querySelector('.cp-rotating-slot');
         const pillItems = headerRef.current.querySelectorAll('.cp-pill-item');
         const headerTl = gsap.timeline({ paused: true });
+        const typeCounter = { chars: 0 };
 
-        headerTl
-          .fromTo(
-            headerItems,
-            { opacity: 0, y: 26, rotateX: 16, transformPerspective: 900 },
-            {
-              opacity: 1,
-              y: 0,
-              rotateX: 0,
-              duration: 0.7,
-              stagger: 0.12,
-              ease: 'power3.out',
-            },
+        if (eyebrowEl) {
+          headerTl.fromTo(
+            eyebrowEl,
+            { opacity: 0, y: -12 },
+            { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' },
             0
-          )
-          .fromTo(
+          );
+        }
+
+        // Typing animation for "From System Blueprint to"
+        headerTl.to(
+          typeCounter,
+          {
+            chars: HEADER_PREFIX_TEXT.length,
+            duration: 1.0,
+            ease: 'none',
+            onStart: () => {
+              if (typedPrefixRef.current) typedPrefixRef.current.textContent = '';
+            },
+            onUpdate: () => {
+              if (typedPrefixRef.current) {
+                typedPrefixRef.current.textContent = HEADER_PREFIX_TEXT.slice(
+                  0,
+                  Math.round(typeCounter.chars)
+                );
+              }
+            },
+          },
+          0.18
+        );
+
+        if (rotatingSlotEl) {
+          headerTl.fromTo(
+            rotatingSlotEl,
+            { opacity: 0, y: 16, scale: 0.94 },
+            { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: 'back.out(1.5)' },
+            0.85
+          );
+        }
+
+        // Smooth fade animation for subtitle
+        if (subtitleEl) {
+          headerTl.fromTo(
+            subtitleEl,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.85, ease: 'power2.out' },
+            1.0
+          );
+        }
+
+        // Bouncy elastic animation for the 5 step badges
+        if (pillItems.length > 0) {
+          headerTl.fromTo(
             pillItems,
-            { opacity: 0, y: 14, scale: 0.88 },
+            { opacity: 0, y: 26, scale: 0.45 },
             {
               opacity: 1,
               y: 0,
               scale: 1,
-              duration: 0.45,
-              stagger: 0.07,
-              ease: 'back.out(1.6)',
+              duration: 0.85,
+              stagger: 0.1,
+              ease: 'elastic.out(1, 0.55)',
             },
-            0.35
+            1.15
           );
+        }
 
         ScrollTrigger.create({
           trigger: headerRef.current,
@@ -390,20 +476,31 @@ export default function CreativeProcess() {
 
       <div className="relative z-10 max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Section Header */}
-        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-20 sm:mb-28">
-          <p className="cp-header-item text-[11px] font-mono tracking-[0.36em] uppercase text-purple-300/75 mb-4">
+        <div ref={headerRef} className="max-w-3xl mx-auto text-center mb-20 sm:mb-28">
+          <p className="cp-eyebrow text-[11px] font-mono tracking-[0.36em] uppercase text-purple-300/75 mb-4 opacity-0">
             03. ENGINEERING WORKFLOW
           </p>
-          <h2 className="cp-header-item text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-white leading-[1.12] mb-5">
-            From System Blueprint to{' '}
-            <span className="text-lavender-glow font-bold">Production Scale</span>
+          <h2 className="text-3xl sm:text-5xl lg:text-[54px] font-semibold tracking-tight text-white leading-[1.22] mb-5">
+            <span ref={typedPrefixRef} />
+            <span
+              aria-hidden="true"
+              className="inline-block w-[2px] h-[0.82em] bg-purple-300/80 ml-1 align-middle animate-pulse"
+            />{' '}
+            <span className="cp-rotating-slot inline-block py-1 opacity-0">
+              <span
+                ref={rotatingWordRef}
+                className="inline-block text-lavender-glow font-bold whitespace-nowrap"
+              >
+                {HEADER_ROTATING_WORDS[wordIndex]}
+              </span>
+            </span>
           </h2>
-          <p className="cp-header-item text-sm sm:text-base text-slate-300/75 leading-relaxed">
+          <p className="cp-subtitle text-sm sm:text-base text-slate-300/75 leading-relaxed max-w-2xl mx-auto opacity-0">
             A five-stage full-stack software engineering workflow built for resilient architecture,
             sub-second speed, hardened security, and automated cloud delivery.
           </p>
 
-          {/* Interactive Step Quick-Jump Pills */}
+          {/* Interactive Bouncy Step Quick-Jump Pills */}
           <div className="flex flex-wrap items-center justify-center gap-2.5 mt-8">
             {PROCESS_STEPS.map((s, idx) => (
               <button
@@ -414,7 +511,7 @@ export default function CreativeProcess() {
                     .getElementById(`process-step-${s.number}`)
                     ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }}
-                className={`cp-pill-item px-4 py-1.5 rounded-full text-[11px] font-mono tracking-[0.18em] uppercase transition-all duration-300 ${
+                className={`cp-pill-item px-4 py-1.5 rounded-full text-[11px] font-mono tracking-[0.18em] uppercase transition-colors duration-300 opacity-0 ${
                   activeStep === idx
                     ? 'bg-gradient-to-r from-purple-500/35 to-pink-500/35 border border-purple-300/60 text-white shadow-[0_0_25px_rgba(192,132,252,0.35)]'
                     : 'bg-white/[0.03] border border-white/10 text-white/55 hover:text-white hover:border-purple-400/30'
