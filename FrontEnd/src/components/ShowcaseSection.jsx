@@ -53,6 +53,7 @@ function createSoftParticleTexture() {
 export default function ShowcaseSection() {
   const sectionRef = useRef(null);
   const bgWrapRef = useRef(null);
+  const headerRef = useRef(null);
   const viewportRef = useRef(null);
   const stageRef = useRef(null);
   const nodeRefs = useRef([]);
@@ -257,6 +258,55 @@ export default function ShowcaseSection() {
     if (!section || !stage || !pipePath || !layout.d) return;
 
     const ctx = gsap.context(() => {
+      // Continuous Scroll-In-View Choreography for Eyebrow, Title & Subtitle
+      if (headerRef.current) {
+        const eyebrow = headerRef.current.querySelector('.sc-eyebrow');
+        const title = headerRef.current.querySelector('.sc-title');
+        const subtitle = headerRef.current.querySelector('.sc-subtitle');
+        const headerTl = gsap.timeline({ paused: true });
+
+        if (eyebrow) {
+          headerTl.fromTo(
+            eyebrow,
+            { opacity: 0, y: -14 },
+            { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+            0
+          );
+        }
+        if (title) {
+          headerTl.fromTo(
+            title,
+            { opacity: 0, y: 24, rotateX: 24, transformPerspective: 900 },
+            { opacity: 1, y: 0, rotateX: 0, duration: 0.75, ease: 'power3.out' },
+            0.14
+          );
+        }
+        if (subtitle) {
+          headerTl.fromTo(
+            subtitle,
+            { opacity: 0, y: 14 },
+            { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' },
+            0.34
+          );
+        }
+
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 82%',
+          end: 'bottom 18%',
+          onEnter: () => headerTl.restart(true),
+          onEnterBack: () => headerTl.restart(true),
+        });
+
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top bottom',
+          end: 'bottom top',
+          onLeave: () => headerTl.pause(0),
+          onLeaveBack: () => headerTl.pause(0),
+        });
+      }
+
       const totalLen = pipePath.getTotalLength();
       if (totalLen <= 0) return;
 
@@ -399,16 +449,19 @@ export default function ShowcaseSection() {
         }}
       />
 
-      {/* Wide Container Header (Pinned at Top) */}
-      <div className="relative z-20 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16 pt-20 sm:pt-24 pb-2 shrink-0 text-center">
-        <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/80 mb-2">
+      {/* Wide Container Header (Pinned at Top, Continuous GSAP Scroll-In-View) */}
+      <div
+        ref={headerRef}
+        className="relative z-20 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16 pt-20 sm:pt-24 pb-2 shrink-0 text-center"
+      >
+        <p className="sc-eyebrow text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/80 mb-2 opacity-0">
           04. TECHNOLOGY ECOSYSTEM
         </p>
-        <h2 className="text-2xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-white leading-tight mb-2">
+        <h2 className="sc-title text-2xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-white leading-tight mb-2 opacity-0">
           Engineering With{' '}
           <span className="text-lavender-glow font-bold">Modern Precision</span>
         </h2>
-        <p className="text-xs sm:text-sm text-slate-300/75 max-w-xl mx-auto">
+        <p className="sc-subtitle text-xs sm:text-sm text-slate-300/75 max-w-xl mx-auto opacity-0">
           Scroll to navigate the winding pipeline as each technology illuminates inside the cosmic stage.
         </p>
       </div>
