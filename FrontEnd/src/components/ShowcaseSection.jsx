@@ -383,14 +383,14 @@ export default function ShowcaseSection() {
         {/* Section Header */}
         <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-10 sm:mb-12">
           <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-2.5 opacity-0">
-            04. TECHNOLOGY STACK
+            04. TECHNOLOGY ECOSYSTEM
           </p>
           <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-white leading-tight mb-2.5 opacity-0">
-            Full-Stack{' '}
-            <span className="text-lavender-glow font-bold">24 Tech Network</span>
+            Engineering With{' '}
+            <span className="text-lavender-glow font-bold">Modern Precision</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-300/75 opacity-0">
-            12 Frontend &amp; 3D technologies paired with 12 Backend, Database &amp; Cloud systems.
+            A unified full-stack ecosystem bridging interactive 3D frontends, resilient APIs, and scalable cloud infrastructure.
           </p>
         </div>
 
@@ -489,19 +489,19 @@ export default function ShowcaseSection() {
               </div>
 
               <p className="text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/80 mb-1">
-                CORE ENGINE
+                FULL-STACK CORE
               </p>
               <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mb-1.5">
                 Tech Stack
               </h3>
               <p className="text-[11px] text-slate-300/75 leading-relaxed mb-3.5">
-                24 Production Tools
+                Frontend • Backend • Cloud
               </p>
 
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-300/30">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-[10px] font-mono tracking-wider uppercase text-purple-200">
-                  12 Left • 12 Right
+                  Production Ready
                 </span>
               </div>
             </div>
