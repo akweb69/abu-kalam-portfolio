@@ -245,23 +245,18 @@ export default function Hero() {
     <section
       id="home"
       ref={heroRef}
-      className="relative w-full min-h-screen lg:h-screen lg:min-h-[740px] overflow-hidden bg-[#06050c] flex items-center"
+      className="relative z-10 w-full min-h-screen lg:h-screen lg:min-h-[740px] bg-transparent flex items-center"
     >
-      {/* Clean Deep Twilight Atmospheric Backdrop */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(circle at 72% 40%, rgba(126, 34, 206, 0.24) 0%, rgba(76, 29, 149, 0.14) 36%, rgba(6, 5, 12, 0.98) 76%)',
-          }}
-        />
-        <div className="absolute top-[12%] right-[14%] w-[480px] h-[480px] rounded-full bg-purple-600/18 blur-[140px]" />
-        <div className="absolute bottom-[6%] left-[10%] w-[520px] h-[300px] rounded-full bg-indigo-700/14 blur-[140px]" />
+      {/* Three.js Colorful Micro-Flowers & Delicate Petals (soft bottom feather) */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          maskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 86%, transparent 100%)',
+        }}
+      >
+        <Hero3DCanvas />
       </div>
-
-      {/* Three.js Colorful Micro-Flowers & Delicate Petals */}
-      <Hero3DCanvas />
 
       {/* Main Clean 2-Column Hero Container */}
       <div className="hero-scroll-layer relative z-20 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16 pt-28 pb-16 lg:py-0 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">

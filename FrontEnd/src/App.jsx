@@ -53,11 +53,27 @@ export default function App() {
 
       {/* Seamless Portfolio Experience */}
       <main>
-        {/* 01. Full-Screen 100vh Hero + 3D Hanging ID Card */}
-        <Hero />
+        {/* Unified Continuous Cosmic-Violet Backdrop for Hero + AboutMe (Zero Seam) */}
+        <div className="relative bg-[#06050c] overflow-x-clip">
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 80% 45% at 72% 20%, rgba(126, 34, 206, 0.24) 0%, rgba(76, 29, 149, 0.14) 36%, rgba(6, 5, 12, 0) 76%), radial-gradient(ellipse 75% 45% at 62% 72%, rgba(126, 34, 206, 0.20) 0%, rgba(76, 29, 149, 0.11) 40%, rgba(6, 5, 12, 0) 76%)',
+              }}
+            />
+            <div className="absolute top-[6%] right-[14%] w-[480px] h-[480px] rounded-full bg-purple-600/18 blur-[140px]" />
+            <div className="absolute top-[42%] left-[10%] w-[560px] h-[420px] rounded-full bg-indigo-700/14 blur-[150px]" />
+            <div className="absolute bottom-[10%] right-[16%] w-[460px] h-[460px] rounded-full bg-purple-600/14 blur-[140px]" />
+          </div>
 
-        {/* 02. About Me — Full 100vw × 100vh Clean White Canvas */}
-        <AboutMe />
+          {/* 01. Full-Screen 100vh Hero + 3D Hanging ID Card */}
+          <Hero />
+
+          {/* 02. About Me — Seamless 100vh Continuation */}
+          <AboutMe />
+        </div>
 
         {/* 03. Creative Process — 5-Step Vertical Journey */}
         <CreativeProcess />
