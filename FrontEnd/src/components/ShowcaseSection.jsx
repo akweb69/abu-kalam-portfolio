@@ -442,8 +442,8 @@ export default function ShowcaseSection() {
             </svg>
           )}
 
-          {/* Left Column: 12 Tech Stack Rows */}
-          <div className="relative z-10 flex flex-col gap-2 order-2 lg:order-1">
+          {/* Left Column: 12 Compact Logo + Name Tech Tiles (3x4 Grid) */}
+          <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3 order-2 lg:order-1">
             {LEFT_TECH_STACK.map((tech, idx) => {
               const isActive = activeIndex === idx;
               return (
@@ -455,49 +455,23 @@ export default function ShowcaseSection() {
                   }}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => setActiveIndex(idx)}
-                  className={`tech-row-left w-full text-left flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+                  className={`tech-row-left flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
                     isActive
-                      ? 'bg-purple-500/15 border-purple-300/70 shadow-[0_0_24px_rgba(168,85,247,0.24)]'
-                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/40'
+                      ? 'bg-purple-500/20 border-purple-300/75 shadow-[0_0_24px_rgba(168,85,247,0.3)] -translate-y-0.5'
+                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/45'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
-                        isActive
-                          ? 'bg-purple-500/30 border-purple-300/60'
-                          : 'bg-white/[0.04] border-white/10'
-                      }`}
-                    >
-                      <img
-                        src={tech.icon}
-                        alt={tech.name}
-                        loading="lazy"
-                        className="w-4 h-4 object-contain"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    </span>
-                    <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
-                        {tech.name}
-                      </h4>
-                      <p className="text-[10px] font-mono text-purple-200/60 truncate">
-                        {tech.role}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="relative flex items-center justify-center w-3.5 h-3.5 shrink-0">
-                    {isActive && (
-                      <span className="absolute w-3 h-3 rounded-full bg-purple-400/40 animate-ping" />
-                    )}
-                    <span
-                      className={`w-2 h-2 rounded-full transition-colors ${
-                        isActive ? 'bg-purple-300' : 'bg-white/20'
-                      }`}
-                    />
+                  <img
+                    src={tech.icon}
+                    alt={tech.name}
+                    loading="lazy"
+                    className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  <span className="text-[10px] sm:text-[11px] font-medium text-purple-50/90 text-center truncate w-full">
+                    {tech.name}
                   </span>
                 </button>
               );
@@ -508,20 +482,20 @@ export default function ShowcaseSection() {
           <div className="relative z-20 flex justify-center order-1 lg:order-2">
             <div
               ref={coreCardRef}
-              className="w-full max-w-[260px] lg:max-w-none rounded-3xl p-6 bg-[#11062b]/92 backdrop-blur-xl border border-purple-300/40 shadow-[0_20px_60px_rgba(107,33,168,0.32)] text-center"
+              className="w-full max-w-[230px] lg:max-w-none rounded-3xl p-5 sm:p-6 bg-[#11062b]/92 backdrop-blur-xl border border-purple-300/40 shadow-[0_20px_60px_rgba(107,33,168,0.32)] text-center"
             >
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-300/40 flex items-center justify-center mx-auto mb-4">
-                <Layers className="w-6 h-6 text-purple-200" />
+              <div className="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-300/40 flex items-center justify-center mx-auto mb-3.5">
+                <Layers className="w-5 h-5 text-purple-200" />
               </div>
 
-              <p className="text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/80 mb-1.5">
+              <p className="text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/80 mb-1">
                 CORE ENGINE
               </p>
-              <h3 className="text-xl font-bold text-white tracking-tight mb-2">
+              <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight mb-1.5">
                 Tech Stack
               </h3>
-              <p className="text-[11px] text-slate-300/75 leading-relaxed mb-4">
-                24 Production Technologies
+              <p className="text-[11px] text-slate-300/75 leading-relaxed mb-3.5">
+                24 Production Tools
               </p>
 
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-300/30">
@@ -533,8 +507,8 @@ export default function ShowcaseSection() {
             </div>
           </div>
 
-          {/* Right Column: 12 Tech Stack Rows */}
-          <div className="relative z-10 flex flex-col gap-2 order-3">
+          {/* Right Column: 12 Compact Logo + Name Tech Tiles (3x4 Grid) */}
+          <div className="relative z-10 grid grid-cols-3 gap-2.5 sm:gap-3 order-3">
             {RIGHT_TECH_STACK.map((tech, idx) => {
               const globalIdx = 12 + idx;
               const isActive = activeIndex === globalIdx;
@@ -547,49 +521,23 @@ export default function ShowcaseSection() {
                   }}
                   onMouseEnter={() => setActiveIndex(globalIdx)}
                   onClick={() => setActiveIndex(globalIdx)}
-                  className={`tech-row-right w-full text-left flex items-center justify-between gap-3 px-3.5 py-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+                  className={`tech-row-right flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
                     isActive
-                      ? 'bg-purple-500/15 border-purple-300/70 shadow-[0_0_24px_rgba(168,85,247,0.24)]'
-                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/40'
+                      ? 'bg-purple-500/20 border-purple-300/75 shadow-[0_0_24px_rgba(168,85,247,0.3)] -translate-y-0.5'
+                      : 'bg-[#0d0521]/75 border-white/10 hover:border-purple-300/45'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${
-                        isActive
-                          ? 'bg-purple-500/30 border-purple-300/60'
-                          : 'bg-white/[0.04] border-white/10'
-                      }`}
-                    >
-                      <img
-                        src={tech.icon}
-                        alt={tech.name}
-                        loading="lazy"
-                        className="w-4 h-4 object-contain"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                    </span>
-                    <div className="min-w-0">
-                      <h4 className="text-xs sm:text-sm font-semibold text-white truncate">
-                        {tech.name}
-                      </h4>
-                      <p className="text-[10px] font-mono text-purple-200/60 truncate">
-                        {tech.role}
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="relative flex items-center justify-center w-3.5 h-3.5 shrink-0">
-                    {isActive && (
-                      <span className="absolute w-3 h-3 rounded-full bg-purple-400/40 animate-ping" />
-                    )}
-                    <span
-                      className={`w-2 h-2 rounded-full transition-colors ${
-                        isActive ? 'bg-purple-300' : 'bg-white/20'
-                      }`}
-                    />
+                  <img
+                    src={tech.icon}
+                    alt={tech.name}
+                    loading="lazy"
+                    className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
+                  <span className="text-[10px] sm:text-[11px] font-medium text-purple-50/90 text-center truncate w-full">
+                    {tech.name}
                   </span>
                 </button>
               );
