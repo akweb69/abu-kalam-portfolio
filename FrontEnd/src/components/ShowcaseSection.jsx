@@ -19,12 +19,12 @@ function createDiscTexture() {
 }
 
 function buildMorphSphereGeometry() {
-  const geometry = new THREE.IcosahedronGeometry(1.75, 4);
+  const geometry = new THREE.SphereGeometry(1.75, 28, 20);
   const posAttr = geometry.attributes.position;
   const count = posAttr.count;
 
-  const morphSpike = new Float32Array(count * 3);
-  const morphWave = new Float32Array(count * 3);
+  const morphSculpt = new Float32Array(count * 3);
+  const morphOrganic = new Float32Array(count * 3);
 
   const v = new THREE.Vector3();
   const dir = new THREE.Vector3();
@@ -33,23 +33,23 @@ function buildMorphSphereGeometry() {
     v.fromBufferAttribute(posAttr, i);
     dir.copy(v).normalize();
 
-    // Morph Target 0: Faceted Crystalline Star
-    const spikeFactor =
-      1 + 0.48 * Math.sin(dir.x * 4.2) * Math.cos(dir.y * 4.2) * Math.sin(dir.z * 4.2);
-    morphSpike[i * 3] = v.x * spikeFactor;
-    morphSpike[i * 3 + 1] = v.y * spikeFactor;
-    morphSpike[i * 3 + 2] = v.z * spikeFactor;
+    // Morph Target 0: Asymmetric Lobed Stretch
+    const sx = 1 + 0.35 * Math.sin(dir.y * Math.PI + 0.6);
+    const sy = 1 + 0.25 * Math.cos(dir.x * Math.PI);
+    morphSculpt[i * 3] = v.x * sx;
+    morphSculpt[i * 3 + 1] = v.y * sy;
+    morphSculpt[i * 3 + 2] = v.z * (1 + 0.28 * Math.sin(dir.z * 2.5));
 
-    // Morph Target 1: Organic Sculpted Ripple
-    const waveFactor = 1 + 0.32 * Math.sin(dir.y * 5.0 + dir.x * 3.0);
-    morphWave[i * 3] = v.x * waveFactor;
-    morphWave[i * 3 + 1] = v.y * waveFactor;
-    morphWave[i * 3 + 2] = v.z * waveFactor;
+    // Morph Target 1: Organic Pear / Bulge Deformation (matches AnimatedMorphSphere)
+    const bulge = 1 + 0.36 * Math.sin(dir.y * 2.4 + 0.4) + 0.22 * Math.cos(dir.x * 2.6);
+    morphOrganic[i * 3] = v.x * bulge;
+    morphOrganic[i * 3 + 1] = v.y * (1 + 0.24 * dir.y);
+    morphOrganic[i * 3 + 2] = v.z * bulge;
   }
 
   geometry.morphAttributes.position = [
-    new THREE.BufferAttribute(morphSpike, 3),
-    new THREE.BufferAttribute(morphWave, 3),
+    new THREE.BufferAttribute(morphSculpt, 3),
+    new THREE.BufferAttribute(morphOrganic, 3),
   ];
 
   return geometry;
@@ -64,48 +64,44 @@ export default function ShowcaseSection() {
     const container = containerRef.current;
     if (!section || !container) return;
 
-    const width = container.clientWidth || window.innerWidth;
+    const width = container.clientWidth || window.innerWidth * 0.5;
     const height = container.clientHeight || window.innerHeight;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.2, 100);
-    camera.position.set(0, 2.2, 5.4);
+    camera.position.set(0, 3.2, 5.2);
 
     const scene = new THREE.Scene();
 
-    // Clean Studio Lighting for White Background
-    scene.add(new THREE.AmbientLight(0xffffff, 1.1));
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
-    keyLight.position.set(5, 8, 6);
-    scene.add(keyLight);
-
-    const light1 = new THREE.PointLight(0xa855f7, 85, 40);
-    light1.position.set(6, 6, 6);
+    // Matches Three.js webgl_morphtargets_sphere dual red/green point lights
+    const light1 = new THREE.PointLight(0xff2200, 380, 100);
+    light1.position.set(10, 10, 10);
     scene.add(light1);
 
-    const light2 = new THREE.PointLight(0x38bdf8, 65, 40);
-    light2.position.set(-6, -5, -4);
+    const light2 = new THREE.PointLight(0x22ff00, 110, 100);
+    light2.position.set(-10, -10, -10);
     scene.add(light2);
+
+    scene.add(new THREE.AmbientLight(0x2a1414, 1.4));
 
     const geometry = buildMorphSphereGeometry();
     const material = new THREE.MeshStandardMaterial({
-      color: 0x2e1065,
-      metalness: 0.58,
-      roughness: 0.22,
+      color: 0xffffff,
+      roughness: 0.48,
+      metalness: 0.12,
       flatShading: true,
     });
 
     const mesh = new THREE.Mesh(geometry, material);
     mesh.rotation.z = Math.PI / 2;
     mesh.morphTargetInfluences = [0, 0];
-    mesh.morphTargetDictionary = { spike: 0, wave: 1 };
+    mesh.morphTargetDictionary = { sculpt: 0, organic: 1 };
     scene.add(mesh);
 
     const discTexture = createDiscTexture();
     const pointsMaterial = new THREE.PointsMaterial({
-      size: 8,
+      size: 6,
       sizeAttenuation: false,
-      color: 0x9333ea,
+      color: 0xffffff,
       map: discTexture,
       alphaTest: 0.5,
       transparent: true,
@@ -129,7 +125,7 @@ export default function ShowcaseSection() {
 
     const clock = new THREE.Clock();
     let sign = 1;
-    const speed = 0.48;
+    const speed = 0.5;
     let isVisible = true;
     let rafId = null;
 
@@ -147,7 +143,6 @@ export default function ShowcaseSection() {
         0,
         Math.min(1, mesh.morphTargetInfluences[1] + step * sign)
       );
-      mesh.morphTargetInfluences[0] = 1 - mesh.morphTargetInfluences[1];
 
       if (mesh.morphTargetInfluences[1] <= 0 || mesh.morphTargetInfluences[1] >= 1) {
         sign *= -1;
@@ -159,12 +154,15 @@ export default function ShowcaseSection() {
     };
 
     const handleResize = () => {
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
+      const w = container.clientWidth || 1;
+      const h = container.clientHeight || 1;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
     };
+
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -183,6 +181,7 @@ export default function ShowcaseSection() {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', handleResize);
       controls.dispose();
@@ -202,12 +201,18 @@ export default function ShowcaseSection() {
       id="showcase"
       ref={sectionRef}
       aria-label="3D Morph Targets Sphere Showcase"
-      className="relative w-full h-screen min-h-[540px] bg-white overflow-hidden"
+      className="relative w-full min-h-screen lg:h-screen bg-white overflow-hidden"
     >
-      <div
-        ref={containerRef}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
-      />
+      <div className="w-full h-full max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-2 items-center">
+        {/* Left Column: Three.js WebGL Morph Targets Sphere */}
+        <div
+          ref={containerRef}
+          className="w-full h-[52vh] lg:h-full min-h-[380px] cursor-grab active:cursor-grabbing"
+        />
+
+        {/* Right Column: Clean White Space Ready for Content */}
+        <div className="w-full h-[48vh] lg:h-full" />
+      </div>
     </section>
   );
 }
