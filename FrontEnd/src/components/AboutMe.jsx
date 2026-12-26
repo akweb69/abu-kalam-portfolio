@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import idPhoto from '../assets/abu-kalam-id.jpg';
+import aboutPortrait from '../assets/abu-kalam-about-portrait.png';
 
 /* ============================================================================
    Compact Geographic World Map Polygons [lon, lat] in Degrees
@@ -631,19 +631,17 @@ export default function AboutMe() {
         }}
       />
 
-      {/* Profile Image — Bottom Center */}
+      {/* Transparent Profile Cutout — Bottom Center */}
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 z-10 pointer-events-none flex justify-center items-end">
-        <div className="relative w-52 sm:w-60 md:w-68 lg:w-72 aspect-[4/5] rounded-t-full overflow-hidden border-t border-x border-purple-300/25">
-          <img
-            src={idPhoto}
-            alt="Abu Kalam — Full-Stack Software Engineer"
-            className="w-full h-full object-cover object-top"
-            style={{
-              maskImage: 'linear-gradient(to bottom, black 76%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 76%, transparent 100%)',
-            }}
-          />
-        </div>
+        <img
+          src={aboutPortrait}
+          alt="Abu Kalam — Full-Stack Software Engineer"
+          className="w-[320px] sm:w-[390px] md:w-[460px] lg:w-[520px] xl:w-[560px] max-h-[78vh] h-auto object-contain select-none"
+          style={{
+            maskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 80%, transparent 100%)',
+          }}
+        />
       </div>
     </section>
   );
