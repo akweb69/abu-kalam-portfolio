@@ -586,14 +586,14 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Bottom-Left: Minimal Scroll Indicator */}
+      {/* Bottom-Center: Minimal Scroll Indicator */}
       <a
         href="#process"
         onClick={(e) => {
           e.preventDefault();
           document.querySelector('#process')?.scrollIntoView({ behavior: 'smooth' });
         }}
-        className="hidden sm:inline-flex items-center gap-3.5 absolute bottom-8 left-6 sm:left-10 lg:left-16 z-20 group"
+        className="hidden sm:inline-flex items-center gap-3.5 absolute bottom-8 left-1/2 -translate-x-1/2 z-20 group whitespace-nowrap"
       >
         <span className="relative w-5 h-8 rounded-full border border-purple-300/35 flex items-start justify-center p-1 group-hover:border-purple-300/80 transition-colors">
           <span className="w-1 h-2 rounded-full bg-purple-300 animate-bounce" />
