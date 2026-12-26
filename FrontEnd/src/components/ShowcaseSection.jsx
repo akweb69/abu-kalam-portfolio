@@ -5,65 +5,31 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ============================================================================
-   6 Pipeline Rows x 4 Tech Stack Cards = 24 Technologies
-   Serpentine flow: Even rows (L -> R), Odd rows (R -> L)
-   ============================================================================ */
-const PIPELINE_ROWS = [
-  {
-    stage: '01 • Frontend Core',
-    items: [
-      { id: 'typescript', name: 'TypeScript', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
-      { id: 'javascript', name: 'JavaScript ES2025', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
-      { id: 'react', name: 'React.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
-      { id: 'nextjs', name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
-    ],
-  },
-  {
-    stage: '02 • Motion & 3D',
-    items: [
-      { id: 'tailwind', name: 'Tailwind CSS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
-      { id: 'threejs', name: 'Three.js', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
-      { id: 'gsap', name: 'GSAP Motion', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
-      { id: 'framer', name: 'Framer Motion', icon: 'https://cdn.simpleicons.org/framer/FFFFFF' },
-    ],
-  },
-  {
-    stage: '03 • UI & Shaders',
-    items: [
-      { id: 'redux', name: 'Redux Toolkit', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg' },
-      { id: 'vite', name: 'Vite', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg' },
-      { id: 'html5', name: 'HTML5 & CSS3', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg' },
-      { id: 'webgl', name: 'GLSL Shaders', icon: 'https://cdn.simpleicons.org/webgl/990000' },
-    ],
-  },
-  {
-    stage: '04 • Backend & Real-Time',
-    items: [
-      { id: 'nodejs', name: 'Node.js', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
-      { id: 'express', name: 'Express.js', icon: 'https://cdn.simpleicons.org/express/FFFFFF' },
-      { id: 'nestjs', name: 'NestJS', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
-      { id: 'socketio', name: 'Socket.io', icon: 'https://cdn.simpleicons.org/socketdotio/FFFFFF' },
-    ],
-  },
-  {
-    stage: '05 • APIs & Databases',
-    items: [
-      { id: 'graphql', name: 'GraphQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg' },
-      { id: 'mongodb', name: 'MongoDB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
-      { id: 'postgresql', name: 'PostgreSQL', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
-      { id: 'prisma', name: 'Prisma ORM', icon: 'https://cdn.simpleicons.org/prisma/FFFFFF' },
-    ],
-  },
-  {
-    stage: '06 • Cloud & DevOps',
-    items: [
-      { id: 'redis', name: 'Redis', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
-      { id: 'docker', name: 'Docker', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
-      { id: 'aws', name: 'AWS & Cloudflare', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
-      { id: 'stripe', name: 'Stripe & CI/CD', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
-    ],
-  },
+const TECH_STACK = [
+  { id: 'typescript', name: 'TypeScript', color: '#3178C6', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg' },
+  { id: 'javascript', name: 'JavaScript', color: '#F7DF1E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg' },
+  { id: 'react', name: 'React.js', color: '#61DAFB', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg' },
+  { id: 'nextjs', name: 'Next.js', color: '#E2E8F0', icon: 'https://cdn.simpleicons.org/nextdotjs/FFFFFF' },
+  { id: 'tailwind', name: 'Tailwind CSS', color: '#06B6D4', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg' },
+  { id: 'threejs', name: 'Three.js', color: '#C084FC', icon: 'https://cdn.simpleicons.org/threedotjs/FFFFFF' },
+  { id: 'gsap', name: 'GSAP Motion', color: '#88CE02', icon: 'https://cdn.simpleicons.org/greensock/88CE02' },
+  { id: 'framer', name: 'Framer Motion', color: '#E879F9', icon: 'https://cdn.simpleicons.org/framer/FFFFFF' },
+  { id: 'redux', name: 'Redux Toolkit', color: '#764ABC', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg' },
+  { id: 'vite', name: 'Vite', color: '#646CFF', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vitejs/vitejs-original.svg' },
+  { id: 'html5', name: 'HTML5 & CSS3', color: '#E34F26', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg' },
+  { id: 'webgl', name: 'GLSL Shaders', color: '#F43F5E', icon: 'https://cdn.simpleicons.org/webgl/FFFFFF' },
+  { id: 'nodejs', name: 'Node.js', color: '#5FA04E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg' },
+  { id: 'express', name: 'Express.js', color: '#CBD5E1', icon: 'https://cdn.simpleicons.org/express/FFFFFF' },
+  { id: 'nestjs', name: 'NestJS', color: '#E0234E', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nestjs/nestjs-original.svg' },
+  { id: 'graphql', name: 'GraphQL', color: '#E10098', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/graphql/graphql-plain.svg' },
+  { id: 'socketio', name: 'Socket.io', color: '#38BDF8', icon: 'https://cdn.simpleicons.org/socketdotio/FFFFFF' },
+  { id: 'mongodb', name: 'MongoDB', color: '#47A248', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg' },
+  { id: 'postgresql', name: 'PostgreSQL', color: '#4169E1', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg' },
+  { id: 'prisma', name: 'Prisma ORM', color: '#38BDF8', icon: 'https://cdn.simpleicons.org/prisma/FFFFFF' },
+  { id: 'redis', name: 'Redis', color: '#FF4438', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg' },
+  { id: 'docker', name: 'Docker', color: '#2496ED', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg' },
+  { id: 'aws', name: 'AWS & Cloud', color: '#FF9900', icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg' },
+  { id: 'stripe', name: 'Stripe & CI/CD', color: '#635BFF', icon: 'https://cdn.simpleicons.org/stripe/635BFF' },
 ];
 
 function createSoftParticleTexture() {
@@ -88,15 +54,21 @@ export default function ShowcaseSection() {
   const sectionRef = useRef(null);
   const bgWrapRef = useRef(null);
   const headerRef = useRef(null);
-  const pipelineWrapRef = useRef(null);
-  const rowRefs = useRef([]);
-  const cardRefs = useRef({});
+  const stageRef = useRef(null);
+  const nodeRefs = useRef([]);
+  const glowRefs = useRef([]);
+  const revealedRef = useRef(new Array(TECH_STACK.length).fill(false));
   const pipePathRef = useRef(null);
   const pipeGlowRef = useRef(null);
   const pipeOrbRef = useRef(null);
   const pipeOrbHaloRef = useRef(null);
 
-  const [pipeGeo, setPipeGeo] = useState({ width: 1000, height: 900, d: '' });
+  const [layout, setLayout] = useState({
+    width: 1200,
+    height: 2600,
+    d: '',
+    nodeCoords: [],
+  });
 
   // 1. Three.js 3D Cosmic Particle Wave Background
   useEffect(() => {
@@ -124,13 +96,10 @@ export default function ShowcaseSection() {
     wrap.appendChild(renderer.domElement);
 
     const particleTex = createSoftParticleTexture();
-
     const cols = 52;
     const rows = 30;
-    const totalWave = cols * rows;
-    const wavePositions = new Float32Array(totalWave * 3);
-    const waveColors = new Float32Array(totalWave * 3);
-
+    const wavePositions = new Float32Array(cols * rows * 3);
+    const waveColors = new Float32Array(cols * rows * 3);
     const palette = [
       new THREE.Color('#c084fc'),
       new THREE.Color('#a855f7'),
@@ -161,7 +130,7 @@ export default function ShowcaseSection() {
       map: particleTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.48,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
@@ -231,86 +200,62 @@ export default function ShowcaseSection() {
     };
   }, []);
 
-  // 2. Compute Serpentine Pipeline SVG Path passing through every card (snake order)
+  // 2. Compute Wide-Container Serpentine Wave Coordinates & Smooth SVG Path
   useEffect(() => {
-    const wrap = pipelineWrapRef.current;
-    if (!wrap) return;
+    const stage = stageRef.current;
+    if (!stage) return;
 
-    const computePipeline = () => {
-      const wrapRect = wrap.getBoundingClientRect();
-      const orderedPts = [];
+    const computeWave = () => {
+      const w = stage.clientWidth || 1200;
+      const isMobile = w < 640;
+      const stepY = isMobile ? 105 : 118;
+      const topPad = 60;
+      const bottomPad = 80;
+      const totalH = topPad + (TECH_STACK.length - 1) * stepY + bottomPad;
 
-      PIPELINE_ROWS.forEach((row, rowIdx) => {
-        const isOddRow = rowIdx % 2 === 1;
-        const rowPts = row.items
-          .map((item) => {
-            const el = cardRefs.current[item.id];
-            if (!el) return null;
-            const r = el.getBoundingClientRect();
-            return {
-              x: r.left - wrapRect.left + r.width / 2,
-              y: r.top - wrapRect.top + r.height / 2,
-            };
-          })
-          .filter(Boolean);
+      // Wide sinusoidal wave: starts centered at top (1 node), then winds back and forth
+      const ampX = isMobile ? w * 0.27 : w * 0.34;
+      const centerX = w * 0.5;
 
-        // On desktop (4-col), reverse odd rows for serpentine S-turn flow
-        if (wrapRect.width >= 768 && isOddRow) {
-          rowPts.reverse();
-        }
-        orderedPts.push(...rowPts);
-      });
+      const coords = TECH_STACK.map((_, i) => ({
+        x: centerX + ampX * Math.sin(i * 0.82),
+        y: topPad + i * stepY,
+      }));
 
-      if (orderedPts.length < 2) return;
-
-      let d = `M ${orderedPts[0].x.toFixed(1)} ${orderedPts[0].y.toFixed(1)}`;
-      for (let i = 0; i < orderedPts.length - 1; i++) {
-        const p0 = orderedPts[i];
-        const p1 = orderedPts[i + 1];
-        const dx = Math.abs(p1.x - p0.x);
-        const dy = Math.abs(p1.y - p0.y);
-
-        if (dy < 20) {
-          // Horizontal segment across row with subtle wave
-          const midX = (p0.x + p1.x) / 2;
-          d += ` C ${midX.toFixed(1)} ${p0.y.toFixed(1)}, ${midX.toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-        } else if (dx < 25) {
-          // Vertical U-turn bend at the edge of a row
-          const dir = p0.x > wrapRect.width / 2 ? 1 : -1;
-          const bulge = (wrapRect.width >= 768 ? 44 : 26) * dir;
-          const midY = (p0.y + p1.y) / 2;
-          d += ` C ${(p0.x + bulge).toFixed(1)} ${p0.y.toFixed(1)}, ${(p1.x + bulge).toFixed(1)} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-        } else {
-          // Diagonal transition (mobile 2-col row wrap)
-          const midY = (p0.y + p1.y) / 2;
-          d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
-        }
+      let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const p0 = coords[i];
+        const p1 = coords[i + 1];
+        const midY = (p0.y + p1.y) / 2;
+        d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
       }
 
-      setPipeGeo({
-        width: Math.max(1, Math.round(wrapRect.width)),
-        height: Math.max(1, Math.round(wrapRect.height)),
-        d,
-      });
+      setLayout({ width: w, height: totalH, d, nodeCoords: coords });
     };
 
-    computePipeline();
-    const ro = new ResizeObserver(computePipeline);
-    ro.observe(wrap);
-    window.addEventListener('resize', computePipeline);
+    computeWave();
+    const ro = new ResizeObserver(computeWave);
+    ro.observe(stage);
+    window.addEventListener('resize', computeWave);
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', computePipeline);
+      window.removeEventListener('resize', computeWave);
     };
   }, []);
 
-  // 3. GSAP Scroll-Scrubbed Pipeline Draw + Continuous In-View Row Choreography
+  // 3. Scroll-Driven Winding Pipeline + One-by-One Glowing Circular Node Reveal
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    const stage = stageRef.current;
+    const pipePath = pipePathRef.current;
+    const pipeGlow = pipeGlowRef.current;
+    const orb = pipeOrbRef.current;
+    const orbHalo = pipeOrbHaloRef.current;
+
+    if (!section || !stage || !pipePath || !layout.d) return;
 
     const ctx = gsap.context(() => {
-      // Header entrance (replays on every entry)
+      // Header entrance
       if (headerRef.current) {
         const hTl = gsap.timeline({ paused: true });
         hTl.fromTo(
@@ -318,7 +263,6 @@ export default function ShowcaseSection() {
           { opacity: 0, y: 20 },
           { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }
         );
-
         ScrollTrigger.create({
           trigger: headerRef.current,
           start: 'top 84%',
@@ -326,115 +270,118 @@ export default function ShowcaseSection() {
           onEnter: () => hTl.restart(true),
           onEnterBack: () => hTl.restart(true),
         });
-
-        ScrollTrigger.create({
-          trigger: headerRef.current,
-          start: 'top bottom',
-          end: 'bottom top',
-          onLeave: () => hTl.pause(0),
-          onLeaveBack: () => hTl.pause(0),
-        });
       }
 
-      // Scroll-scrubbed Serpentine Pipeline Draw + Traveling Glowing Orb
-      const pipePath = pipePathRef.current;
-      const pipeGlow = pipeGlowRef.current;
-      const orb = pipeOrbRef.current;
-      const orbHalo = pipeOrbHaloRef.current;
+      const totalLen = pipePath.getTotalLength();
+      if (totalLen <= 0) return;
 
-      if (pipePath && pipeGeo.d) {
-        const totalLen = pipePath.getTotalLength();
-        if (totalLen > 0) {
-          gsap.set([pipePath, pipeGlow], {
-            strokeDasharray: totalLen,
-            strokeDashoffset: totalLen,
-          });
+      gsap.set([pipePath, pipeGlow], {
+        strokeDasharray: totalLen,
+        strokeDashoffset: totalLen,
+      });
 
-          const startPt = pipePath.getPointAtLength(0);
-          if (orb && orbHalo) {
-            gsap.set([orb, orbHalo], { attr: { cx: startPt.x, cy: startPt.y }, opacity: 1 });
-          }
-
-          gsap.to([pipePath, pipeGlow], {
-            strokeDashoffset: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: pipelineWrapRef.current,
-              start: 'top 72%',
-              end: 'bottom 60%',
-              scrub: 0.6,
-              onUpdate: (self) => {
-                if (!orb || !orbHalo) return;
-                const pt = pipePath.getPointAtLength(self.progress * totalLen);
-                orb.setAttribute('cx', pt.x.toFixed(1));
-                orb.setAttribute('cy', pt.y.toFixed(1));
-                orbHalo.setAttribute('cx', pt.x.toFixed(1));
-                orbHalo.setAttribute('cy', pt.y.toFixed(1));
-              },
-            },
-          });
-        }
+      const startPt = pipePath.getPointAtLength(0);
+      if (orb && orbHalo) {
+        gsap.set([orb, orbHalo], { attr: { cx: startPt.x, cy: startPt.y }, opacity: 1 });
       }
 
-      // Per-Row Continuous Scroll-In-View Animation (4 cards per row, staggered in flow direction)
-      rowRefs.current.forEach((rowEl, rowIdx) => {
-        if (!rowEl) return;
-        const cards = Array.from(rowEl.querySelectorAll('.pipe-tech-card'));
-        const isOddRow = rowIdx % 2 === 1;
-        const orderedCards = isOddRow ? [...cards].reverse() : cards;
-        const label = rowEl.querySelector('.pipe-stage-label');
+      // Initialize all circular nodes hidden until the scroll pipeline reaches them
+      nodeRefs.current.forEach((el, idx) => {
+        if (!el) return;
+        revealedRef.current[idx] = false;
+        gsap.set(el, { opacity: 0, scale: 0.45, y: 18 });
+        const glowEl = glowRefs.current[idx];
+        if (glowEl) gsap.set(glowEl, { opacity: 0, scale: 0.5 });
+      });
 
-        const rowTl = gsap.timeline({ paused: true });
+      const triggerNodeReveal = (idx, reveal) => {
+        const el = nodeRefs.current[idx];
+        const glowEl = glowRefs.current[idx];
+        if (!el) return;
 
-        if (label) {
-          rowTl.fromTo(
-            label,
-            { opacity: 0, x: isOddRow ? 16 : -16 },
-            { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out' },
-            0
-          );
-        }
-
-        rowTl.fromTo(
-          orderedCards,
-          { opacity: 0, y: 24, scale: 0.9 },
-          {
+        if (reveal) {
+          gsap.to(el, {
             opacity: 1,
-            y: 0,
             scale: 1,
-            duration: 0.5,
-            stagger: 0.09,
-            ease: 'back.out(1.5)',
+            y: 0,
+            duration: 0.55,
+            ease: 'back.out(1.75)',
+            overwrite: 'auto',
+          });
+          if (glowEl) {
+            gsap.fromTo(
+              glowEl,
+              { opacity: 0.95, scale: 1.55 },
+              {
+                opacity: 0.38,
+                scale: 1.05,
+                duration: 0.85,
+                ease: 'power2.out',
+                overwrite: 'auto',
+              }
+            );
+          }
+        } else {
+          gsap.to(el, {
+            opacity: 0,
+            scale: 0.45,
+            y: 18,
+            duration: 0.32,
+            ease: 'power2.in',
+            overwrite: 'auto',
+          });
+          if (glowEl) {
+            gsap.to(glowEl, {
+              opacity: 0,
+              scale: 0.5,
+              duration: 0.25,
+              overwrite: 'auto',
+            });
+          }
+        }
+      };
+
+      gsap.to([pipePath, pipeGlow], {
+        strokeDashoffset: 0,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: stage,
+          start: 'top 72%',
+          end: 'bottom 68%',
+          scrub: 0.55,
+          onUpdate: (self) => {
+            const p = self.progress;
+            if (orb && orbHalo) {
+              const pt = pipePath.getPointAtLength(p * totalLen);
+              orb.setAttribute('cx', pt.x.toFixed(1));
+              orb.setAttribute('cy', pt.y.toFixed(1));
+              orbHalo.setAttribute('cx', pt.x.toFixed(1));
+              orbHalo.setAttribute('cy', pt.y.toFixed(1));
+            }
+
+            // Reveal each circular node one-by-one as the pipeline reaches it
+            const count = TECH_STACK.length;
+            for (let i = 0; i < count; i++) {
+              const threshold = i === 0 ? 0.005 : i / (count - 1) - 0.015;
+              const shouldReveal = p >= threshold;
+              if (revealedRef.current[i] !== shouldReveal) {
+                revealedRef.current[i] = shouldReveal;
+                triggerNodeReveal(i, shouldReveal);
+              }
+            }
           },
-          0.08
-        );
-
-        ScrollTrigger.create({
-          trigger: rowEl,
-          start: 'top 86%',
-          end: 'bottom 14%',
-          onEnter: () => rowTl.restart(true),
-          onEnterBack: () => rowTl.restart(true),
-        });
-
-        ScrollTrigger.create({
-          trigger: rowEl,
-          start: 'top bottom',
-          end: 'bottom top',
-          onLeave: () => rowTl.pause(0),
-          onLeaveBack: () => rowTl.pause(0),
-        });
+        },
       });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [pipeGeo.d]);
+  }, [layout.d]);
 
   return (
     <section
       id="showcase"
       ref={sectionRef}
-      aria-label="Technology Stack Pipeline"
+      aria-label="Technology Stack Serpentine Pipeline"
       className="relative w-full py-24 sm:py-32 bg-[#06050c] overflow-hidden"
     >
       {/* Atmospheric Glows */}
@@ -448,11 +395,11 @@ export default function ShowcaseSection() {
         />
       </div>
 
-      {/* Three.js 3D Cosmic Particle Wave Background */}
+      {/* Three.js 3D Cosmic Particle Wave Background (Fixed within section viewport) */}
       <div
         ref={bgWrapRef}
         aria-hidden="true"
-        className="absolute inset-0 z-0 pointer-events-none"
+        className="sticky top-0 h-screen -mb-[100vh] inset-x-0 z-0 pointer-events-none"
         style={{
           maskImage:
             'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
@@ -461,116 +408,130 @@ export default function ShowcaseSection() {
         }}
       />
 
-      <div className="relative z-10 max-w-5xl w-full mx-auto px-5 sm:px-10">
+      {/* Wide Container Matching CreativeProcess (max-w-[1600px]) */}
+      <div className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16">
         {/* Section Header */}
-        <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-14 sm:mb-20">
-          <p className="text-[11px] font-mono tracking-[0.32em] uppercase text-purple-300/80 mb-3 opacity-0">
+        <div ref={headerRef} className="max-w-3xl mx-auto text-center mb-14 sm:mb-20">
+          <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/80 mb-3 opacity-0">
             04. TECHNOLOGY ECOSYSTEM
           </p>
-          <h2 className="text-2xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-white leading-tight mb-3 opacity-0">
+          <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight text-white leading-tight mb-4 opacity-0">
             Engineering With{' '}
             <span className="text-lavender-glow font-bold">Modern Precision</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-300/75 opacity-0">
-            A unified full-stack pipeline bridging interactive 3D frontends, resilient APIs, and scalable cloud infrastructure.
+          <p className="text-xs sm:text-base text-slate-300/75 opacity-0">
+            Scroll down to trace our full-stack pipeline as each technology illuminates in sequence.
           </p>
         </div>
 
-        {/* Serpentine 4-Card-Per-Row Tech Stack Pipeline */}
-        <div ref={pipelineWrapRef} className="relative space-y-10 sm:space-y-14">
-          {/* SVG Serpentine Pipeline Path Behind Cards */}
-          {pipeGeo.d && (
+        {/* Winding Serpentine Circular Node Stage */}
+        <div
+          ref={stageRef}
+          className="relative w-full"
+          style={{ height: `${layout.height}px` }}
+        >
+          {/* SVG Winding S-Wave Pipeline */}
+          {layout.d && (
             <svg
               aria-hidden="true"
-              width={pipeGeo.width}
-              height={pipeGeo.height}
-              viewBox={`0 0 ${pipeGeo.width} ${pipeGeo.height}`}
+              width={layout.width}
+              height={layout.height}
+              viewBox={`0 0 ${layout.width} ${layout.height}`}
               className="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"
             >
               <defs>
-                <linearGradient id="tech-pipe-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id="serpentine-tech-grad" x1="0%" y1="0%" x2="0%" y2="100%">
                   <stop offset="0%" stopColor="#c084fc" />
                   <stop offset="50%" stopColor="#e879f9" />
                   <stop offset="100%" stopColor="#67e8f9" />
                 </linearGradient>
               </defs>
-              {/* Static Dim Track */}
+
+              {/* Dim Base Path */}
               <path
-                d={pipeGeo.d}
+                d={layout.d}
                 fill="none"
                 stroke="rgba(192, 132, 252, 0.14)"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              {/* Soft Glow */}
-              <path
-                ref={pipeGlowRef}
-                d={pipeGeo.d}
-                fill="none"
-                stroke="url(#tech-pipe-grad)"
-                strokeWidth="8"
-                strokeLinecap="round"
-                opacity="0.22"
-                style={{ filter: 'blur(5px)' }}
-              />
-              {/* Foreground Scrubbed Pipeline Beam */}
-              <path
-                ref={pipePathRef}
-                d={pipeGeo.d}
-                fill="none"
-                stroke="url(#tech-pipe-grad)"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
-              {/* Leading Orb */}
-              <circle ref={pipeOrbHaloRef} r="12" fill="rgba(216, 180, 254, 0.28)" opacity="0" />
-              <circle ref={pipeOrbRef} r="4.5" fill="#ffffff" opacity="0" />
+              {/* Soft Ambient Pipeline Glow */}
+              <path
+                ref={pipeGlowRef}
+                d={layout.d}
+                fill="none"
+                stroke="url(#serpentine-tech-grad)"
+                strokeWidth="12"
+                strokeLinecap="round"
+                opacity="0.26"
+                style={{ filter: 'blur(7px)' }}
+              />
+              {/* Crisp Scrubbed Pipeline Beam */}
+              <path
+                ref={pipePathRef}
+                d={layout.d}
+                fill="none"
+                stroke="url(#serpentine-tech-grad)"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              {/* Traveling Glowing Leading Orb */}
+              <circle ref={pipeOrbHaloRef} r="16" fill="rgba(216, 180, 254, 0.32)" opacity="0" />
+              <circle ref={pipeOrbRef} r="5.5" fill="#ffffff" opacity="0" />
             </svg>
           )}
 
-          {PIPELINE_ROWS.map((row, rowIdx) => {
-            const isOddRow = rowIdx % 2 === 1;
+          {/* 24 Circular Glowing Tech Medallions Positioned Along the Wave */}
+          {layout.nodeCoords.map((pt, idx) => {
+            const tech = TECH_STACK[idx];
             return (
               <div
-                key={row.stage}
+                key={tech.id}
                 ref={(el) => {
-                  rowRefs.current[rowIdx] = el;
+                  nodeRefs.current[idx] = el;
                 }}
-                className="relative z-10"
+                style={{
+                  left: `${pt.x}px`,
+                  top: `${pt.y}px`,
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group"
               >
+                {/* Luminous Burst Halo Behind Circle */}
                 <div
-                  className={`pipe-stage-label mb-3 text-[10px] font-mono tracking-[0.26em] uppercase text-purple-300/70 ${
-                    isOddRow ? 'md:text-right' : 'text-left'
-                  }`}
+                  ref={(el) => {
+                    glowRefs.current[idx] = el;
+                  }}
+                  aria-hidden="true"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[58%] w-24 h-24 sm:w-28 sm:h-28 rounded-full pointer-events-none"
+                  style={{
+                    background: `radial-gradient(circle, ${tech.color}66 0%, transparent 70%)`,
+                    filter: 'blur(10px)',
+                  }}
+                />
+
+                {/* Circular Glass Orb */}
+                <div
+                  className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#100626]/95 backdrop-blur-xl border-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
+                  style={{
+                    borderColor: `${tech.color}99`,
+                    boxShadow: `0 0 28px ${tech.color}40, inset 0 0 18px ${tech.color}22`,
+                  }}
                 >
-                  {row.stage}
+                  <img
+                    src={tech.icon}
+                    alt={tech.name}
+                    loading="lazy"
+                    className="w-7 h-7 sm:w-9 sm:h-9 object-contain"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                  />
                 </div>
 
-                {/* 4 Tech Stack Cards per Line (2x2 on small phones, 4-in-a-row on md+) */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-5">
-                  {row.items.map((tech) => (
-                    <div
-                      key={tech.id}
-                      ref={(el) => {
-                        cardRefs.current[tech.id] = el;
-                      }}
-                      className="pipe-tech-card group flex flex-col items-center justify-center gap-2.5 py-5 px-3 rounded-2xl bg-[#0e0622]/90 backdrop-blur-md border border-purple-300/20 hover:border-purple-300/65 hover:-translate-y-1 hover:shadow-[0_12px_36px_rgba(168,85,247,0.28)] transition-all duration-300 opacity-0"
-                    >
-                      <img
-                        src={tech.icon}
-                        alt={tech.name}
-                        loading="lazy"
-                        className="w-8 h-8 sm:w-9 sm:h-9 object-contain group-hover:scale-110 transition-transform duration-300"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
-                      />
-                      <span className="text-xs sm:text-sm font-medium text-purple-50/90 text-center truncate w-full group-hover:text-white transition-colors">
-                        {tech.name}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                {/* Crisp Name Badge Below Circle */}
+                <span className="mt-2.5 px-2.5 py-0.5 rounded-full bg-[#0b041c]/90 border border-purple-300/20 text-[11px] sm:text-xs font-medium tracking-wide text-purple-50 whitespace-nowrap shadow-md">
+                  {tech.name}
+                </span>
               </div>
             );
           })}
