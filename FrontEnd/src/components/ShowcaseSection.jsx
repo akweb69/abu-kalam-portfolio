@@ -53,7 +53,7 @@ function createSoftParticleTexture() {
 export default function ShowcaseSection() {
   const sectionRef = useRef(null);
   const bgWrapRef = useRef(null);
-  const headerRef = useRef(null);
+  const viewportRef = useRef(null);
   const stageRef = useRef(null);
   const nodeRefs = useRef([]);
   const glowRefs = useRef([]);
@@ -65,12 +65,13 @@ export default function ShowcaseSection() {
 
   const [layout, setLayout] = useState({
     width: 1200,
-    height: 2600,
+    height: 2800,
+    viewportHeight: 520,
     d: '',
     nodeCoords: [],
   });
 
-  // 1. Three.js 3D Cosmic Particle Wave Background
+  // 1. Permanent Full-Section 100vh Three.js 3D Cosmic Particle Wave Background
   useEffect(() => {
     const section = sectionRef.current;
     const wrap = bgWrapRef.current;
@@ -80,10 +81,10 @@ export default function ShowcaseSection() {
     const height = wrap.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x06050c, 0.032);
+    scene.fog = new THREE.FogExp2(0x06050c, 0.03);
 
     const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 120);
-    camera.position.set(0, 5.2, 18.5);
+    camera.position.set(0, 5.0, 18.5);
     camera.lookAt(0, -0.5, 0);
 
     const renderer = new THREE.WebGLRenderer({
@@ -96,8 +97,8 @@ export default function ShowcaseSection() {
     wrap.appendChild(renderer.domElement);
 
     const particleTex = createSoftParticleTexture();
-    const cols = 52;
-    const rows = 30;
+    const cols = 56;
+    const rows = 34;
     const wavePositions = new Float32Array(cols * rows * 3);
     const waveColors = new Float32Array(cols * rows * 3);
     const palette = [
@@ -110,9 +111,9 @@ export default function ShowcaseSection() {
     let ptr = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        wavePositions[ptr * 3] = (c / (cols - 1) - 0.5) * 34;
+        wavePositions[ptr * 3] = (c / (cols - 1) - 0.5) * 36;
         wavePositions[ptr * 3 + 1] = 0;
-        wavePositions[ptr * 3 + 2] = (r / (rows - 1) - 0.5) * 22;
+        wavePositions[ptr * 3 + 2] = (r / (rows - 1) - 0.5) * 24;
         const col = palette[(c + r) % palette.length];
         waveColors[ptr * 3] = col.r;
         waveColors[ptr * 3 + 1] = col.g;
@@ -126,17 +127,17 @@ export default function ShowcaseSection() {
     waveGeo.setAttribute('color', new THREE.BufferAttribute(waveColors, 3));
 
     const waveMat = new THREE.PointsMaterial({
-      size: 0.2,
+      size: 0.22,
       map: particleTex,
       vertexColors: true,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.58,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
     });
 
     const wavePoints = new THREE.Points(waveGeo, waveMat);
-    wavePoints.position.y = -2.3;
+    wavePoints.position.y = -2.2;
     scene.add(wavePoints);
 
     const clock = new THREE.Clock();
@@ -158,8 +159,9 @@ export default function ShowcaseSection() {
           const x = arr[idx * 3];
           const z = arr[idx * 3 + 2];
           arr[idx * 3 + 1] =
-            Math.sin(x * 0.34 + t * 0.9) * 0.85 +
-            Math.cos(z * 0.42 + t * 0.7) * 0.75;
+            Math.sin(x * 0.34 + t * 0.95) * 0.95 +
+            Math.cos(z * 0.42 + t * 0.75) * 0.8 +
+            Math.sin((x + z) * 0.22 - t * 0.6) * 0.4;
           idx++;
         }
       }
@@ -181,7 +183,7 @@ export default function ShowcaseSection() {
         isVisible = entry.isIntersecting;
         if (isVisible && !rafId) rafId = requestAnimationFrame(animate);
       },
-      { rootMargin: '150px 0px' }
+      { rootMargin: '200px 0px' }
     );
     observer.observe(section);
 
@@ -200,20 +202,20 @@ export default function ShowcaseSection() {
     };
   }, []);
 
-  // 2. Compute Wide-Container Serpentine Wave Coordinates & Smooth SVG Path
+  // 2. Compute Wide-Container Serpentine Wave Coordinates Inside Pinned Viewport
   useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
+    const vp = viewportRef.current;
+    if (!vp) return;
 
     const computeWave = () => {
-      const w = stage.clientWidth || 1200;
+      const w = vp.clientWidth || 1200;
+      const vpH = vp.clientHeight || 520;
       const isMobile = w < 640;
-      const stepY = isMobile ? 105 : 118;
-      const topPad = 60;
-      const bottomPad = 80;
+      const stepY = isMobile ? 105 : 122;
+      const topPad = Math.max(90, vpH * 0.22);
+      const bottomPad = Math.max(140, vpH * 0.35);
       const totalH = topPad + (TECH_STACK.length - 1) * stepY + bottomPad;
 
-      // Wide sinusoidal wave: starts centered at top (1 node), then winds back and forth
       const ampX = isMobile ? w * 0.27 : w * 0.34;
       const centerX = w * 0.5;
 
@@ -230,12 +232,12 @@ export default function ShowcaseSection() {
         d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
       }
 
-      setLayout({ width: w, height: totalH, d, nodeCoords: coords });
+      setLayout({ width: w, height: totalH, viewportHeight: vpH, d, nodeCoords: coords });
     };
 
     computeWave();
     const ro = new ResizeObserver(computeWave);
-    ro.observe(stage);
+    ro.observe(vp);
     window.addEventListener('resize', computeWave);
     return () => {
       ro.disconnect();
@@ -243,7 +245,7 @@ export default function ShowcaseSection() {
     };
   }, []);
 
-  // 3. Scroll-Driven Winding Pipeline + One-by-One Glowing Circular Node Reveal
+  // 3. Pinned 100vh Internal Scroll Pipeline (Top dissolves out, Bottom glows & reveals one-by-one)
   useEffect(() => {
     const section = sectionRef.current;
     const stage = stageRef.current;
@@ -255,23 +257,6 @@ export default function ShowcaseSection() {
     if (!section || !stage || !pipePath || !layout.d) return;
 
     const ctx = gsap.context(() => {
-      // Header entrance
-      if (headerRef.current) {
-        const hTl = gsap.timeline({ paused: true });
-        hTl.fromTo(
-          headerRef.current.children,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }
-        );
-        ScrollTrigger.create({
-          trigger: headerRef.current,
-          start: 'top 84%',
-          end: 'bottom 15%',
-          onEnter: () => hTl.restart(true),
-          onEnterBack: () => hTl.restart(true),
-        });
-      }
-
       const totalLen = pipePath.getTotalLength();
       if (totalLen <= 0) return;
 
@@ -285,13 +270,20 @@ export default function ShowcaseSection() {
         gsap.set([orb, orbHalo], { attr: { cx: startPt.x, cy: startPt.y }, opacity: 1 });
       }
 
-      // Initialize all circular nodes hidden until the scroll pipeline reaches them
+      // Start with node 0 revealed at the top, rest hidden until pipeline reaches them
       nodeRefs.current.forEach((el, idx) => {
         if (!el) return;
-        revealedRef.current[idx] = false;
-        gsap.set(el, { opacity: 0, scale: 0.45, y: 18 });
+        const initShow = idx === 0;
+        revealedRef.current[idx] = initShow;
+        gsap.set(el, {
+          opacity: initShow ? 1 : 0,
+          scale: initShow ? 1 : 0.45,
+          y: initShow ? 0 : 18,
+        });
         const glowEl = glowRefs.current[idx];
-        if (glowEl) gsap.set(glowEl, { opacity: 0, scale: 0.5 });
+        if (glowEl) {
+          gsap.set(glowEl, { opacity: initShow ? 0.38 : 0, scale: initShow ? 1.05 : 0.5 });
+        }
       });
 
       const triggerNodeReveal = (idx, reveal) => {
@@ -304,21 +296,15 @@ export default function ShowcaseSection() {
             opacity: 1,
             scale: 1,
             y: 0,
-            duration: 0.55,
+            duration: 0.5,
             ease: 'back.out(1.75)',
             overwrite: 'auto',
           });
           if (glowEl) {
             gsap.fromTo(
               glowEl,
-              { opacity: 0.95, scale: 1.55 },
-              {
-                opacity: 0.38,
-                scale: 1.05,
-                duration: 0.85,
-                ease: 'power2.out',
-                overwrite: 'auto',
-              }
+              { opacity: 0.95, scale: 1.6 },
+              { opacity: 0.38, scale: 1.05, duration: 0.8, ease: 'power2.out', overwrite: 'auto' }
             );
           }
         } else {
@@ -326,44 +312,45 @@ export default function ShowcaseSection() {
             opacity: 0,
             scale: 0.45,
             y: 18,
-            duration: 0.32,
+            duration: 0.3,
             ease: 'power2.in',
             overwrite: 'auto',
           });
           if (glowEl) {
-            gsap.to(glowEl, {
-              opacity: 0,
-              scale: 0.5,
-              duration: 0.25,
-              overwrite: 'auto',
-            });
+            gsap.to(glowEl, { opacity: 0, scale: 0.5, duration: 0.25, overwrite: 'auto' });
           }
         }
       };
 
-      gsap.to([pipePath, pipeGlow], {
-        strokeDashoffset: 0,
-        ease: 'none',
+      const maxTranslate = Math.max(0, layout.height - layout.viewportHeight);
+      const scrollDist = Math.max(1800, maxTranslate * 1.15);
+
+      const masterTl = gsap.timeline({
         scrollTrigger: {
-          trigger: stage,
-          start: 'top 72%',
-          end: 'bottom 68%',
+          trigger: section,
+          start: 'top top',
+          end: `+=${scrollDist}`,
+          pin: true,
           scrub: 0.55,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             const p = self.progress;
+            // Lead pipeline slightly ahead of stage translation so new nodes reveal cleanly from bottom
+            const pipeProgress = Math.min(1, p * 1.04);
+
             if (orb && orbHalo) {
-              const pt = pipePath.getPointAtLength(p * totalLen);
+              const pt = pipePath.getPointAtLength(pipeProgress * totalLen);
               orb.setAttribute('cx', pt.x.toFixed(1));
               orb.setAttribute('cy', pt.y.toFixed(1));
               orbHalo.setAttribute('cx', pt.x.toFixed(1));
               orbHalo.setAttribute('cy', pt.y.toFixed(1));
             }
 
-            // Reveal each circular node one-by-one as the pipeline reaches it
             const count = TECH_STACK.length;
-            for (let i = 0; i < count; i++) {
-              const threshold = i === 0 ? 0.005 : i / (count - 1) - 0.015;
-              const shouldReveal = p >= threshold;
+            for (let i = 1; i < count; i++) {
+              const threshold = i / (count - 1) - 0.018;
+              const shouldReveal = pipeProgress >= threshold;
               if (revealedRef.current[i] !== shouldReveal) {
                 revealedRef.current[i] = shouldReveal;
                 triggerNodeReveal(i, shouldReveal);
@@ -372,17 +359,21 @@ export default function ShowcaseSection() {
           },
         },
       });
+
+      masterTl
+        .to(stage, { y: -maxTranslate, ease: 'none', duration: 1 }, 0)
+        .to([pipePath, pipeGlow], { strokeDashoffset: 0, ease: 'none', duration: 0.96 }, 0);
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [layout.d]);
+  }, [layout.d, layout.height, layout.viewportHeight]);
 
   return (
     <section
       id="showcase"
       ref={sectionRef}
       aria-label="Technology Stack Serpentine Pipeline"
-      className="relative w-full py-24 sm:py-32 bg-[#06050c] overflow-hidden"
+      className="relative w-full h-screen min-h-[640px] bg-[#06050c] overflow-x-clip flex flex-col"
     >
       {/* Atmospheric Glows */}
       <div className="absolute inset-0 pointer-events-none z-0">
@@ -390,44 +381,52 @@ export default function ShowcaseSection() {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 75% 55% at 50% 50%, rgba(126, 34, 206, 0.18) 0%, rgba(76, 29, 149, 0.08) 45%, rgba(6, 5, 12, 0) 78%)',
+              'radial-gradient(ellipse 75% 55% at 50% 50%, rgba(126, 34, 206, 0.2) 0%, rgba(76, 29, 149, 0.09) 45%, rgba(6, 5, 12, 0) 78%)',
           }}
         />
       </div>
 
-      {/* Three.js 3D Cosmic Particle Wave Background (Fixed within section viewport) */}
+      {/* Permanent 100vh Three.js 3D Cosmic Particle Wave Background */}
       <div
         ref={bgWrapRef}
         aria-hidden="true"
-        className="sticky top-0 h-screen -mb-[100vh] inset-x-0 z-0 pointer-events-none"
+        className="absolute inset-0 z-0 pointer-events-none"
         style={{
           maskImage:
-            'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
           WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%)',
         }}
       />
 
-      {/* Wide Container Matching CreativeProcess (max-w-[1600px]) */}
-      <div className="relative z-10 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16">
-        {/* Section Header */}
-        <div ref={headerRef} className="max-w-3xl mx-auto text-center mb-14 sm:mb-20">
-          <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/80 mb-3 opacity-0">
-            04. TECHNOLOGY ECOSYSTEM
-          </p>
-          <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight text-white leading-tight mb-4 opacity-0">
-            Engineering With{' '}
-            <span className="text-lavender-glow font-bold">Modern Precision</span>
-          </h2>
-          <p className="text-xs sm:text-base text-slate-300/75 opacity-0">
-            Scroll down to trace our full-stack pipeline as each technology illuminates in sequence.
-          </p>
-        </div>
+      {/* Wide Container Header (Pinned at Top) */}
+      <div className="relative z-20 max-w-[1600px] w-full mx-auto px-6 sm:px-10 lg:px-16 pt-20 sm:pt-24 pb-2 shrink-0 text-center">
+        <p className="text-[11px] font-mono tracking-[0.34em] uppercase text-purple-300/80 mb-2">
+          04. TECHNOLOGY ECOSYSTEM
+        </p>
+        <h2 className="text-2xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-white leading-tight mb-2">
+          Engineering With{' '}
+          <span className="text-lavender-glow font-bold">Modern Precision</span>
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-300/75 max-w-xl mx-auto">
+          Scroll to navigate the winding pipeline as each technology illuminates inside the cosmic stage.
+        </p>
+      </div>
 
-        {/* Winding Serpentine Circular Node Stage */}
+      {/* Masked Internal Scroll Viewport (Top dissolves smoothly, Bottom reveals one-by-one) */}
+      <div
+        ref={viewportRef}
+        className="relative z-10 flex-1 w-full max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-16 overflow-hidden"
+        style={{
+          maskImage:
+            'linear-gradient(to bottom, transparent 0%, black 18%, black 84%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, transparent 0%, black 18%, black 84%, transparent 100%)',
+        }}
+      >
         <div
           ref={stageRef}
-          className="relative w-full"
+          className="relative w-full will-change-transform"
           style={{ height: `${layout.height}px` }}
         >
           {/* SVG Winding S-Wave Pipeline */}
@@ -447,7 +446,6 @@ export default function ShowcaseSection() {
                 </linearGradient>
               </defs>
 
-              {/* Dim Base Path */}
               <path
                 d={layout.d}
                 fill="none"
@@ -455,7 +453,6 @@ export default function ShowcaseSection() {
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
-              {/* Soft Ambient Pipeline Glow */}
               <path
                 ref={pipeGlowRef}
                 d={layout.d}
@@ -463,10 +460,9 @@ export default function ShowcaseSection() {
                 stroke="url(#serpentine-tech-grad)"
                 strokeWidth="12"
                 strokeLinecap="round"
-                opacity="0.26"
+                opacity="0.28"
                 style={{ filter: 'blur(7px)' }}
               />
-              {/* Crisp Scrubbed Pipeline Beam */}
               <path
                 ref={pipePathRef}
                 d={layout.d}
@@ -475,13 +471,12 @@ export default function ShowcaseSection() {
                 strokeWidth="3"
                 strokeLinecap="round"
               />
-              {/* Traveling Glowing Leading Orb */}
-              <circle ref={pipeOrbHaloRef} r="16" fill="rgba(216, 180, 254, 0.32)" opacity="0" />
+              <circle ref={pipeOrbHaloRef} r="16" fill="rgba(216, 180, 254, 0.34)" opacity="0" />
               <circle ref={pipeOrbRef} r="5.5" fill="#ffffff" opacity="0" />
             </svg>
           )}
 
-          {/* 24 Circular Glowing Tech Medallions Positioned Along the Wave */}
+          {/* 24 Circular Glowing Tech Medallions */}
           {layout.nodeCoords.map((pt, idx) => {
             const tech = TECH_STACK[idx];
             return (
@@ -496,7 +491,6 @@ export default function ShowcaseSection() {
                 }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group"
               >
-                {/* Luminous Burst Halo Behind Circle */}
                 <div
                   ref={(el) => {
                     glowRefs.current[idx] = el;
@@ -509,7 +503,6 @@ export default function ShowcaseSection() {
                   }}
                 />
 
-                {/* Circular Glass Orb */}
                 <div
                   className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#100626]/95 backdrop-blur-xl border-2 flex items-center justify-center transition-transform duration-300 group-hover:scale-110"
                   style={{
@@ -528,7 +521,6 @@ export default function ShowcaseSection() {
                   />
                 </div>
 
-                {/* Crisp Name Badge Below Circle */}
                 <span className="mt-2.5 px-2.5 py-0.5 rounded-full bg-[#0b041c]/90 border border-purple-300/20 text-[11px] sm:text-xs font-medium tracking-wide text-purple-50 whitespace-nowrap shadow-md">
                   {tech.name}
                 </span>
