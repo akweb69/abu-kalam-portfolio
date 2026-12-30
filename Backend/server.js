@@ -15,14 +15,22 @@ const PORT = process.env.PORT || 5000;
 // Middleware
 app.use(
   cors({
-    origin: ['http://localhost:5173', 'http://localhost:5174', 'http://127.0.0.1:5173', 'http://127.0.0.1:5174'],
+    origin: true,
     credentials: true,
   })
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health Check route
+// Root & Health Check routes
+app.get('/', (req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'MyPortfolio Backend API',
+    endpoints: ['/api/health', '/api/projects', '/api/messages', '/api/skills', '/api/tracker'],
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
@@ -51,23 +59,27 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Server and connect to MongoDB asynchronously
-const server = app.listen(PORT, () => {
-  console.log(`🚀 Backend Server running at http://localhost:${PORT}`);
-  console.log(`🩺 Health check available at http://localhost:${PORT}/api/health`);
-  
-  // Connect to MongoDB
-  connectDB().catch(() => {});
-});
+// Start Server locally (Vercel invokes the exported Express app as a serverless function)
+if (!process.env.VERCEL) {
+  const server = app.listen(PORT, () => {
+    console.log(`🚀 Backend Server running at http://localhost:${PORT}`);
+    console.log(`🩺 Health check available at http://localhost:${PORT}/api/health`);
 
-// Graceful shutdown
-const handleExit = async () => {
-  console.log('\nShutting down server...');
-  server.close(async () => {
-    await closeDB();
-    process.exit(0);
+    // Connect to MongoDB
+    connectDB().catch(() => {});
   });
-};
 
-process.on('SIGINT', handleExit);
+  // Graceful shutdown
+  const handleExit = async () => {
+    console.log('\nShutting down server...');
+    server.close(async () => {
+      await closeDB();
+      process.exit(0);
+    });
+  };
+
+  process.on('SIGINT', handleExit);
+}
+
+export default app;
 process.on('SIGTERM', handleExit);
