@@ -1,5 +1,9 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { fetchProjects, fallbackProjects, sendMessage } from '../services/api';
+
+gsap.registerPlugin(ScrollTrigger);
 import {
   ArrowUpRight,
   ExternalLink,
@@ -63,6 +67,40 @@ export default function Projects() {
   });
 
   const sectionRef = useRef(null);
+  const headerRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const header = headerRef.current;
+    if (!section || !header) return;
+
+    const ctx = gsap.context(() => {
+      const hTl = gsap.timeline({ paused: true });
+      hTl.fromTo(
+        header.children,
+        { opacity: 0, y: 22 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: 'power3.out' }
+      );
+
+      ScrollTrigger.create({
+        trigger: header,
+        start: 'top 84%',
+        end: 'bottom 15%',
+        onEnter: () => hTl.restart(true),
+        onEnterBack: () => hTl.restart(true),
+      });
+
+      ScrollTrigger.create({
+        trigger: header,
+        start: 'top bottom',
+        end: 'bottom top',
+        onLeave: () => hTl.pause(0),
+        onLeaveBack: () => hTl.pause(0),
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -208,7 +246,7 @@ export default function Projects() {
     <section
       id="work"
       ref={sectionRef}
-      className="relative py-24 sm:py-36 overflow-hidden bg-[#06050c] border-t border-white/[0.05]"
+      className="relative py-24 sm:py-36 overflow-hidden bg-[#06050c]"
     >
       {/* Atmospheric Glow Orbs */}
       <div className="absolute top-[8%] right-[-10%] w-[640px] h-[640px] rounded-full bg-purple-700/15 blur-[170px] pointer-events-none" />
@@ -216,12 +254,15 @@ export default function Projects() {
 
       <div className="relative z-10 max-w-[1600px] mx-auto px-6 sm:px-10 lg:px-16">
         {/* Editorial Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 sm:mb-14 gap-8">
+        <div
+          ref={headerRef}
+          className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 sm:mb-14 gap-8"
+        >
           <div>
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-purple-500/10 border border-purple-400/25 mb-4">
               <Layers className="w-3.5 h-3.5 text-purple-300" />
               <span className="text-[11px] font-mono tracking-[0.28em] uppercase text-purple-200">
-                03. SELECTED WORKS • {projects.length}+ PRODUCTION BUILDS
+                05. SELECTED WORKS • {projects.length}+ PRODUCTION BUILDS
               </span>
             </div>
             <h2 className="text-3xl sm:text-5xl lg:text-[56px] font-semibold tracking-tight text-white leading-[1.08]">
