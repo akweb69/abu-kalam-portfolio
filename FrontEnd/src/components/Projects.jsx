@@ -12,7 +12,6 @@ import {
   Github,
   X,
   Lock,
-  TrendingUp,
   Send,
   CheckCircle2,
   AlertCircle,
@@ -91,13 +90,6 @@ function BrowserPreviewFrame({ project, compact = false }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#080710]/85 via-transparent to-[#080710]/15" />
         <div className="absolute inset-0 bg-gradient-to-tr from-violet-600/15 via-transparent to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-        {project.metrics && (
-          <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#090812]/80 px-3 py-1 backdrop-blur-md text-[10px] font-mono text-emerald-300 ring-1 ring-emerald-400/25">
-            <TrendingUp className="h-3 w-3 shrink-0" />
-            <span>{project.metrics.split('•')[0].trim()}</span>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -673,11 +665,20 @@ export default function Projects() {
                               {project.description}
                             </p>
 
-                            {/* Real Project Impact Metric */}
+                            {/* Clean Editorial Highlight Strip (No Pill/Badge) */}
                             {project.metrics && (
-                              <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-mono text-emerald-300 ring-1 ring-emerald-400/20">
-                                <TrendingUp className="h-3.5 w-3.5 shrink-0" />
-                                <span>{project.metrics}</span>
+                              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-l-2 border-purple-400/50 pl-3.5">
+                                {project.metrics
+                                  .split('•')
+                                  .slice(0, 2)
+                                  .map((item, mIdx) => (
+                                    <span
+                                      key={mIdx}
+                                      className="text-xs sm:text-[13px] font-medium text-slate-200 tracking-tight"
+                                    >
+                                      {item.trim()}
+                                    </span>
+                                  ))}
                               </div>
                             )}
 
@@ -939,9 +940,10 @@ export default function Projects() {
                   </div>
 
                   {activeProject.metrics && (
-                    <div className="rounded-xl bg-emerald-500/10 px-4 py-3 flex items-center gap-2.5 text-sm text-emerald-300 font-mono ring-1 ring-emerald-400/20">
-                      <TrendingUp className="h-4 w-4 shrink-0" />
-                      <span>{activeProject.metrics}</span>
+                    <div className="border-l-2 border-purple-400/50 pl-4 py-0.5 flex flex-wrap gap-x-6 gap-y-1.5 text-sm font-medium text-slate-200">
+                      {activeProject.metrics.split('•').map((item, i) => (
+                        <span key={i}>{item.trim()}</span>
+                      ))}
                     </div>
                   )}
 
