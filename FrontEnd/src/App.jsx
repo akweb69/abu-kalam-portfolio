@@ -44,7 +44,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#06050c] text-slate-100 bg-film-grain selection:bg-purple-500 selection:text-white antialiased overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#06050c] text-slate-100 bg-film-grain selection:bg-purple-500 selection:text-white antialiased overflow-x-clip">
       {/* Full-Screen 3D GSAP Intro Sequence (~6.5s, auto-transitions to Hero) */}
       {showIntro && <IntroSplash onComplete={() => setShowIntro(false)} />}
 
