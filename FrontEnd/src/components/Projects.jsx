@@ -877,17 +877,19 @@ export default function Projects() {
       {activeProject && (
         <div
           onClick={closeProjectModal}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 sm:p-6 backdrop-blur-md"
+          data-lenis-prevent
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 sm:p-6 backdrop-blur-md overscroll-contain"
           role="dialog"
           aria-modal="true"
           aria-labelledby="case-study-modal-title"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#11111c] ring-1 ring-white/[0.08] shadow-2xl"
+            data-lenis-prevent
+            className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl bg-[#11111c] ring-1 ring-white/[0.08] shadow-2xl overflow-hidden"
           >
             {/* Sticky Modal Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/[0.06] bg-[#11111c]/95 px-6 py-4 backdrop-blur-md">
+            <div className="shrink-0 z-10 flex items-center justify-between border-b border-white/[0.06] bg-[#11111c]/95 px-6 py-4 backdrop-blur-md">
               <div className="flex items-center gap-2.5">
                 <span className="font-mono text-xs font-semibold text-violet-400">
                   {pad2(
@@ -917,7 +919,10 @@ export default function Projects() {
               </button>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-6">
+            <div
+              data-lenis-prevent
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-8 space-y-6 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-purple-500/35"
+            >
               {!showInquiryForm ? (
                 <>
                   <BrowserPreviewFrame project={activeProject} />
