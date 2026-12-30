@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   BarChart3,
   FolderGit2,
+  Wallet,
   Mail,
   Award,
   ExternalLink,
@@ -18,6 +19,7 @@ export default function AdminSidebar({
   const menuItems = [
     { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
     { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'tracker', label: 'Work & Accounts', icon: Wallet },
     { id: 'projects', label: 'Projects', icon: FolderGit2 },
     { id: 'messages', label: 'Inquiries', icon: Mail },
     { id: 'skills', label: 'Skills', icon: Award },

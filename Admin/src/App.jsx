@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import AdminSidebar from './components/AdminSidebar';
 import DashboardOverview from './components/DashboardOverview';
 import AnalyticsPage from './components/AnalyticsPage';
+import WorkTracker from './components/WorkTracker';
 import ProjectsManager from './components/ProjectsManager';
 import MessagesViewer from './components/MessagesViewer';
 import SkillsManager from './components/SkillsManager';
@@ -10,6 +11,7 @@ import { Menu, ExternalLink } from 'lucide-react';
 const TAB_TITLES = {
   dashboard: 'Overview',
   analytics: 'Analytics',
+  tracker: 'Work & Accounts Ledger',
   projects: 'Projects',
   messages: 'Inquiries & Leads',
   skills: 'Skills & Stack',
@@ -80,6 +82,7 @@ export default function App() {
               <DashboardOverview onNavigate={handleSelectTab} />
             )}
             {currentTab === 'analytics' && <AnalyticsPage />}
+            {currentTab === 'tracker' && <WorkTracker />}
             {currentTab === 'projects' && <ProjectsManager />}
             {currentTab === 'messages' && <MessagesViewer />}
             {currentTab === 'skills' && <SkillsManager />}
