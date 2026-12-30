@@ -1,123 +1,165 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ShoppingBag,
-  Layers,
-  Sparkles,
-  Server,
-  ArrowUpRight,
-  Check,
-} from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const SERVICES = [
+const CAPABILITIES = [
   {
-    index: '01',
-    title: 'Custom E-Commerce & Checkout Systems',
-    subtitle: 'Conversion-Engineered Storefronts',
-    timeline: '2 – 4 Weeks',
-    icon: ShoppingBag,
-    description:
-      'High-speed MERN e-commerce platforms built for maximum conversion—featuring one-page checkouts, courier API automation, and server-side conversion tracking.',
-    deliverables: [
-      'One-page checkout & dynamic cart drawer',
-      'Steadfast, Pathao, RedX & Stripe integrations',
+    id: 'ecommerce',
+    num: '01',
+    title: 'Commerce & Checkout Systems',
+    scope: 'Storefront Architecture • Payment & Courier Automation',
+    cadence: '2 – 4 Weeks',
+    summary:
+      'High-throughput storefronts engineered for conversion—combining sub-second product browsing, one-page checkout flows, and automated courier & server-side tracking.',
+    architecture: [
+      'One-page checkout & slide-over cart state',
+      'Steadfast, Pathao, RedX & Stripe Connect APIs',
       'Facebook Pixel + CAPI server-side deduplication',
-      'Inventory, order & role-based admin dashboard',
+      'Role-based inventory & order operations suite',
     ],
+    stack: ['React', 'Node.js', 'MongoDB', 'Redis', 'Stripe'],
   },
   {
-    index: '02',
-    title: 'Full-Stack SaaS & Admin Platforms',
-    subtitle: 'Scalable Multi-Tenant Web Apps',
-    timeline: '3 – 6 Weeks',
-    icon: Layers,
-    description:
-      'End-to-end SaaS products and enterprise dashboards engineered with clean REST/GraphQL APIs, JWT authentication, and native MongoDB Atlas pipelines.',
-    deliverables: [
-      'Role-based access control & JWT/OAuth security',
-      'Real-time analytics, reporting & CSV/PDF exports',
-      'Automated billing, webhooks & email workflows',
-      'Clean modular React + Node.js architecture',
+    id: 'saas',
+    num: '02',
+    title: 'Full-Stack SaaS & Internal Platforms',
+    scope: 'Multi-Tenant Systems • Data & Role Security',
+    cadence: '3 – 6 Weeks',
+    summary:
+      'Production SaaS applications and executive dashboards built around clean REST/GraphQL contracts, granular permissions, and reliable MongoDB Atlas data pipelines.',
+    architecture: [
+      'JWT / OAuth2 & role-based access control',
+      'Real-time analytics & automated CSV/PDF exports',
+      'Subscription billing, webhooks & audit logs',
+      'Modular TypeScript / Node.js service layers',
     ],
+    stack: ['TypeScript', 'Next.js', 'Express', 'PostgreSQL', 'MongoDB'],
   },
   {
-    index: '03',
-    title: 'Interactive 3D & GSAP Motion Web',
-    subtitle: 'Signature Brand Experiences',
-    timeline: '1 – 3 Weeks',
-    icon: Sparkles,
-    description:
-      'Memorable product launches and agency-grade websites combining Three.js WebGL scenes, custom GLSL shaders, and 60fps GSAP ScrollTrigger choreography.',
-    deliverables: [
-      'Custom Three.js 3D scenes & interactive models',
-      'GLSL shader backgrounds & physics micro-motion',
-      'GSAP ScrollTrigger & Lenis smooth-scroll syncing',
-      'Core Web Vitals & mobile GPU optimization',
+    id: 'motion',
+    num: '03',
+    title: 'Interactive 3D & Motion Engineering',
+    scope: 'WebGL Experiences • Scroll Choreography',
+    cadence: '1 – 3 Weeks',
+    summary:
+      'Distinctive product launches and brand experiences pairing Three.js WebGL scenes and custom GLSL shaders with 60fps GSAP ScrollTrigger choreography.',
+    architecture: [
+      'Custom Three.js scenes & interactive 3D rigs',
+      'GLSL fragment shaders & GPU-friendly particles',
+      'GSAP ScrollTrigger & Lenis scroll synchronization',
+      'Mobile frame-budget & Core Web Vitals tuning',
     ],
+    stack: ['Three.js', 'GLSL', 'GSAP', 'Lenis', 'Tailwind'],
   },
   {
-    index: '04',
-    title: 'Real-Time APIs, Sockets & Cloud Scale',
-    subtitle: 'Low-Latency Backend Architecture',
-    timeline: '1 – 3 Weeks',
-    icon: Server,
-    description:
-      'High-throughput backend systems with Socket.io real-time state sync, Redis caching, database indexing, and zero-downtime cloud deployment.',
-    deliverables: [
-      'Socket.io live rooms, notifications & chat',
-      'MongoDB Atlas indexing & query optimization',
-      'Dockerized CI/CD pipelines & cloud hosting',
-      '99.9% uptime monitoring & API rate limiting',
+    id: 'realtime',
+    num: '04',
+    title: 'Real-Time APIs & Cloud Infrastructure',
+    scope: 'Low-Latency Backends • Zero-Downtime Scale',
+    cadence: '1 – 3 Weeks',
+    summary:
+      'Resilient backend services engineered for concurrency—featuring Socket.io state synchronization, database indexing, and containerized CI/CD deployment.',
+    architecture: [
+      'Socket.io live rooms, wallets & event streams',
+      'MongoDB Atlas indexing & aggregation tuning',
+      'Dockerized CI/CD pipelines & cloud scaling',
+      'Rate limiting, health checks & error telemetry',
     ],
+    stack: ['Node.js', 'Socket.io', 'Docker', 'AWS', 'Nginx'],
   },
 ];
 
 export default function Services() {
+  const [activeIdx, setActiveIdx] = useState(0);
   const sectionRef = useRef(null);
-  const headerRef = useRef(null);
-  const gridRef = useRef(null);
+  const leftColRef = useRef(null);
+  const listRef = useRef(null);
+  const previewCardRef = useRef(null);
 
+  const activeCap = CAPABILITIES[activeIdx];
+
+  // Continuous GSAP Scroll-In-View Choreography (replays cleanly on enter & enterBack)
   useEffect(() => {
     const section = sectionRef.current;
-    const header = headerRef.current;
-    const grid = gridRef.current;
-    if (!section || !header || !grid) return;
+    const leftCol = leftColRef.current;
+    const list = listRef.current;
+    if (!section || !leftCol || !list) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(header.children, {
-        opacity: 0,
-        y: 20,
-        duration: 0.65,
-        stagger: 0.09,
-        ease: 'power3.out',
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: header,
-          start: 'top 88%',
-          toggleActions: 'play none none none',
-        },
+      const rows = list.querySelectorAll('.cap-row');
+      const lines = list.querySelectorAll('.cap-hairline');
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        leftCol.querySelectorAll('.cap-left-anim'),
+        { opacity: 0, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.75,
+          stagger: 0.1,
+          ease: 'power3.out',
+        }
+      )
+        .fromTo(
+          lines,
+          { scaleX: 0, transformOrigin: 'left center' },
+          {
+            scaleX: 1,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: 'power3.inOut',
+          },
+          '-=0.55'
+        )
+        .fromTo(
+          rows,
+          { opacity: 0, x: 24 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: 'power3.out',
+          },
+          '-=0.55'
+        );
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 78%',
+        end: 'bottom 20%',
+        onEnter: () => tl.restart(true),
+        onEnterBack: () => tl.restart(true),
       });
 
-      gsap.from(grid.children, {
-        opacity: 0,
-        y: 28,
-        duration: 0.7,
-        stagger: 0.1,
-        ease: 'power3.out',
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top bottom',
+        end: 'bottom top',
+        onLeave: () => tl.pause(0),
+        onLeaveBack: () => tl.pause(0),
       });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
+
+  // Crisp GSAP transition when switching active capability blueprint
+  useEffect(() => {
+    const card = previewCardRef.current;
+    if (!card) return;
+
+    gsap.fromTo(
+      card.querySelectorAll('.bp-animate'),
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.35, stagger: 0.04, ease: 'power2.out' }
+    );
+  }, [activeIdx]);
 
   const scrollToContact = () => {
     const footerEl = document.querySelector('#footer');
@@ -130,116 +172,161 @@ export default function Services() {
     <section
       id="services"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 bg-[#06050c] overflow-x-clip"
+      className="relative py-28 sm:py-36 bg-[#06050c] overflow-x-clip"
     >
-      {/* Subtle Cosmic-Violet Radial Atmosphere */}
+      {/* Subtle Architectural Backdrop Glow */}
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 70% 50% at 25% 35%, rgba(109, 40, 217, 0.14) 0%, rgba(6, 5, 12, 0) 70%), radial-gradient(ellipse 65% 45% at 80% 75%, rgba(147, 51, 234, 0.1) 0%, rgba(6, 5, 12, 0) 70%)',
+              'radial-gradient(ellipse 65% 45% at 18% 32%, rgba(109, 40, 217, 0.12) 0%, rgba(6, 5, 12, 0) 70%), radial-gradient(ellipse 55% 45% at 85% 75%, rgba(76, 29, 149, 0.09) 0%, rgba(6, 5, 12, 0) 70%)',
           }}
         />
       </div>
 
       <div className="relative z-10 w-full max-w-[1640px] mx-auto px-4 sm:px-8 lg:px-12">
-        {/* Editorial Section Header */}
-        <div
-          ref={headerRef}
-          className="mb-12 sm:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6"
-        >
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2.5 mb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* LEFT COLUMN: Sticky Editorial Anchor + Live Architectural Blueprint */}
+          <div ref={leftColRef} className="lg:col-span-5 lg:sticky lg:top-28">
+            <div className="cap-left-anim inline-flex items-center gap-2.5 mb-4">
               <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.9)]" />
-              <span className="font-mono text-xs uppercase tracking-[0.26em] text-violet-300">
+              <span className="font-mono text-xs uppercase tracking-[0.28em] text-violet-300">
                 06. Services &amp; Capabilities
               </span>
             </div>
-            <h2 className="text-3xl sm:text-5xl lg:text-[50px] font-extrabold tracking-tight text-white leading-[1.08]">
-              Engineering Solutions{' '}
-              <span className="text-lavender-glow">Built to Ship</span>
+
+            <h2 className="cap-left-anim text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.08]">
+              Systems Engineered{' '}
+              <span className="text-lavender-glow">for Longevity</span>
             </h2>
+
+            <p className="cap-left-anim mt-4 text-sm sm:text-base text-slate-300/80 leading-relaxed max-w-md">
+              Select a discipline to inspect the architectural deliverables, delivery cadence, and core production stack.
+            </p>
+
+            {/* Interactive Blueprint Readout (Zero Card-Grid Clutter) */}
+            <div
+              ref={previewCardRef}
+              className="cap-left-anim mt-8 rounded-2xl bg-[#0d0c18]/90 ring-1 ring-white/[0.07] p-6 sm:p-7 backdrop-blur-xl"
+            >
+              <div className="bp-animate flex items-center justify-between border-b border-white/[0.07] pb-4">
+                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-violet-300">
+                  Blueprint {activeCap.num}
+                </span>
+                <span className="font-mono text-xs text-slate-400">
+                  Typical Delivery: {activeCap.cadence}
+                </span>
+              </div>
+
+              <h3 className="bp-animate mt-5 text-lg sm:text-xl font-bold text-white tracking-tight">
+                {activeCap.title}
+              </h3>
+
+              <ul className="bp-animate mt-4 space-y-2.5 border-l border-violet-500/40 pl-4">
+                {activeCap.architecture.map((line, i) => (
+                  <li
+                    key={i}
+                    className="text-xs sm:text-sm text-slate-300 leading-relaxed"
+                  >
+                    {line}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="bp-animate mt-6 flex flex-wrap items-center gap-2">
+                {activeCap.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono text-[10.5px] text-slate-300 bg-white/[0.05] px-2.5 py-1 rounded-md"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div className="bp-animate mt-6 pt-5 border-t border-white/[0.07] flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={scrollToContact}
+                  className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-500 cursor-pointer"
+                >
+                  <span>Start a Conversation</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+                <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-slate-500">
+                  Direct Collaboration
+                </span>
+              </div>
+            </div>
           </div>
 
-          <p className="text-sm sm:text-base text-slate-300/85 max-w-xl leading-relaxed">
-            From high-converting e-commerce storefronts to custom SaaS architectures and WebGL experiences—every build is engineered for speed, reliability, and measurable growth.
-          </p>
-        </div>
+          {/* RIGHT COLUMN: Hairline-Separated Interactive Capability Index */}
+          <div ref={listRef} className="lg:col-span-7">
+            {CAPABILITIES.map((cap, idx) => {
+              const isActive = idx === activeIdx;
+              return (
+                <div key={cap.id} className="relative">
+                  <div className="cap-hairline h-px w-full bg-white/[0.1]" />
 
-        {/* 2x2 Architectural Capabilities Grid */}
-        <div
-          ref={gridRef}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
-        >
-          {SERVICES.map((service) => {
-            const Icon = service.icon;
-            return (
-              <article
-                key={service.index}
-                className="group relative rounded-3xl p-[1.5px] bg-white/[0.06] hover:animated-project-border transition-all duration-300 shadow-[0_28px_70px_-24px_rgba(0,0,0,0.85)]"
-              >
-                <div className="relative h-full rounded-[22.5px] bg-[#100f1c] p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
-                  <div>
-                    {/* Top Meta Row */}
-                    <div className="flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300 ring-1 ring-violet-400/25 group-hover:bg-violet-600 group-hover:text-white transition-colors duration-300">
-                          <Icon className="h-5 w-5" />
-                        </div>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    onFocus={() => setActiveIdx(idx)}
+                    onClick={() => setActiveIdx(idx)}
+                    className="cap-row group w-full text-left py-8 sm:py-10 px-2 sm:px-4 transition-colors duration-300 cursor-pointer focus:outline-none"
+                  >
+                    <div className="flex items-start justify-between gap-6">
+                      <div className="flex items-start gap-5 sm:gap-8">
+                        <span
+                          className={`font-mono text-sm sm:text-base font-semibold pt-1.5 transition-colors duration-300 ${
+                            isActive
+                              ? 'text-violet-400'
+                              : 'text-slate-600 group-hover:text-slate-400'
+                          }`}
+                        >
+                          {cap.num}
+                        </span>
+
                         <div>
-                          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-violet-300/85">
-                            {service.index} • {service.subtitle}
-                          </span>
+                          <p className="font-mono text-[10.5px] uppercase tracking-[0.22em] text-slate-400 mb-2">
+                            {cap.scope}
+                          </p>
+                          <h3
+                            className={`text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-tight transition-colors duration-300 ${
+                              isActive
+                                ? 'text-white'
+                                : 'text-slate-300/85 group-hover:text-white'
+                            }`}
+                          >
+                            {cap.title}
+                          </h3>
+                          <p
+                            className={`mt-3 text-sm sm:text-[15px] leading-relaxed max-w-2xl transition-colors duration-300 ${
+                              isActive ? 'text-slate-300' : 'text-slate-400/80'
+                            }`}
+                          >
+                            {cap.summary}
+                          </p>
                         </div>
                       </div>
 
-                      <span className="font-mono text-[11px] text-slate-400 bg-white/[0.04] px-3 py-1 rounded-full">
-                        {service.timeline}
+                      <span
+                        className={`mt-2 shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 ${
+                          isActive
+                            ? 'bg-violet-600 text-white rotate-45 shadow-[0_0_24px_rgba(124,58,237,0.5)]'
+                            : 'bg-white/[0.04] text-slate-400 group-hover:bg-white/[0.1] group-hover:text-white'
+                        }`}
+                      >
+                        <ArrowUpRight className="h-4 w-4" />
                       </span>
                     </div>
-
-                    {/* Title & Description */}
-                    <h3 className="mt-6 text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
-                      {service.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-slate-300/85">
-                      {service.description}
-                    </p>
-
-                    {/* Deliverables */}
-                    <ul className="mt-6 space-y-2.5 border-l-2 border-purple-500/35 pl-4">
-                      {service.deliverables.map((item, i) => (
-                        <li
-                          key={i}
-                          className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"
-                        >
-                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Bottom CTA */}
-                  <div className="pt-5 border-t border-white/[0.07] flex items-center justify-between">
-                    <button
-                      type="button"
-                      onClick={scrollToContact}
-                      className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-violet-300 hover:text-white transition-colors cursor-pointer"
-                    >
-                      <span>Discuss This Service</span>
-                      <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </button>
-
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
-                      Production Ready
-                    </span>
-                  </div>
+                  </button>
                 </div>
-              </article>
-            );
-          })}
+              );
+            })}
+            <div className="cap-hairline h-px w-full bg-white/[0.1]" />
+          </div>
         </div>
       </div>
     </section>
