@@ -356,24 +356,9 @@ export default function Projects() {
           },
         });
 
-        // Sticky stack depth scale & dim in Stacked view (preserve top staircase edge)
+        // Sticky stack depth dim in Stacked view (keep exact same full width, no scale-down)
         if (viewMode === 'stacked' && nextCard && dimOverlay) {
-          gsap.fromTo(
-            surface,
-            { scale: 1, y: 0 },
-            {
-              scale: 0.975,
-              y: 0,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: nextCard,
-                start: 'top 86%',
-                end: 'top 18%',
-                scrub: 0.5,
-              },
-            }
-          );
-
+          gsap.set(surface, { scale: 1, y: 0 });
           gsap.fromTo(
             dimOverlay,
             { opacity: 0 },
