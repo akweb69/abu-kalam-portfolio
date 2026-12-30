@@ -169,9 +169,11 @@ export async function addPayment(req, res) {
 
     const payment = {
       id: new ObjectId().toString(),
+      title: req.body.title?.trim() || 'Installment Payment',
       amount,
       date: req.body.date || new Date().toISOString().slice(0, 10),
-      method: req.body.method?.trim() || 'Bank / bKash',
+      time: req.body.time?.trim() || '',
+      method: req.body.method?.trim() || 'bKash',
       note: req.body.note?.trim() || '',
     };
 
