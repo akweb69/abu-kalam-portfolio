@@ -356,14 +356,14 @@ export default function Projects() {
           },
         });
 
-        // Sticky stack depth scale & dim in Stacked view
+        // Sticky stack depth scale & dim in Stacked view (preserve top staircase edge)
         if (viewMode === 'stacked' && nextCard && dimOverlay) {
           gsap.fromTo(
             surface,
             { scale: 1, y: 0 },
             {
-              scale: 0.945,
-              y: -10,
+              scale: 0.975,
+              y: 0,
               ease: 'none',
               scrollTrigger: {
                 trigger: nextCard,
@@ -378,7 +378,7 @@ export default function Projects() {
             dimOverlay,
             { opacity: 0 },
             {
-              opacity: 0.3,
+              opacity: 0.22,
               ease: 'none',
               scrollTrigger: {
                 trigger: nextCard,
@@ -601,7 +601,8 @@ export default function Projects() {
         {viewMode === 'stacked' ? (
           <div className="relative flex flex-col gap-10 sm:gap-14 pb-8">
             {visibleProjects.map((project, idx) => {
-              const topOffset = isMobile ? 84 : 100;
+              const stepIdx = idx % 8;
+              const topOffset = isMobile ? 76 + stepIdx * 10 : 84 + stepIdx * 15;
               return (
                 <div
                   key={project._id || project.order || idx}
