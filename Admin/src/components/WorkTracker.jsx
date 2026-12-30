@@ -40,6 +40,49 @@ function getPaidAmount(proj) {
   return proj.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
 }
 
+function getDeadlineCountdown(startDate, deadline, status, nowMs) {
+  if (status === 'Completed') {
+    return { state: 'completed', label: 'Completed', pct: 100, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+  if (!deadline) {
+    return { state: 'unset', label: 'No deadline', pct: 0, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+
+  const endMs = new Date(`${deadline}T23:59:59`).getTime();
+  const startMs = startDate ? new Date(`${startDate}T00:00:00`).getTime() : endMs - 7 * 86400000;
+  if (Number.isNaN(endMs)) {
+    return { state: 'unset', label: 'Invalid date', pct: 0, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+
+  const totalSpan = Math.max(1, endMs - startMs);
+  const elapsed = Math.max(0, nowMs - startMs);
+  const pct = Math.min(100, Math.round((elapsed / totalSpan) * 100));
+  const diff = endMs - nowMs;
+
+  if (diff <= 0) {
+    const over = Math.abs(diff);
+    const d = Math.floor(over / 86400000);
+    const h = Math.floor((over % 86400000) / 3600000);
+    return { state: 'overdue', label: `Overdue ${d}d ${h}h`, pct: 100, days: d, hours: h, mins: 0, secs: 0 };
+  }
+
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const urgent = diff < 48 * 3600000;
+
+  return {
+    state: urgent ? 'urgent' : 'active',
+    label: `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`,
+    pct,
+    days,
+    hours,
+    mins,
+    secs,
+  };
+}
+
 const EMPTY_NEW_PROJECT = {
   projectName: '',
   clientName: '',
@@ -60,6 +103,7 @@ export default function WorkTracker() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   // Create Modal
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -102,6 +146,8 @@ export default function WorkTracker() {
 
   useEffect(() => {
     loadTracker();
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const activeProject = useMemo(
@@ -491,11 +537,52 @@ export default function WorkTracker() {
                         </select>
                       </td>
 
-                      <td className="px-5 py-3.5 text-xs font-mono text-slate-600 whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-xs font-mono text-slate-600 whitespace-nowrap min-w-[175px]">
                         <div>Start: {proj.startDate || '—'}</div>
                         <div className="text-slate-900 font-semibold mt-0.5">
                           Due: {proj.deadline || 'Not set'}
                         </div>
+                        {(() => {
+                          const cd = getDeadlineCountdown(
+                            proj.startDate,
+                            proj.deadline,
+                            proj.status,
+                            nowMs
+                          );
+                          const badgeCls =
+                            cd.state === 'completed'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : cd.state === 'overdue'
+                              ? 'bg-rose-50 text-rose-700'
+                              : cd.state === 'urgent'
+                              ? 'bg-amber-50 text-amber-700'
+                              : cd.state === 'active'
+                              ? 'bg-violet-50 text-violet-700'
+                              : 'bg-slate-100 text-slate-500';
+                          return (
+                            <div className="mt-1.5 space-y-1">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded text-[10.5px] font-semibold tabular-nums ${badgeCls}`}
+                              >
+                                {cd.label}
+                              </span>
+                              {proj.deadline && cd.state !== 'completed' && (
+                                <div className="h-1 w-full rounded-full bg-slate-100 overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full transition-all ${
+                                      cd.state === 'overdue'
+                                        ? 'bg-rose-500'
+                                        : cd.state === 'urgent'
+                                        ? 'bg-amber-500'
+                                        : 'bg-violet-500'
+                                    }`}
+                                    style={{ width: `${cd.pct}%` }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       <td className="px-5 py-3.5 min-w-[190px]">
@@ -889,6 +976,83 @@ export default function WorkTracker() {
                         className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-900"
                       />
                     </div>
+
+                    {/* Live Deadline Countdown Card */}
+                    {(() => {
+                      const cd = getDeadlineCountdown(
+                        activeProject.startDate,
+                        activeProject.deadline,
+                        activeProject.status,
+                        nowMs
+                      );
+                      return (
+                        <div className="p-4 rounded-xl bg-white border border-slate-200/80 space-y-3">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                              Timeline Countdown
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                cd.state === 'completed'
+                                  ? 'bg-emerald-50 text-emerald-700'
+                                  : cd.state === 'overdue'
+                                  ? 'bg-rose-50 text-rose-700'
+                                  : cd.state === 'urgent'
+                                  ? 'bg-amber-50 text-amber-700'
+                                  : cd.state === 'active'
+                                  ? 'bg-violet-50 text-violet-700'
+                                  : 'bg-slate-100 text-slate-500'
+                              }`}
+                            >
+                              {cd.state === 'active'
+                                ? `${cd.pct}% elapsed`
+                                : cd.label}
+                            </span>
+                          </div>
+
+                          {cd.state === 'active' || cd.state === 'urgent' ? (
+                            <>
+                              <div className="grid grid-cols-4 gap-2 text-center">
+                                {[
+                                  ['Days', cd.days],
+                                  ['Hours', cd.hours],
+                                  ['Mins', cd.mins],
+                                  ['Secs', cd.secs],
+                                ].map(([lbl, val]) => (
+                                  <div
+                                    key={lbl}
+                                    className="p-2 rounded-lg bg-slate-50 border border-slate-200/70"
+                                  >
+                                    <div className="text-base font-bold text-slate-900 tabular-nums">
+                                      {String(val).padStart(2, '0')}
+                                    </div>
+                                    <div className="text-[10px] font-mono uppercase text-slate-400">
+                                      {lbl}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className={`h-full rounded-full transition-all ${
+                                    cd.state === 'urgent' ? 'bg-amber-500' : 'bg-violet-600'
+                                  }`}
+                                  style={{ width: `${cd.pct}%` }}
+                                />
+                              </div>
+                            </>
+                          ) : (
+                            <p className="text-xs text-slate-500">
+                              {cd.state === 'unset'
+                                ? 'Set a Deadline date above to start the live countdown.'
+                                : cd.state === 'completed'
+                                ? 'Project has been delivered and marked Completed.'
+                                : `${cd.label} past deadline (${activeProject.deadline}).`}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Right Column: Requirements Checklist */}
