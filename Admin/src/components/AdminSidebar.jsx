@@ -1,4 +1,5 @@
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   BarChart3,
@@ -10,21 +11,16 @@ import {
   X,
 } from 'lucide-react';
 
-export default function AdminSidebar({
-  currentTab,
-  setCurrentTab,
-  mobileOpen = false,
-  onCloseMobile,
-}) {
-  const menuItems = [
-    { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-    { id: 'tracker', label: 'Work & Accounts', icon: Wallet },
-    { id: 'projects', label: 'Projects', icon: FolderGit2 },
-    { id: 'messages', label: 'Inquiries', icon: Mail },
-    { id: 'skills', label: 'Skills', icon: Award },
-  ];
+const MENU_ITEMS = [
+  { to: '/overview', label: 'Overview', icon: LayoutDashboard },
+  { to: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { to: '/work-accounts', label: 'Work & Accounts', icon: Wallet },
+  { to: '/projects', label: 'Projects', icon: FolderGit2 },
+  { to: '/inquiries', label: 'Inquiries', icon: Mail },
+  { to: '/skills', label: 'Skills', icon: Award },
+];
 
+export default function AdminSidebar({ mobileOpen = false, onCloseMobile }) {
   const sidebarContent = (
     <aside className="w-60 h-full bg-white border-r border-slate-200/80 flex flex-col justify-between p-4 flex-shrink-0">
       <div>
@@ -56,32 +52,37 @@ export default function AdminSidebar({
           )}
         </div>
 
-        {/* Navigation */}
+        {/* Route Navigation */}
         <p className="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
           Workspace
         </p>
         <nav className="space-y-1">
-          {menuItems.map((item) => {
+          {MENU_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = currentTab === item.id;
             return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setCurrentTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all cursor-pointer ${
-                  active
-                    ? 'bg-violet-50 text-violet-700 font-semibold ring-1 ring-violet-200/80'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={onCloseMobile}
+                className={({ isActive }) =>
+                  `w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-all ${
+                    isActive
+                      ? 'bg-violet-50 text-violet-700 font-semibold ring-1 ring-violet-200/80'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  }`
+                }
               >
-                <Icon
-                  className={`w-4 h-4 ${
-                    active ? 'text-violet-600' : 'text-slate-400'
-                  }`}
-                />
-                <span>{item.label}</span>
-              </button>
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className={`w-4 h-4 ${
+                        isActive ? 'text-violet-600' : 'text-slate-400'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
             );
           })}
         </nav>
@@ -107,10 +108,8 @@ export default function AdminSidebar({
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <div className="hidden lg:block h-full">{sidebarContent}</div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div
           onClick={onCloseMobile}
