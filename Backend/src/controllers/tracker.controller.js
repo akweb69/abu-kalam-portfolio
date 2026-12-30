@@ -174,6 +174,7 @@ export async function addPayment(req, res) {
       date: req.body.date || new Date().toISOString().slice(0, 10),
       time: req.body.time?.trim() || '',
       method: req.body.method?.trim() || 'bKash',
+      paymentNumber: req.body.paymentNumber?.trim() || '',
       note: req.body.note?.trim() || '',
     };
 

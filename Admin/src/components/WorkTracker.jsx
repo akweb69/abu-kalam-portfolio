@@ -75,6 +75,7 @@ export default function WorkTracker() {
     date: new Date().toISOString().slice(0, 10),
     time: '',
     method: 'bKash',
+    paymentNumber: '',
     note: '',
   });
   const [updateForm, setUpdateForm] = useState({
@@ -254,6 +255,7 @@ export default function WorkTracker() {
           date: new Date().toISOString().slice(0, 10),
           time: '',
           method: 'bKash',
+          paymentNumber: '',
           note: '',
         });
       } else {
@@ -1051,8 +1053,22 @@ export default function WorkTracker() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
-                      <div className="flex-1">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          Payment Number (From)
+                        </label>
+                        <input
+                          type="text"
+                          value={payForm.paymentNumber}
+                          onChange={(e) =>
+                            setPayForm({ ...payForm, paymentNumber: e.target.value })
+                          }
+                          placeholder="e.g. 017XXXXXXXX / Account No"
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                        />
+                      </div>
+                      <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                           Note (Optional)
                         </label>
@@ -1066,6 +1082,9 @@ export default function WorkTracker() {
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
                         />
                       </div>
+                    </div>
+
+                    <div className="flex justify-end">
                       <button
                         type="submit"
                         className="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer shrink-0"
@@ -1098,11 +1117,16 @@ export default function WorkTracker() {
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">
-                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium mr-1.5">
+                            <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
                                 {p.method}
                               </span>
-                              {p.note ? `• ${p.note}` : ''}
+                              {p.paymentNumber && (
+                                <span className="font-mono text-slate-600">
+                                  From: {p.paymentNumber}
+                                </span>
+                              )}
+                              {p.note ? <span>• {p.note}</span> : null}
                             </div>
                           </div>
                           <div className="flex items-center gap-3 shrink-0">
