@@ -1,7 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Quote } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Quote } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -14,6 +14,7 @@ const TESTIMONIALS = [
     role: 'Founder',
     company: 'Amader Bazar Shop',
     projectTag: 'E-Commerce • MERN Stack',
+    impact: '1-Page Checkout & 3 Courier APIs',
   },
   {
     index: '02',
@@ -23,6 +24,7 @@ const TESTIMONIALS = [
     role: 'Managing Director',
     company: '1971 Cleaning Service Ltd (UK)',
     projectTag: 'Web Platform • Quote Engine',
+    impact: '+28% Booking Conversion',
   },
   {
     index: '03',
@@ -32,6 +34,7 @@ const TESTIMONIALS = [
     role: 'Product Lead',
     company: 'TK Gaming Online',
     projectTag: 'Multiplayer • Socket.io',
+    impact: '3 Live Real-Time Modes',
   },
   {
     index: '04',
@@ -41,6 +44,7 @@ const TESTIMONIALS = [
     role: 'Operations Head',
     company: 'Aura Parlor & Laser Center',
     projectTag: 'Clinic SaaS • JWT Portal',
+    impact: 'Multi-Session Package Tracking',
   },
   {
     index: '05',
@@ -50,6 +54,7 @@ const TESTIMONIALS = [
     role: 'Co-Founder',
     company: 'Unicdropex',
     projectTag: 'Dropshipping • High Conversion',
+    impact: 'Automated Order Milestones',
   },
   {
     index: '06',
@@ -59,58 +64,109 @@ const TESTIMONIALS = [
     role: 'Technical Advisor',
     company: 'Northbridge Digital',
     projectTag: 'Full-Stack & 3D Web',
+    impact: '60 FPS WebGL & Architecture',
   },
 ];
 
 export default function Testimonials() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
-  const gridRef = useRef(null);
+  const stageRef = useRef(null);
+  const slideContentRef = useRef(null);
 
+  const current = TESTIMONIALS[activeIdx];
+
+  const goPrev = () => {
+    setActiveIdx((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+  };
+
+  const goNext = () => {
+    setActiveIdx((prev) => (prev + 1) % TESTIMONIALS.length);
+  };
+
+  // Auto-advance every 6s when not hovered
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % TESTIMONIALS.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [isPaused]);
+
+  // Safe GSAP Scroll-In-View Choreography (never stuck at opacity: 0)
   useEffect(() => {
     const section = sectionRef.current;
     const header = headerRef.current;
-    const grid = gridRef.current;
-    if (!section || !header || !grid) return;
+    const stage = stageRef.current;
+    if (!section || !header || !stage) return;
 
     const ctx = gsap.context(() => {
-      gsap.from(header.children, {
-        opacity: 0,
-        y: 20,
-        duration: 0.65,
-        stagger: 0.09,
-        ease: 'power3.out',
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: header,
-          start: 'top 88%',
-          toggleActions: 'play none none none',
-        },
-      });
+      const playEntrance = () => {
+        gsap.fromTo(
+          header.children,
+          { opacity: 0, y: 22 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.09,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          }
+        );
+        gsap.fromTo(
+          stage,
+          { opacity: 0, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            delay: 0.12,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          }
+        );
+      };
 
-      gsap.from(grid.children, {
-        opacity: 0,
-        y: 26,
-        duration: 0.65,
-        stagger: 0.08,
-        ease: 'power3.out',
-        immediateRender: false,
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 86%',
-          toggleActions: 'play none none none',
-        },
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 90%',
+        end: 'bottom 10%',
+        onEnter: playEntrance,
+        onEnterBack: playEntrance,
       });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
+  // Crisp GSAP slide transition whenever activeIdx changes
+  useEffect(() => {
+    const content = slideContentRef.current;
+    if (!content) return;
+
+    gsap.fromTo(
+      content.querySelectorAll('.slide-anim'),
+      { opacity: 0, y: 14 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: 'power3.out',
+        overwrite: 'auto',
+      }
+    );
+  }, [activeIdx]);
+
   return (
     <section
       id="testimonials"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 bg-[#06050c] overflow-x-clip"
+      className="relative py-28 sm:py-36 bg-[#06050c] overflow-x-clip"
     >
       {/* Subtle Cosmic Ambient Glow */}
       <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
@@ -118,13 +174,13 @@ export default function Testimonials() {
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 75% 50% at 75% 40%, rgba(124, 58, 237, 0.13) 0%, rgba(6, 5, 12, 0) 70%), radial-gradient(ellipse 60% 45% at 20% 80%, rgba(76, 29, 149, 0.11) 0%, rgba(6, 5, 12, 0) 70%)',
+              'radial-gradient(ellipse 75% 50% at 75% 40%, rgba(124, 58, 237, 0.12) 0%, rgba(6, 5, 12, 0) 70%), radial-gradient(ellipse 60% 45% at 20% 80%, rgba(76, 29, 149, 0.1) 0%, rgba(6, 5, 12, 0) 70%)',
           }}
         />
       </div>
 
       <div className="relative z-10 w-full max-w-[1640px] mx-auto px-4 sm:px-8 lg:px-12">
-        {/* Editorial Section Header */}
+        {/* Editorial Header + Slider Controls */}
         <div
           ref={headerRef}
           className="mb-12 sm:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6"
@@ -142,50 +198,132 @@ export default function Testimonials() {
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-slate-300/85 max-w-xl leading-relaxed">
-            Direct feedback from founders, directors, and engineering leads across e-commerce, SaaS, and real-time web platforms.
-          </p>
+          {/* Slider Prev / Counter / Next Controls */}
+          <div className="flex items-center gap-4 self-start lg:self-end">
+            <span className="font-mono text-xs tracking-[0.2em] text-slate-400 mr-2">
+              <span className="text-white font-semibold">{current.index}</span> /{' '}
+              {String(TESTIMONIALS.length).padStart(2, '0')}
+            </span>
+
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous testimonial"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.04] ring-1 ring-white/[0.1] text-slate-200 transition-all hover:bg-violet-600 hover:ring-violet-500 hover:text-white cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next testimonial"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.04] ring-1 ring-white/[0.1] text-slate-200 transition-all hover:bg-violet-600 hover:ring-violet-500 hover:text-white cursor-pointer"
+            >
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        {/* 3-Column Editorial Testimonials Grid */}
+        {/* Main Interactive Spotlight Slider Stage */}
         <div
-          ref={gridRef}
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-7"
+          ref={stageRef}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="relative rounded-3xl bg-[#0e0d1a]/95 ring-1 ring-white/[0.08] p-7 sm:p-12 lg:p-16 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.85)] overflow-hidden"
         >
-          {TESTIMONIALS.map((item) => (
-            <article
-              key={item.index}
-              className="group relative rounded-2xl bg-[#100f1c]/95 ring-1 ring-white/[0.06] hover:ring-purple-400/30 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-5">
-                  <Quote className="h-5 w-5 text-violet-400/80" />
-                  <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-purple-200/75 bg-white/[0.04] px-2.5 py-1 rounded-md">
-                    {item.projectTag}
-                  </span>
-                </div>
+          <div ref={slideContentRef} className="relative z-10">
+            {/* Top Scope & Impact Row */}
+            <div className="slide-anim flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-white/[0.07]">
+              <div className="flex items-center gap-3">
+                <Quote className="h-6 w-6 text-violet-400" />
+                <span className="font-mono text-xs uppercase tracking-[0.22em] text-purple-200/85">
+                  {current.projectTag}
+                </span>
+              </div>
 
-                <p className="text-sm sm:text-[15px] leading-relaxed text-slate-200/95">
-                  &ldquo;{item.quote}&rdquo;
+              <span className="font-mono text-xs text-slate-300 border-l-2 border-violet-400/60 pl-3">
+                {current.impact}
+              </span>
+            </div>
+
+            {/* Large Editorial Quote */}
+            <blockquote className="slide-anim mt-8 sm:mt-10 text-xl sm:text-2xl lg:text-[32px] font-medium leading-[1.42] tracking-tight text-white max-w-5xl">
+              &ldquo;{current.quote}&rdquo;
+            </blockquote>
+
+            {/* Author Row */}
+            <div className="slide-anim mt-10 sm:mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div>
+                <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+                  {current.author}
+                </h3>
+                <p className="text-sm text-slate-400 mt-1">
+                  {current.role} —{' '}
+                  <span className="text-purple-300">{current.company}</span>
                 </p>
               </div>
 
-              <div className="pt-5 border-t border-white/[0.07] flex items-center justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-bold text-white tracking-tight">
-                    {item.author}
-                  </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    {item.role} — <span className="text-purple-300/90">{item.company}</span>
-                  </p>
-                </div>
-
-                <span className="font-mono text-xs text-slate-600 group-hover:text-violet-400 transition-colors">
-                  {item.index}
-                </span>
+              {/* Slide Progress Dots */}
+              <div className="flex items-center gap-2">
+                {TESTIMONIALS.map((t, i) => (
+                  <button
+                    key={t.index}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    aria-label={`Show testimonial ${t.index}`}
+                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                      i === activeIdx
+                        ? 'w-10 bg-violet-500 shadow-[0_0_12px_rgba(139,92,246,0.7)]'
+                        : 'w-2.5 bg-white/15 hover:bg-white/35'
+                    }`}
+                  />
+                ))}
               </div>
-            </article>
-          ))}
+            </div>
+          </div>
+
+          {/* Bottom Interactive Client Selector Strip */}
+          <div className="mt-12 pt-8 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {TESTIMONIALS.map((t, idx) => {
+              const active = idx === activeIdx;
+              return (
+                <button
+                  key={t.index}
+                  type="button"
+                  onClick={() => setActiveIdx(idx)}
+                  className={`text-left rounded-xl px-3.5 py-3 transition-all duration-300 cursor-pointer ${
+                    active
+                      ? 'bg-violet-600/20 ring-1 ring-violet-400/50'
+                      : 'bg-white/[0.02] hover:bg-white/[0.06]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-[10px] ${
+                        active ? 'text-violet-300' : 'text-slate-500'
+                      }`}
+                    >
+                      {t.index}
+                    </span>
+                    {active && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
+                    )}
+                  </div>
+                  <p
+                    className={`mt-1.5 text-xs font-semibold truncate ${
+                      active ? 'text-white' : 'text-slate-300/80'
+                    }`}
+                  >
+                    {t.company}
+                  </p>
+                  <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    {t.author}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
