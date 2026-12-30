@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   Search,
@@ -552,10 +553,11 @@ export default function WorkTracker() {
       </div>
 
       {/* =====================================================================
-          CREATE NEW CLIENT PROJECT MODAL
+          CREATE NEW CLIENT PROJECT MODAL (Portaled to document.body)
       ===================================================================== */}
-      {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs overflow-y-auto">
+      {showCreateModal &&
+        createPortal(
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm overflow-y-auto">
           <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl p-6 shadow-xl my-auto max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
               <h3 className="font-bold text-lg text-slate-900">
@@ -748,17 +750,19 @@ export default function WorkTracker() {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* =====================================================================
-          INTERACTIVE PROJECT LEDGER MODAL (Requirements, Payments, Updates)
+          INTERACTIVE PROJECT LEDGER MODAL (Portaled to document.body)
       ===================================================================== */}
-      {activeProject && (
-        <div
-          onClick={() => setActiveId(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/45 backdrop-blur-xs"
-        >
+      {activeProject &&
+        createPortal(
+          <div
+            onClick={() => setActiveId(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-slate-950/55 backdrop-blur-sm"
+          >
           <div
             onClick={(e) => e.stopPropagation()}
             className="bg-white border border-slate-200 rounded-2xl w-full max-w-[1480px] h-[92vh] flex flex-col shadow-2xl overflow-hidden"
@@ -1287,8 +1291,9 @@ export default function WorkTracker() {
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </div>
   );
 }
