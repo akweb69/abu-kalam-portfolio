@@ -79,7 +79,7 @@ if (!process.env.VERCEL) {
   };
 
   process.on('SIGINT', handleExit);
+  process.on('SIGTERM', handleExit);
 }
 
 export default app;
-process.on('SIGTERM', handleExit);
