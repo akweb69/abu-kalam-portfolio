@@ -81,7 +81,7 @@ export default function Services() {
 
   const activeCap = CAPABILITIES[activeIdx];
 
-  // Continuous GSAP Scroll-In-View Choreography (replays cleanly on enter & enterBack)
+  // GSAP Scroll-In-View Choreography (never stuck at opacity: 0)
   useEffect(() => {
     const section = sectionRef.current;
     const leftCol = leftColRef.current;
@@ -89,60 +89,55 @@ export default function Services() {
     if (!section || !leftCol || !list) return;
 
     const ctx = gsap.context(() => {
+      const leftItems = leftCol.querySelectorAll('.cap-left-anim');
       const rows = list.querySelectorAll('.cap-row');
       const lines = list.querySelectorAll('.cap-hairline');
 
-      const tl = gsap.timeline({ paused: true });
-
-      tl.fromTo(
-        leftCol.querySelectorAll('.cap-left-anim'),
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.75,
-          stagger: 0.1,
-          ease: 'power3.out',
-        }
-      )
-        .fromTo(
+      const playEntrance = () => {
+        gsap.fromTo(
+          leftItems,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.08,
+            ease: 'power3.out',
+            overwrite: 'auto',
+          }
+        );
+        gsap.fromTo(
           lines,
           { scaleX: 0, transformOrigin: 'left center' },
           {
             scaleX: 1,
             duration: 0.65,
-            stagger: 0.08,
+            stagger: 0.07,
             ease: 'power3.inOut',
-          },
-          '-=0.55'
-        )
-        .fromTo(
+            overwrite: 'auto',
+          }
+        );
+        gsap.fromTo(
           rows,
-          { opacity: 0, x: 24 },
+          { opacity: 0, x: 22 },
           {
             opacity: 1,
             x: 0,
             duration: 0.65,
-            stagger: 0.1,
+            stagger: 0.09,
             ease: 'power3.out',
-          },
-          '-=0.55'
+            delay: 0.1,
+            overwrite: 'auto',
+          }
         );
+      };
 
       ScrollTrigger.create({
         trigger: section,
-        start: 'top 78%',
-        end: 'bottom 20%',
-        onEnter: () => tl.restart(true),
-        onEnterBack: () => tl.restart(true),
-      });
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        onLeave: () => tl.pause(0),
-        onLeaveBack: () => tl.pause(0),
+        start: 'top 90%',
+        end: 'bottom 10%',
+        onEnter: playEntrance,
+        onEnterBack: playEntrance,
       });
     }, sectionRef);
 
