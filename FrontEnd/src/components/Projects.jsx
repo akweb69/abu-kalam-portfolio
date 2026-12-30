@@ -16,7 +16,6 @@ import {
   Send,
   CheckCircle2,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 import { fetchProjects, fallbackProjects, sendMessage } from '../services/api';
 
@@ -25,7 +24,7 @@ gsap.registerPlugin(ScrollTrigger);
 const GITHUB_URL = 'https://github.com/akweb69';
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=80&fm=webp';
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 6;
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -620,133 +619,125 @@ export default function Projects() {
                         aria-hidden="true"
                       />
 
-                      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] lg:min-h-[480px]">
-                      {/* Left Column: Full-Bleed Edge-to-Edge Preview Image (Zero Padding) */}
-                      <button
-                        type="button"
-                        onClick={() => openProjectModal(project, false)}
-                        className="relative block w-full h-[260px] sm:h-[340px] lg:h-full overflow-hidden bg-[#0b0a15] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
-                        aria-label={`Open Case Study for ${project.title}`}
-                      >
-                        <img
-                          src={project.imageUrl || FALLBACK_IMG}
-                          alt={project.title}
-                          loading="lazy"
-                          decoding="async"
-                          onError={(e) => {
-                            if (e.currentTarget.src !== FALLBACK_IMG) {
-                              e.currentTarget.src = FALLBACK_IMG;
-                            }
-                          }}
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      </button>
+                        <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] lg:min-h-[410px]">
+                        {/* Left Column: Full-Bleed Edge-to-Edge Preview Image (Zero Padding) */}
+                        <button
+                          type="button"
+                          onClick={() => openProjectModal(project, false)}
+                          className="relative block w-full h-[250px] sm:h-[320px] lg:h-full overflow-hidden bg-[#0b0a15] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
+                          aria-label={`Open Case Study for ${project.title}`}
+                        >
+                          <img
+                            src={project.imageUrl || FALLBACK_IMG}
+                            alt={project.title}
+                            loading="lazy"
+                            decoding="async"
+                            onError={(e) => {
+                              if (e.currentTarget.src !== FALLBACK_IMG) {
+                                e.currentTarget.src = FALLBACK_IMG;
+                              }
+                            }}
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                        </button>
 
-                      {/* Right Column: Project Content */}
-                      <div className="p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-between gap-6">
-                        <div>
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="flex items-center gap-2.5">
-                              <span className="font-mono text-xs font-semibold text-violet-400">
-                                {pad2(idx + 1)} / {pad2(projects.length)}
-                              </span>
-                              <span className="text-slate-700">•</span>
-                              <span className="font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-violet-500/12 text-violet-300">
-                                {project.category}
+                        {/* Right Column: Authentic Editorial Project Content */}
+                        <div className="p-6 sm:p-8 lg:p-9 flex flex-col justify-between gap-6">
+                          <div>
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2.5">
+                                <span className="font-mono text-xs font-semibold text-violet-300">
+                                  {pad2(idx + 1)}
+                                </span>
+                                <span className="text-slate-600">•</span>
+                                <span className="font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-200">
+                                  {project.category}
+                                </span>
+                              </div>
+                              <span className="font-mono text-xs text-slate-400">
+                                {project.year || '2026'}
                               </span>
                             </div>
-                            <span className="font-mono text-xs text-slate-500">
-                              {project.year || '2026'}
-                            </span>
-                          </div>
 
-                          <h3 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-snug">
-                            {project.title}
-                          </h3>
+                            <h3 className="mt-4 text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+                              {project.title}
+                            </h3>
 
-                          {project.client && (
-                            <p className="mt-1 font-mono text-[10.5px] uppercase tracking-[0.18em] text-purple-300/75">
-                              Client: {project.client}
-                            </p>
-                          )}
-
-                          <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-400 line-clamp-3">
-                            {project.description}
-                          </p>
-
-                          {/* Feature Highlights */}
-                          {Array.isArray(project.keyFeatures) &&
-                            project.keyFeatures.length > 0 && (
-                              <ul className="mt-5 space-y-2">
-                                {project.keyFeatures.slice(0, 3).map((item, i) => (
-                                  <li
-                                    key={i}
-                                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"
-                                  >
-                                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
-                                    <span>{item}</span>
-                                  </li>
-                                ))}
-                              </ul>
+                            {project.client && (
+                              <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-purple-200/80">
+                                {project.client}
+                              </p>
                             )}
 
-                          {/* Tech Stack Pills */}
-                          <div className="mt-6 flex flex-wrap gap-2">
-                            {project.tags?.slice(0, 6).map((tech, tIdx) => (
-                              <span
-                                key={tIdx}
-                                className="font-mono text-[11px] font-medium rounded-lg bg-white/[0.05] px-2.5 py-1 text-slate-300"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
+                            <p className="mt-3 text-sm leading-relaxed text-slate-300/90 line-clamp-3">
+                              {project.description}
+                            </p>
 
-                        <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-white/[0.06]">
-                          {hasRealLiveUrl(project.liveUrl) ? (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-700"
-                            >
-                              <span>Live Site</span>
-                              <ArrowUpRight className="h-4 w-4" />
-                            </a>
-                          ) : (
+                            {/* Real Project Impact Metric */}
+                            {project.metrics && (
+                              <div className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-mono text-emerald-300 ring-1 ring-emerald-400/20">
+                                <TrendingUp className="h-3.5 w-3.5 shrink-0" />
+                                <span>{project.metrics}</span>
+                              </div>
+                            )}
+
+                            {/* Tech Stack Pills */}
+                            <div className="mt-5 flex flex-wrap gap-2">
+                              {project.tags?.slice(0, 5).map((tech, tIdx) => (
+                                <span
+                                  key={tIdx}
+                                  className="font-mono text-[11px] font-medium rounded-lg bg-white/[0.07] ring-1 ring-white/[0.08] px-2.5 py-1 text-slate-200"
+                                >
+                                  {tech}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.08]">
+                            {hasRealLiveUrl(project.liveUrl) ? (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-500"
+                              >
+                                <span>Live Site</span>
+                                <ArrowUpRight className="h-4 w-4" />
+                              </a>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => openProjectModal(project, false)}
+                                className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-500 cursor-pointer"
+                              >
+                                <span>View Case Study</span>
+                                <ArrowUpRight className="h-4 w-4" />
+                              </button>
+                            )}
+
                             <button
                               type="button"
                               onClick={() => openProjectModal(project, true)}
-                              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-700 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.06] ring-1 ring-white/[0.08] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[0.12] hover:text-white cursor-pointer"
                             >
-                              <Sparkles className="h-3.5 w-3.5" />
-                              <span>Request Live Demo</span>
+                              <span>Request Demo</span>
+                              <ChevronRight className="h-4 w-4" />
                             </button>
-                          )}
 
-                          <button
-                            type="button"
-                            onClick={() => openProjectModal(project, false)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.05] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[0.1] hover:text-white cursor-pointer"
-                          >
-                            <span>Case Study</span>
-                            <ChevronRight className="h-4 w-4" />
-                          </button>
-
-                          <a
-                            href={project.githubUrl || GITHUB_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white"
-                            aria-label={`GitHub repository for ${project.title}`}
-                            title="View on GitHub"
-                          >
-                            <Github className="h-4 w-4" />
-                          </a>
+                            <a
+                              href={project.githubUrl || GITHUB_URL}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.05] ring-1 ring-white/[0.08] text-slate-300 transition-colors hover:bg-white/[0.12] hover:text-white"
+                              aria-label={`GitHub repository for ${project.title}`}
+                              title="View on GitHub"
+                            >
+                              <Github className="h-4 w-4" />
+                            </a>
+                          </div>
                         </div>
                       </div>
-                    </div>
                     </div>
                   </article>
                 </div>
@@ -824,10 +815,10 @@ export default function Projects() {
                         <button
                           type="button"
                           onClick={() => openProjectModal(project, true)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-violet-700 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-violet-500 cursor-pointer"
                         >
-                          <Sparkles className="h-3 w-3" />
-                          <span>Live Demo</span>
+                          <span>Request Demo</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                         </button>
                       )}
 
@@ -1031,8 +1022,8 @@ export default function Projects() {
                       onClick={() => setShowInquiryForm(true)}
                       className="inline-flex items-center gap-2 rounded-xl bg-purple-600/25 px-5 py-2.5 text-sm font-semibold text-purple-200 transition-colors hover:bg-purple-600/40 cursor-pointer"
                     >
-                      <Sparkles className="h-4 w-4" />
                       <span>Request Live Demo / Similar Build</span>
+                      <ArrowUpRight className="h-4 w-4" />
                     </button>
                     <a
                       href={activeProject.githubUrl || GITHUB_URL}
