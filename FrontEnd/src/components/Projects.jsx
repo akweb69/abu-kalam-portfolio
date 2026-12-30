@@ -108,6 +108,7 @@ export default function Projects() {
   // Instant render from cache + live sync with MongoDB Atlas / Admin Panel (/api/projects)
   const [projects, setProjects] = useState(fallbackProjects);
   const [viewMode, setViewMode] = useState('stacked'); // 'stacked' | 'grid'
+  const [activeStackIdx, setActiveStackIdx] = useState(0);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [activeProject, setActiveProject] = useState(null);
   const [showInquiryForm, setShowInquiryForm] = useState(false);
@@ -406,6 +407,39 @@ export default function Projects() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Track which stacked card is currently highlighted/frontmost
+  useEffect(() => {
+    if (viewMode !== 'stacked') return;
+
+    let rafId = 0;
+    const updateActiveCard = () => {
+      rafId = 0;
+      const threshold = window.innerWidth < 768 ? 180 : 240;
+      let current = 0;
+      for (let i = 0; i < cardRefs.current.length; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= threshold) {
+          current = i;
+        }
+      }
+      setActiveStackIdx((prev) => (prev === current ? prev : current));
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActiveCard);
+      }
+    };
+
+    updateActiveCard();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [viewMode, visibleProjects.length]);
+
   const openProjectModal = (project, openFormDirectly = false) => {
     setActiveProject(project);
     setShowInquiryForm(openFormDirectly);
@@ -584,7 +618,11 @@ export default function Projects() {
                     ref={(el) => {
                       surfaceRefs.current[idx] = el;
                     }}
-                    className="group relative animated-project-border rounded-3xl overflow-hidden shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] transition-all duration-300"
+                    className={`group relative p-[1.5px] rounded-3xl overflow-hidden shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] transition-all duration-500 ${
+                      idx === activeStackIdx
+                        ? 'animated-project-border'
+                        : 'bg-white/[0.06]'
+                    }`}
                   >
                     <div className="relative rounded-[22.5px] bg-[#100f1c] overflow-hidden">
                       {/* Scroll-linked dimming overlay */}
@@ -734,7 +772,7 @@ export default function Projects() {
                   ref={(el) => {
                     surfaceRefs.current[idx] = el;
                   }}
-                  className="group relative h-full animated-project-border rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
+                  className="group relative h-full p-[1.5px] bg-white/[0.06] hover:bg-purple-500/30 rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
                 >
                   <div className="relative h-full rounded-[14.5px] bg-[#100f1c] p-5 flex flex-col justify-between">
                   <div>
