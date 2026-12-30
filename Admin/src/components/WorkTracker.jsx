@@ -757,11 +757,11 @@ export default function WorkTracker() {
       {activeProject && (
         <div
           onClick={() => setActiveId(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/45 backdrop-blur-xs"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white border border-slate-200 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+            className="bg-white border border-slate-200 rounded-2xl w-full max-w-[1480px] h-[92vh] flex flex-col shadow-2xl overflow-hidden"
           >
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0">
@@ -805,14 +805,18 @@ export default function WorkTracker() {
               ))}
             </div>
 
-            {/* Modal Body */}
-            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+            {/* Modal Body (Full-Width 2-Column Layout) */}
+            <div className="p-6 overflow-y-auto flex-1">
               {ledgerTab === 'overview' && (
-                <>
-                  {/* Dates & Status */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left Column: Status, Dates & Budget */}
+                  <div className="lg:col-span-5 space-y-4 p-5 rounded-xl bg-slate-50 border border-slate-200/80">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Project Schedule &amp; Status
+                    </h4>
+
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Status
                       </label>
                       <select
@@ -822,7 +826,7 @@ export default function WorkTracker() {
                             status: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-800"
                       >
                         {STATUS_OPTIONS.map((st) => (
                           <option key={st} value={st}>
@@ -831,40 +835,60 @@ export default function WorkTracker() {
                         ))}
                       </select>
                     </div>
-                    <div>
-                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                        Start Date
-                      </label>
-                      <input
-                        type="date"
-                        value={activeProject.startDate || ''}
-                        onChange={(e) =>
-                          handleUpdateProject(activeProject._id, {
-                            startDate: e.target.value,
-                          })
-                        }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
-                      />
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          Start Date
+                        </label>
+                        <input
+                          type="date"
+                          value={activeProject.startDate || ''}
+                          onChange={(e) =>
+                            handleUpdateProject(activeProject._id, {
+                              startDate: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          Deadline
+                        </label>
+                        <input
+                          type="date"
+                          value={activeProject.deadline || ''}
+                          onChange={(e) =>
+                            handleUpdateProject(activeProject._id, {
+                              deadline: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800"
+                        />
+                      </div>
                     </div>
+
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                        Deadline
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Contract Budget ({activeProject.currency || 'BDT'})
                       </label>
                       <input
-                        type="date"
-                        value={activeProject.deadline || ''}
+                        type="number"
+                        min="0"
+                        value={activeProject.totalAmount ?? 0}
                         onChange={(e) =>
                           handleUpdateProject(activeProject._id, {
-                            deadline: e.target.value,
+                            totalAmount: e.target.value,
                           })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-900"
                       />
                     </div>
                   </div>
 
-                  {/* Requirements Checklist */}
-                  <div>
+                  {/* Right Column: Requirements Checklist */}
+                  <div className="lg:col-span-7">
                     <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
                       Client Requirements Checklist
                     </h4>
@@ -879,13 +903,13 @@ export default function WorkTracker() {
                       />
                       <button
                         type="submit"
-                        className="px-3.5 py-2 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 cursor-pointer"
+                        className="px-4 py-2 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 cursor-pointer"
                       >
                         Add
                       </button>
                     </form>
 
-                    <div className="space-y-2">
+                    <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
                       {(activeProject.requirements || []).length === 0 ? (
                         <p className="text-xs text-slate-400 py-3">
                           No requirements added yet.
@@ -928,146 +952,152 @@ export default function WorkTracker() {
                       )}
                     </div>
                   </div>
-                </>
+                </div>
               )}
 
               {ledgerTab === 'payments' && (
-                <>
-                  {/* Financial Summary */}
-                  {(() => {
-                    const paid = getPaidAmount(activeProject);
-                    const total = Number(activeProject.totalAmount) || 0;
-                    const due = Math.max(0, total - paid);
-                    return (
-                      <div className="grid grid-cols-3 gap-3">
-                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                          <div className="text-[11px] text-slate-500">Contract</div>
-                          <div className="text-lg font-bold text-slate-900 tabular-nums mt-0.5">
-                            {fmtMoney(total, activeProject.currency)}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left Column: Summary + Record Payment Form */}
+                  <div className="lg:col-span-5 space-y-4">
+                    {(() => {
+                      const paid = getPaidAmount(activeProject);
+                      const total = Number(activeProject.totalAmount) || 0;
+                      const due = Math.max(0, total - paid);
+                      return (
+                        <div className="grid grid-cols-3 gap-2.5">
+                          <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div className="text-[10.5px] text-slate-500">Contract</div>
+                            <div className="text-base font-bold text-slate-900 tabular-nums mt-0.5">
+                              {fmtMoney(total, activeProject.currency)}
+                            </div>
+                          </div>
+                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200/70">
+                            <div className="text-[10.5px] text-emerald-700">Paid</div>
+                            <div className="text-base font-bold text-emerald-700 tabular-nums mt-0.5">
+                              {fmtMoney(paid, activeProject.currency)}
+                            </div>
+                          </div>
+                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/70">
+                            <div className="text-[10.5px] text-amber-700">Due</div>
+                            <div className="text-base font-bold text-amber-700 tabular-nums mt-0.5">
+                              {fmtMoney(due, activeProject.currency)}
+                            </div>
                           </div>
                         </div>
-                        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200/70">
-                          <div className="text-[11px] text-emerald-700">Paid</div>
-                          <div className="text-lg font-bold text-emerald-700 tabular-nums mt-0.5">
-                            {fmtMoney(paid, activeProject.currency)}
-                          </div>
+                      );
+                    })()}
+
+                    <form
+                      onSubmit={handleAddPayment}
+                      className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3"
+                    >
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Record New Payment
+                      </h4>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Payment Title *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={payForm.title}
+                            onChange={(e) =>
+                              setPayForm({ ...payForm, title: e.target.value })
+                            }
+                            placeholder="e.g. 2nd Installment"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                          />
                         </div>
-                        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200/70">
-                          <div className="text-[11px] text-amber-700">Remaining Due</div>
-                          <div className="text-lg font-bold text-amber-700 tabular-nums mt-0.5">
-                            {fmtMoney(due, activeProject.currency)}
-                          </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Amount *
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            required
+                            value={payForm.amount}
+                            onChange={(e) =>
+                              setPayForm({ ...payForm, amount: e.target.value })
+                            }
+                            placeholder="5000"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                          />
                         </div>
                       </div>
-                    );
-                  })()}
 
-                  {/* Add Payment Form */}
-                  <form
-                    onSubmit={handleAddPayment}
-                    className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Payment Title *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={payForm.title}
-                          onChange={(e) =>
-                            setPayForm({ ...payForm, title: e.target.value })
-                          }
-                          placeholder="e.g. Advance Payment / 2nd Installment"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                        />
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Date
+                          </label>
+                          <input
+                            type="date"
+                            value={payForm.date}
+                            onChange={(e) =>
+                              setPayForm({ ...payForm, date: e.target.value })
+                            }
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Time (Optional)
+                          </label>
+                          <input
+                            type="time"
+                            value={payForm.time}
+                            onChange={(e) =>
+                              setPayForm({ ...payForm, time: e.target.value })
+                            }
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Amount *
-                        </label>
-                        <input
-                          type="number"
-                          min="1"
-                          required
-                          value={payForm.amount}
-                          onChange={(e) =>
-                            setPayForm({ ...payForm, amount: e.target.value })
-                          }
-                          placeholder="5000"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Date
-                        </label>
-                        <input
-                          type="date"
-                          value={payForm.date}
-                          onChange={(e) =>
-                            setPayForm({ ...payForm, date: e.target.value })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                        />
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Method
+                          </label>
+                          <input
+                            type="text"
+                            list="payment-methods-list"
+                            value={payForm.method}
+                            onChange={(e) =>
+                              setPayForm({ ...payForm, method: e.target.value })
+                            }
+                            placeholder="bKash / Nagad"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                          />
+                          <datalist id="payment-methods-list">
+                            <option value="bKash" />
+                            <option value="Nagad" />
+                            <option value="Rocket" />
+                            <option value="Bank Transfer" />
+                            <option value="Cash" />
+                            <option value="Stripe" />
+                          </datalist>
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            Payment Number
+                          </label>
+                          <input
+                            type="text"
+                            value={payForm.paymentNumber}
+                            onChange={(e) =>
+                              setPayForm({ ...payForm, paymentNumber: e.target.value })
+                            }
+                            placeholder="017XXXXXXXX"
+                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Time (Optional)
-                        </label>
-                        <input
-                          type="time"
-                          value={payForm.time}
-                          onChange={(e) =>
-                            setPayForm({ ...payForm, time: e.target.value })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Method (bKash, Nagad, etc.)
-                        </label>
-                        <input
-                          type="text"
-                          list="payment-methods-list"
-                          value={payForm.method}
-                          onChange={(e) =>
-                            setPayForm({ ...payForm, method: e.target.value })
-                          }
-                          placeholder="bKash / Nagad / Bank"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                        />
-                        <datalist id="payment-methods-list">
-                          <option value="bKash" />
-                          <option value="Nagad" />
-                          <option value="Rocket" />
-                          <option value="Bank Transfer" />
-                          <option value="Cash" />
-                          <option value="Stripe" />
-                        </datalist>
-                      </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Payment Number (From)
-                        </label>
-                        <input
-                          type="text"
-                          value={payForm.paymentNumber}
-                          onChange={(e) =>
-                            setPayForm({ ...payForm, paymentNumber: e.target.value })
-                          }
-                          placeholder="e.g. 017XXXXXXXX / Account No"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                        />
-                      </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                           Note (Optional)
@@ -1082,131 +1112,148 @@ export default function WorkTracker() {
                           className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
                         />
                       </div>
-                    </div>
 
-                    <div className="flex justify-end">
                       <button
                         type="submit"
-                        className="px-5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer shrink-0"
+                        className="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer"
                       >
                         + Record Payment
                       </button>
-                    </div>
-                  </form>
-
-                  {/* Payment History */}
-                  <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden">
-                    {(activeProject.payments || []).length === 0 ? (
-                      <p className="p-6 text-center text-xs text-slate-400">
-                        No payments recorded yet.
-                      </p>
-                    ) : (
-                      [...activeProject.payments].reverse().map((p) => (
-                        <div
-                          key={p.id}
-                          className="px-4 py-3 flex items-center justify-between gap-4 bg-white"
-                        >
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-emerald-700 tabular-nums">
-                                +{fmtMoney(p.amount, activeProject.currency)}
-                              </span>
-                              {p.title && (
-                                <span className="text-xs font-semibold text-slate-900">
-                                  • {p.title}
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
-                              <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
-                                {p.method}
-                              </span>
-                              {p.paymentNumber && (
-                                <span className="font-mono text-slate-600">
-                                  From: {p.paymentNumber}
-                                </span>
-                              )}
-                              {p.note ? <span>• {p.note}</span> : null}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-3 shrink-0">
-                            <div className="text-right font-mono text-[11px] text-slate-500">
-                              <div>{p.date}</div>
-                              {p.time && <div className="text-slate-400">{p.time}</div>}
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePayment(p.id)}
-                              className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    )}
+                    </form>
                   </div>
-                </>
+
+                  {/* Right Column: Payment History */}
+                  <div className="lg:col-span-7">
+                    <div className="flex items-center justify-between mb-3">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        Payment History ({(activeProject.payments || []).length})
+                      </h4>
+                    </div>
+
+                    <div className="divide-y divide-slate-100 border border-slate-200/80 rounded-xl overflow-hidden max-h-[500px] overflow-y-auto">
+                      {(activeProject.payments || []).length === 0 ? (
+                        <p className="p-8 text-center text-xs text-slate-400">
+                          No payments recorded yet.
+                        </p>
+                      ) : (
+                        [...activeProject.payments].reverse().map((p) => (
+                          <div
+                            key={p.id}
+                            className="px-4 py-3.5 flex items-center justify-between gap-4 bg-white hover:bg-slate-50/60 transition"
+                          >
+                            <div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-bold text-emerald-700 tabular-nums">
+                                  +{fmtMoney(p.amount, activeProject.currency)}
+                                </span>
+                                {p.title && (
+                                  <span className="text-xs font-semibold text-slate-900">
+                                    • {p.title}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+                                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                                  {p.method}
+                                </span>
+                                {p.paymentNumber && (
+                                  <span className="font-mono text-slate-600">
+                                    From: {p.paymentNumber}
+                                  </span>
+                                )}
+                                {p.note ? <span>• {p.note}</span> : null}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <div className="text-right font-mono text-[11px] text-slate-500">
+                                <div>{p.date}</div>
+                                {p.time && <div className="text-slate-400">{p.time}</div>}
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleDeletePayment(p.id)}
+                                className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </div>
               )}
 
               {ledgerTab === 'updates' && (
-                <>
-                  {/* Add Work Update Form */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left Column: Add Work Update Form */}
                   <form
                     onSubmit={handleAddUpdate}
-                    className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3"
+                    className="lg:col-span-5 p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3"
                   >
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div className="sm:col-span-2">
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Update Title *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={updateForm.title}
-                          onChange={(e) =>
-                            setUpdateForm({ ...updateForm, title: e.target.value })
-                          }
-                          placeholder="e.g. Delivered Checkout & Courier API"
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Date
-                        </label>
-                        <input
-                          type="date"
-                          value={updateForm.date}
-                          onChange={(e) =>
-                            setUpdateForm({ ...updateForm, date: e.target.value })
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex gap-3 items-end">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Log New Work Update
+                    </h4>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Update Title *
+                      </label>
                       <input
                         type="text"
+                        required
+                        value={updateForm.title}
+                        onChange={(e) =>
+                          setUpdateForm({ ...updateForm, title: e.target.value })
+                        }
+                        placeholder="e.g. Delivered Checkout & Courier API"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Date
+                      </label>
+                      <input
+                        type="date"
+                        value={updateForm.date}
+                        onChange={(e) =>
+                          setUpdateForm({ ...updateForm, date: e.target.value })
+                        }
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        Details / Note
+                      </label>
+                      <textarea
+                        rows="3"
                         value={updateForm.note}
                         onChange={(e) =>
                           setUpdateForm({ ...updateForm, note: e.target.value })
                         }
                         placeholder="Details of what was delivered or reviewed..."
-                        className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
+                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 resize-none"
                       />
-                      <button
-                        type="submit"
-                        className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer shrink-0"
-                      >
-                        Log Update
-                      </button>
                     </div>
+
+                    <button
+                      type="submit"
+                      className="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Log Update
+                    </button>
                   </form>
 
-                  {/* Updates Timeline */}
-                  <div className="space-y-3">
+                  {/* Right Column: Updates Timeline */}
+                  <div className="lg:col-span-7 space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Delivery &amp; Update Timeline ({(activeProject.updates || []).length})
+                    </h4>
                     {[...(activeProject.updates || [])].reverse().map((u) => (
                       <div
                         key={u.id}
@@ -1236,7 +1283,7 @@ export default function WorkTracker() {
                       </div>
                     ))}
                   </div>
-                </>
+                </div>
               )}
             </div>
           </div>
