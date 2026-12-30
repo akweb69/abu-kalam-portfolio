@@ -58,6 +58,9 @@ export default function Footer() {
     if (!formData.phone.trim()) {
       nextErrors.phone = 'Please provide a phone or contact number.';
     }
+    if (!formData.whatsapp.trim()) {
+      nextErrors.whatsapp = 'Please provide your WhatsApp number.';
+    }
     if (!formData.projectName.trim()) {
       nextErrors.projectName = 'Please enter your project name.';
     }
@@ -498,7 +501,7 @@ export default function Footer() {
                       {/* WhatsApp Number */}
                       <div>
                         <label className="block text-[10.5px] font-mono tracking-[0.2em] uppercase text-slate-300 mb-2">
-                          WhatsApp Number
+                          WhatsApp Number <span className="text-rose-400">*</span>
                         </label>
                         <div className="relative">
                           <MessageCircle className="w-4 h-4 text-emerald-400/80 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -506,10 +509,20 @@ export default function Footer() {
                             type="tel"
                             value={formData.whatsapp}
                             onChange={(e) => handleFieldChange('whatsapp', e.target.value)}
-                            placeholder="+880 1XXX-XXXXXX (Optional)"
-                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.04] ring-1 ring-white/[0.12] text-white text-sm placeholder-white/30 focus:outline-none focus:ring-violet-400 transition"
+                            placeholder="+880 1XXX-XXXXXX"
+                            className={`w-full pl-10 pr-4 py-3 rounded-xl bg-white/[0.04] text-white text-sm placeholder-white/30 focus:outline-none transition ${
+                              errors.whatsapp
+                                ? 'ring-1 ring-rose-500/70 focus:ring-rose-400'
+                                : 'ring-1 ring-white/[0.12] focus:ring-violet-400'
+                            }`}
                           />
                         </div>
+                        {errors.whatsapp && (
+                          <p className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{errors.whatsapp}</span>
+                          </p>
+                        )}
                       </div>
                     </div>
 
