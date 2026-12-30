@@ -1,6 +1,6 @@
 import { hundredPlusProjects } from '../data/projectsData.js';
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 const ASYMMETRIC_SPANS = [
   'lg:col-span-7',
