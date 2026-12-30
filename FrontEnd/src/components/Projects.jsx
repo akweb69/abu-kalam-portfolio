@@ -621,17 +621,26 @@ export default function Projects() {
                       />
 
                       <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] lg:min-h-[480px]">
-                      {/* Left Column: Browser-Framed Real Project Preview */}
-                      <div className="p-5 sm:p-7 lg:p-9 bg-[#0b0a15]/70 flex items-center justify-center">
-                        <button
-                          type="button"
-                          onClick={() => openProjectModal(project, false)}
-                          className="block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 rounded-2xl cursor-pointer"
-                          aria-label={`Open Case Study for ${project.title}`}
-                        >
-                          <BrowserPreviewFrame project={project} />
-                        </button>
-                      </div>
+                      {/* Left Column: Full-Bleed Edge-to-Edge Preview Image (Zero Padding) */}
+                      <button
+                        type="button"
+                        onClick={() => openProjectModal(project, false)}
+                        className="relative block w-full h-[260px] sm:h-[340px] lg:h-full overflow-hidden bg-[#0b0a15] focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 cursor-pointer"
+                        aria-label={`Open Case Study for ${project.title}`}
+                      >
+                        <img
+                          src={project.imageUrl || FALLBACK_IMG}
+                          alt={project.title}
+                          loading="lazy"
+                          decoding="async"
+                          onError={(e) => {
+                            if (e.currentTarget.src !== FALLBACK_IMG) {
+                              e.currentTarget.src = FALLBACK_IMG;
+                            }
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        />
+                      </button>
 
                       {/* Right Column: Project Content */}
                       <div className="p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-between gap-6">
