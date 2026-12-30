@@ -586,7 +586,7 @@ export default function Projects() {
                     }}
                     className="group relative animated-project-border rounded-3xl overflow-hidden shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] transition-all duration-300"
                   >
-                    <div className="relative rounded-[22.5px] bg-[#100f1c]/98 backdrop-blur-2xl overflow-hidden">
+                    <div className="relative rounded-[22.5px] bg-[#100f1c] overflow-hidden">
                       {/* Scroll-linked dimming overlay */}
                       <div
                         ref={(el) => {
@@ -736,7 +736,7 @@ export default function Projects() {
                   }}
                   className="group relative h-full animated-project-border rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
                 >
-                  <div className="relative h-full rounded-[14.5px] bg-[#100f1c]/98 backdrop-blur-2xl p-5 flex flex-col justify-between">
+                  <div className="relative h-full rounded-[14.5px] bg-[#100f1c] p-5 flex flex-col justify-between">
                   <div>
                     <button
                       type="button"
