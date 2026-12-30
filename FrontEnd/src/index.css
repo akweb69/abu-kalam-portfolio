@@ -100,3 +100,35 @@ html.lenis body {
   writing-mode: vertical-rl;
   text-orientation: mixed;
 }
+
+/* Smooth Rotating Conic-Gradient Animated Border for Project Cards */
+@property --project-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes projectBorderSpin {
+  to {
+    --project-border-angle: 360deg;
+  }
+}
+
+.animated-project-border {
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--project-border-angle),
+    rgba(168, 85, 247, 0.12) 0deg,
+    rgba(192, 132, 252, 0.9) 50deg,
+    rgba(56, 189, 248, 0.7) 105deg,
+    rgba(168, 85, 247, 0.1) 165deg,
+    rgba(168, 85, 247, 0.08) 235deg,
+    rgba(232, 121, 249, 0.75) 295deg,
+    rgba(168, 85, 247, 0.12) 360deg
+  );
+  animation: projectBorderSpin 7s linear infinite;
+}
+
+.animated-project-border:hover {
+  animation-duration: 3.8s;
+}

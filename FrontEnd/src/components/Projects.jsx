@@ -584,18 +584,19 @@ export default function Projects() {
                     ref={(el) => {
                       surfaceRefs.current[idx] = el;
                     }}
-                    className="group relative bg-[#100f1c]/95 backdrop-blur-2xl rounded-3xl overflow-hidden ring-1 ring-white/[0.06] hover:ring-purple-400/30 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] transition-all duration-300"
+                    className="group relative animated-project-border rounded-3xl overflow-hidden shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] transition-all duration-300"
                   >
-                    {/* Scroll-linked dimming overlay */}
-                    <div
-                      ref={(el) => {
-                        dimRefs.current[idx] = el;
-                      }}
-                      className="absolute inset-0 rounded-3xl bg-[#07060d] opacity-0 pointer-events-none z-20 will-change-[opacity]"
-                      aria-hidden="true"
-                    />
+                    <div className="relative rounded-[22.5px] bg-[#100f1c]/98 backdrop-blur-2xl overflow-hidden">
+                      {/* Scroll-linked dimming overlay */}
+                      <div
+                        ref={(el) => {
+                          dimRefs.current[idx] = el;
+                        }}
+                        className="absolute inset-0 rounded-[22.5px] bg-[#07060d] opacity-0 pointer-events-none z-20 will-change-[opacity]"
+                        aria-hidden="true"
+                      />
 
-                    <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] lg:min-h-[480px]">
+                      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] lg:min-h-[480px]">
                       {/* Left Column: Browser-Framed Real Project Preview */}
                       <div className="p-5 sm:p-7 lg:p-9 bg-[#0b0a15]/70 flex items-center justify-center">
                         <button
@@ -713,6 +714,7 @@ export default function Projects() {
                         </div>
                       </div>
                     </div>
+                    </div>
                   </article>
                 </div>
               );
@@ -732,8 +734,9 @@ export default function Projects() {
                   ref={(el) => {
                     surfaceRefs.current[idx] = el;
                   }}
-                  className="group relative h-full bg-[#100f1c]/95 backdrop-blur-2xl rounded-2xl p-5 flex flex-col justify-between ring-1 ring-white/[0.06] hover:ring-purple-400/30 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
+                  className="group relative h-full animated-project-border rounded-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
                 >
+                  <div className="relative h-full rounded-[14.5px] bg-[#100f1c]/98 backdrop-blur-2xl p-5 flex flex-col justify-between">
                   <div>
                     <button
                       type="button"
@@ -814,6 +817,7 @@ export default function Projects() {
                       <span>Case Study</span>
                       <ChevronRight className="h-3.5 w-3.5" />
                     </button>
+                  </div>
                   </div>
                 </article>
               </div>
