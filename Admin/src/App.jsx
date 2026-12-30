@@ -59,10 +59,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[11px] font-medium">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              MongoDB Atlas
-            </span>
             <a
               href="http://localhost:5173"
               target="_blank"
