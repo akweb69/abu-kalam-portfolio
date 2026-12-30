@@ -1,0 +1,846 @@
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import {
+  ArrowLeft,
+  Calendar,
+  CheckSquare,
+  Square,
+  Trash2,
+  Wallet,
+  Clock,
+  CheckCircle2,
+} from 'lucide-react';
+
+const STATUS_OPTIONS = ['Pending', 'In Progress', 'Review', 'Completed', 'On Hold'];
+
+const STATUS_STYLES = {
+  Pending: 'bg-slate-100 text-slate-700 border-slate-200',
+  'In Progress': 'bg-violet-50 text-violet-700 border-violet-200',
+  Review: 'bg-amber-50 text-amber-700 border-amber-200',
+  Completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  'On Hold': 'bg-rose-50 text-rose-700 border-rose-200',
+};
+
+const CURRENCY_SYMBOLS = { BDT: '৳', USD: '$' };
+
+function fmtMoney(amount, currency = 'BDT') {
+  const sym = CURRENCY_SYMBOLS[currency] || '৳';
+  return `${sym}${Number(amount || 0).toLocaleString()}`;
+}
+
+function getPaidAmount(proj) {
+  if (!Array.isArray(proj?.payments)) return 0;
+  return proj.payments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+}
+
+function getDeadlineCountdown(startDate, deadline, status, nowMs) {
+  if (status === 'Completed') {
+    return { state: 'completed', label: 'Completed', pct: 100, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+  if (!deadline) {
+    return { state: 'unset', label: 'No deadline set', pct: 0, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+
+  const endMs = new Date(`${deadline}T23:59:59`).getTime();
+  const startMs = startDate ? new Date(`${startDate}T00:00:00`).getTime() : endMs - 7 * 86400000;
+  if (Number.isNaN(endMs)) {
+    return { state: 'unset', label: 'Invalid date', pct: 0, days: 0, hours: 0, mins: 0, secs: 0 };
+  }
+
+  const totalSpan = Math.max(1, endMs - startMs);
+  const elapsed = Math.max(0, nowMs - startMs);
+  const pct = Math.min(100, Math.round((elapsed / totalSpan) * 100));
+  const diff = endMs - nowMs;
+
+  if (diff <= 0) {
+    const over = Math.abs(diff);
+    const d = Math.floor(over / 86400000);
+    const h = Math.floor((over % 86400000) / 3600000);
+    return { state: 'overdue', label: `Overdue ${d}d ${h}h`, pct: 100, days: d, hours: h, mins: 0, secs: 0 };
+  }
+
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  const urgent = diff < 48 * 3600000;
+
+  return {
+    state: urgent ? 'urgent' : 'active',
+    label: `${days}d ${String(hours).padStart(2, '0')}h ${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`,
+    pct,
+    days,
+    hours,
+    mins,
+    secs,
+  };
+}
+
+export default function WorkLedgerDetailPage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [project, setProject] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'payments' | 'updates'
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const [newReqText, setNewReqText] = useState('');
+  const [payForm, setPayForm] = useState({
+    title: '',
+    amount: '',
+    date: new Date().toISOString().slice(0, 10),
+    time: '',
+    method: 'bKash',
+    paymentNumber: '',
+    note: '',
+  });
+  const [updateForm, setUpdateForm] = useState({
+    title: '',
+    date: new Date().toISOString().slice(0, 10),
+    note: '',
+  });
+
+  useEffect(() => {
+    async function loadOne() {
+      try {
+        setLoading(true);
+        const res = await fetch('/api/tracker');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data)) {
+          const found = data.data.find((p) => p._id === id) || null;
+          setProject(found);
+        }
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadOne();
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [id]);
+
+  const handleUpdate = async (patch) => {
+    if (!project) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      });
+      const data = await res.json();
+      if (data.success) setProject(data.data);
+    } catch {
+      alert('Failed to update project');
+    }
+  };
+
+  const handleDeleteProject = async () => {
+    if (!project || !confirm('Delete this project ledger permanently?')) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.success) navigate('/work-accounts');
+    } catch {
+      alert('Delete failed');
+    }
+  };
+
+  const handleToggleRequirement = (reqId) => {
+    const nextReqs = (project.requirements || []).map((r) =>
+      r.id === reqId ? { ...r, done: !r.done } : r
+    );
+    handleUpdate({ requirements: nextReqs });
+  };
+
+  const handleAddRequirement = (e) => {
+    e.preventDefault();
+    if (!newReqText.trim()) return;
+    const nextReqs = [
+      ...(project.requirements || []),
+      { id: `req-${Date.now()}`, text: newReqText.trim(), done: false },
+    ];
+    setNewReqText('');
+    handleUpdate({ requirements: nextReqs });
+  };
+
+  const handleRemoveRequirement = (reqId) => {
+    const nextReqs = (project.requirements || []).filter((r) => r.id !== reqId);
+    handleUpdate({ requirements: nextReqs });
+  };
+
+  const handleAddPayment = async (e) => {
+    e.preventDefault();
+    if (!payForm.amount) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}/payments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProject(data.data);
+        setPayForm({
+          title: '',
+          amount: '',
+          date: new Date().toISOString().slice(0, 10),
+          time: '',
+          method: 'bKash',
+          paymentNumber: '',
+          note: '',
+        });
+      } else {
+        alert(data.message);
+      }
+    } catch {
+      alert('Failed to record payment');
+    }
+  };
+
+  const handleDeletePayment = async (paymentId) => {
+    if (!confirm('Remove this payment record?')) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}/payments/${paymentId}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (data.success) setProject(data.data);
+    } catch {
+      alert('Delete failed');
+    }
+  };
+
+  const handleAddUpdate = async (e) => {
+    e.preventDefault();
+    if (!updateForm.title.trim()) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}/updates`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updateForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProject(data.data);
+        setUpdateForm({
+          title: '',
+          date: new Date().toISOString().slice(0, 10),
+          note: '',
+        });
+      }
+    } catch {
+      alert('Failed to log update');
+    }
+  };
+
+  const handleDeleteUpdate = async (updateId) => {
+    try {
+      const res = await fetch(`/api/tracker/${project._id}/updates/${updateId}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (data.success) setProject(data.data);
+    } catch {
+      alert('Delete failed');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="py-20 text-center text-sm text-slate-400">
+        Loading project ledger...
+      </div>
+    );
+  }
+
+  if (!project) {
+    return (
+      <div className="py-20 text-center space-y-3">
+        <p className="text-base font-semibold text-slate-700">Project not found</p>
+        <button
+          type="button"
+          onClick={() => navigate('/work-accounts')}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-600 text-white text-xs font-semibold cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Work &amp; Accounts</span>
+        </button>
+      </div>
+    );
+  }
+
+  const paid = getPaidAmount(project);
+  const total = Number(project.totalAmount) || 0;
+  const due = Math.max(0, total - paid);
+  const paidPct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+  const cd = getDeadlineCountdown(project.startDate, project.deadline, project.status, nowMs);
+
+  return (
+    <div className="space-y-6">
+      {/* Top Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/work-accounts')}
+            className="mt-0.5 p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition cursor-pointer"
+            title="Back to Work & Accounts"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+              {project.projectName}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Client: <span className="font-medium text-slate-700">{project.clientName}</span>
+              {project.clientContact ? ` • ${project.clientContact}` : ''}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <select
+            value={project.status || 'In Progress'}
+            onChange={(e) => handleUpdate({ status: e.target.value })}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer focus:outline-none ${
+              STATUS_STYLES[project.status] || STATUS_STYLES['In Progress']
+            }`}
+          >
+            {STATUS_OPTIONS.map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleDeleteProject}
+            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition cursor-pointer"
+            title="Delete Project"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* 4-Card Executive Financial & Countdown Overview */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Contract Budget</span>
+            <Wallet className="w-4 h-4 text-slate-500" />
+          </div>
+          <div className="text-2xl font-bold text-slate-900 tabular-nums">
+            {fmtMoney(total, project.currency)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Started: {project.startDate || '—'}
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Total Paid ({paidPct}%)</span>
+            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="text-2xl font-bold text-emerald-700 tabular-nums">
+            {fmtMoney(paid, project.currency)}
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 mt-2 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: `${paidPct}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Remaining Due</span>
+            <Clock className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="text-2xl font-bold text-amber-700 tabular-nums">
+            {fmtMoney(due, project.currency)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {(project.payments || []).length} payment(s) logged
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Deadline Countdown</span>
+            <Calendar className="w-4 h-4 text-violet-600" />
+          </div>
+          <div
+            className={`text-lg font-bold tabular-nums font-mono ${
+              cd.state === 'completed'
+                ? 'text-emerald-700'
+                : cd.state === 'overdue'
+                ? 'text-rose-600'
+                : cd.state === 'urgent'
+                ? 'text-amber-600'
+                : 'text-violet-700'
+            }`}
+          >
+            {cd.label}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Deadline: {project.deadline || 'Not set'}
+          </div>
+        </div>
+      </div>
+
+      {/* Page Section Tabs */}
+      <div className="border-b border-slate-200 flex items-center gap-6">
+        {[
+          { id: 'overview', label: 'Overview & Requirements' },
+          { id: 'payments', label: `Payments & Accounts (${(project.payments || []).length})` },
+          { id: 'updates', label: `Work Updates Log (${(project.updates || []).length})` },
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setActiveTab(t.id)}
+            className={`pb-3 text-xs sm:text-sm font-semibold border-b-2 transition cursor-pointer ${
+              activeTab === t.id
+                ? 'border-violet-600 text-violet-700'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Full-Width 2-Column Tab Workspaces */}
+      {activeTab === 'overview' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Schedule, Budget & Live Countdown Blocks */}
+          <div className="lg:col-span-5 space-y-4 p-5 rounded-xl bg-white border border-slate-200/80">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Schedule, Budget &amp; Countdown
+            </h4>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Start Date
+                </label>
+                <input
+                  type="date"
+                  value={project.startDate || ''}
+                  onChange={(e) => handleUpdate({ startDate: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Deadline
+                </label>
+                <input
+                  type="date"
+                  value={project.deadline || ''}
+                  onChange={(e) => handleUpdate({ deadline: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Contract Budget ({project.currency || 'BDT'})
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={project.totalAmount ?? 0}
+                onChange={(e) => handleUpdate({ totalAmount: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900"
+              />
+            </div>
+
+            {(cd.state === 'active' || cd.state === 'urgent') && (
+              <div className="pt-2 space-y-2.5">
+                <div className="grid grid-cols-4 gap-2 text-center">
+                  {[
+                    ['Days', cd.days],
+                    ['Hours', cd.hours],
+                    ['Mins', cd.mins],
+                    ['Secs', cd.secs],
+                  ].map(([lbl, val]) => (
+                    <div
+                      key={lbl}
+                      className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/70"
+                    >
+                      <div className="text-lg font-bold text-slate-900 tabular-nums">
+                        {String(val).padStart(2, '0')}
+                      </div>
+                      <div className="text-[10px] font-mono uppercase text-slate-400">
+                        {lbl}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${
+                      cd.state === 'urgent' ? 'bg-amber-500' : 'bg-violet-600'
+                    }`}
+                    style={{ width: `${cd.pct}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Column: Requirements Checklist */}
+          <div className="lg:col-span-7 p-5 rounded-xl bg-white border border-slate-200/80">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+              Client Requirements Checklist
+            </h4>
+
+            <form onSubmit={handleAddRequirement} className="flex gap-2 mb-4">
+              <input
+                type="text"
+                value={newReqText}
+                onChange={(e) => setNewReqText(e.target.value)}
+                placeholder="Add new requirement..."
+                className="flex-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 cursor-pointer"
+              >
+                Add
+              </button>
+            </form>
+
+            <div className="space-y-2">
+              {(project.requirements || []).length === 0 ? (
+                <p className="text-xs text-slate-400 py-4 text-center">
+                  No requirements added yet.
+                </p>
+              ) : (
+                project.requirements.map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200/70"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRequirement(req.id)}
+                      className="flex items-center gap-2.5 text-left flex-1 cursor-pointer"
+                    >
+                      {req.done ? (
+                        <CheckSquare className="w-4 h-4 text-emerald-600 shrink-0" />
+                      ) : (
+                        <Square className="w-4 h-4 text-slate-400 shrink-0" />
+                      )}
+                      <span
+                        className={`text-xs sm:text-sm ${
+                          req.done ? 'line-through text-slate-400' : 'text-slate-800'
+                        }`}
+                      >
+                        {req.text}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveRequirement(req.id)}
+                      className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'payments' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Record New Payment */}
+          <form
+            onSubmit={handleAddPayment}
+            className="lg:col-span-5 p-5 rounded-xl bg-white border border-slate-200/80 space-y-3"
+          >
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Record New Payment
+            </h4>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Payment Title *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={payForm.title}
+                  onChange={(e) => setPayForm({ ...payForm, title: e.target.value })}
+                  placeholder="e.g. 2nd Installment"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Amount *
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={payForm.amount}
+                  onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
+                  placeholder="5000"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Date
+                </label>
+                <input
+                  type="date"
+                  value={payForm.date}
+                  onChange={(e) => setPayForm({ ...payForm, date: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Time (Optional)
+                </label>
+                <input
+                  type="time"
+                  value={payForm.time}
+                  onChange={(e) => setPayForm({ ...payForm, time: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Method
+                </label>
+                <input
+                  type="text"
+                  list="detail-payment-methods"
+                  value={payForm.method}
+                  onChange={(e) => setPayForm({ ...payForm, method: e.target.value })}
+                  placeholder="bKash / Nagad"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+                <datalist id="detail-payment-methods">
+                  <option value="bKash" />
+                  <option value="Nagad" />
+                  <option value="Rocket" />
+                  <option value="Bank Transfer" />
+                  <option value="Cash" />
+                  <option value="Stripe" />
+                </datalist>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Payment Number
+                </label>
+                <input
+                  type="text"
+                  value={payForm.paymentNumber}
+                  onChange={(e) =>
+                    setPayForm({ ...payForm, paymentNumber: e.target.value })
+                  }
+                  placeholder="017XXXXXXXX"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Note (Optional)
+              </label>
+              <input
+                type="text"
+                value={payForm.note}
+                onChange={(e) => setPayForm({ ...payForm, note: e.target.value })}
+                placeholder="Transaction ID or remarks..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              + Record Payment
+            </button>
+          </form>
+
+          {/* Right Column: Payment History */}
+          <div className="lg:col-span-7 bg-white border border-slate-200/80 rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-100">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Payment History ({(project.payments || []).length})
+              </h4>
+            </div>
+            <div className="divide-y divide-slate-100">
+              {(project.payments || []).length === 0 ? (
+                <p className="p-8 text-center text-xs text-slate-400">
+                  No payments recorded yet.
+                </p>
+              ) : (
+                [...project.payments].reverse().map((p) => (
+                  <div
+                    key={p.id}
+                    className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/60 transition"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-emerald-700 tabular-nums">
+                          +{fmtMoney(p.amount, project.currency)}
+                        </span>
+                        {p.title && (
+                          <span className="text-xs font-semibold text-slate-900">
+                            • {p.title}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                          {p.method}
+                        </span>
+                        {p.paymentNumber && (
+                          <span className="font-mono text-slate-600">
+                            From: {p.paymentNumber}
+                          </span>
+                        )}
+                        {p.note ? <span>• {p.note}</span> : null}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="text-right font-mono text-[11px] text-slate-500">
+                        <div>{p.date}</div>
+                        {p.time && <div className="text-slate-400">{p.time}</div>}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePayment(p.id)}
+                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'updates' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Log Work Update */}
+          <form
+            onSubmit={handleAddUpdate}
+            className="lg:col-span-5 p-5 rounded-xl bg-white border border-slate-200/80 space-y-3"
+          >
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Log New Work Update
+            </h4>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Update Title *
+              </label>
+              <input
+                type="text"
+                required
+                value={updateForm.title}
+                onChange={(e) => setUpdateForm({ ...updateForm, title: e.target.value })}
+                placeholder="e.g. Delivered Checkout & Courier API"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Date
+              </label>
+              <input
+                type="date"
+                value={updateForm.date}
+                onChange={(e) => setUpdateForm({ ...updateForm, date: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Details / Note
+              </label>
+              <textarea
+                rows="3"
+                value={updateForm.note}
+                onChange={(e) => setUpdateForm({ ...updateForm, note: e.target.value })}
+                placeholder="Details of what was delivered or reviewed..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 resize-none"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold cursor-pointer"
+            >
+              Log Update
+            </button>
+          </form>
+
+          {/* Right Column: Updates Timeline */}
+          <div className="lg:col-span-7 space-y-3">
+            {[...(project.updates || [])].reverse().map((u) => (
+              <div
+                key={u.id}
+                className="p-4 rounded-xl bg-white border border-slate-200/80 flex items-start justify-between gap-4"
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-3.5 h-3.5 text-violet-600" />
+                    <span className="font-mono text-[11px] text-violet-700 font-semibold">
+                      {u.date}
+                    </span>
+                  </div>
+                  <h5 className="text-sm font-semibold text-slate-900 mt-1">
+                    {u.title}
+                  </h5>
+                  {u.note && <p className="text-xs text-slate-600 mt-1">{u.note}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteUpdate(u.id)}
+                  className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

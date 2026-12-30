@@ -15,7 +15,9 @@ const ROUTE_TITLES = {
 export default function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { pathname } = useLocation();
-  const pageTitle = ROUTE_TITLES[pathname] || 'Overview';
+  const pageTitle = pathname.startsWith('/work-accounts/')
+    ? 'Project Ledger'
+    : ROUTE_TITLES[pathname] || 'Overview';
 
   return (
     <div className="flex h-screen bg-[#F8FAFC] text-slate-900 overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Plus,
   Search,
@@ -99,6 +100,7 @@ const EMPTY_NEW_PROJECT = {
 };
 
 export default function WorkTracker() {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -612,10 +614,7 @@ export default function WorkTracker() {
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <button
                           type="button"
-                          onClick={() => {
-                            setActiveId(proj._id);
-                            setLedgerTab('overview');
-                          }}
+                          onClick={() => navigate(`/work-accounts/${proj._id}`)}
                           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-semibold transition cursor-pointer mr-1.5"
                         >
                           <span>Open</span>
