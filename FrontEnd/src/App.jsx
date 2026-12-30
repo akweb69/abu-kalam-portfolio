@@ -10,6 +10,8 @@ import AboutMe from './components/AboutMe';
 import CreativeProcess from './components/CreativeProcess';
 import ShowcaseSection from './components/ShowcaseSection';
 import Projects from './components/Projects';
+import Services from './components/Services';
+import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -81,8 +83,14 @@ export default function App() {
         {/* 04. Technology Ecosystem — Serpentine Circular Pipeline */}
         <ShowcaseSection />
 
-        {/* 05. Selected Works — 105+ Projects Showcase */}
+        {/* 05. Selected Works — Projects Showcase */}
         <Projects />
+
+        {/* 06. Services & Capabilities */}
+        <Services />
+
+        {/* 07. Client Feedback & Testimonials */}
+        <Testimonials />
       </main>
 
       {/* 05. Footer — "Have an idea worth bringing to life?" */}
