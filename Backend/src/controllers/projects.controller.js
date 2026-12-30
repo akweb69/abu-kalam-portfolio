@@ -55,6 +55,8 @@ export async function createProject(req, res) {
       category,
       year,
       client,
+      domain,
+      order,
       metrics,
       challenge,
       solution,
@@ -72,15 +74,18 @@ export async function createProject(req, res) {
 
     const db = await getOrConnectDB();
     const existingCount = await db.collection(COLLECTION).countDocuments();
+    const parsedOrder = Number(order);
+    const finalOrder = Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : existingCount + 1;
 
     const newProject = {
-      order: existingCount + 1,
-      index: String(existingCount + 1).padStart(2, '0'),
+      order: finalOrder,
+      index: String(finalOrder).padStart(2, '0'),
       title,
       description,
       category: category || 'E-Commerce',
       year: year || '2026',
       client: client || 'Global Enterprise Client',
+      domain: domain || '',
       metrics: metrics || '+140% Performance Boost',
       challenge:
         challenge ||
@@ -98,8 +103,8 @@ export async function createProject(req, res) {
         : tags
         ? tags.split(',').map((t) => t.trim()).filter(Boolean)
         : ['React 18', 'Node.js', 'MongoDB Native', 'Tailwind CSS'],
-      liveUrl: liveUrl || '#inquire',
-      githubUrl: githubUrl || 'https://github.com',
+      liveUrl: liveUrl || '',
+      githubUrl: githubUrl || 'https://github.com/akweb69',
       imageUrl:
         imageUrl ||
         'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1400&auto=format&fit=crop&q=80',
@@ -131,6 +136,15 @@ export async function updateProject(req, res) {
     const updates = { ...req.body, updatedAt: new Date() };
     delete updates._id;
 
+    if (updates.order !== undefined && updates.order !== '') {
+      const parsedOrder = Number(updates.order);
+      if (Number.isFinite(parsedOrder) && parsedOrder > 0) {
+        updates.order = parsedOrder;
+        updates.index = String(parsedOrder).padStart(2, '0');
+      } else {
+        delete updates.order;
+      }
+    }
     if (updates.tags && !Array.isArray(updates.tags)) {
       updates.tags = updates.tags.split(',').map((t) => t.trim()).filter(Boolean);
     }

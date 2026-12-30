@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Layers,
   LayoutGrid,
+  Check,
   Github,
   X,
   Lock,
@@ -30,28 +31,41 @@ function pad2(n) {
   return String(n).padStart(2, '0');
 }
 
+function hasRealLiveUrl(url) {
+  return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+}
+
 function BrowserPreviewFrame({ project, compact = false }) {
   const displayDomain = useMemo(() => {
-    if (project.liveUrl) {
+    if (project.domain && project.domain.trim()) {
+      return project.domain.trim();
+    }
+    if (hasRealLiveUrl(project.liveUrl)) {
       try {
         return new URL(project.liveUrl).hostname.replace(/^www\./, '');
       } catch {
-        return project.liveUrl;
+        // fallback below
       }
     }
-    return `${project.category?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'app'}.abukalam.dev`;
-  }, [project.liveUrl, project.category]);
+    const slug = (project.title || 'project')
+      .split('—')[0]
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    return `${slug || 'app'}.abukalam.dev`;
+  }, [project.domain, project.liveUrl, project.title]);
 
   return (
-    <div className="group/preview overflow-hidden rounded-2xl border border-purple-400/20 bg-[#0b0a14] shadow-[0_20px_50px_-15px_rgba(0,0,0,0.75)] transition-transform duration-500 ease-out group-hover:-translate-y-1">
-      {/* Browser Chrome */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#141324] px-3.5 py-2">
+    <div className="overflow-hidden rounded-2xl bg-[#0a0913] ring-1 ring-white/[0.07] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.85)] transition-transform duration-500 ease-out group-hover:-translate-y-1">
+      {/* Minimal Browser Chrome */}
+      <div className="flex items-center justify-between bg-[#131222] px-3.5 py-2.5">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400/60" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/60" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
         </div>
-        <div className="flex items-center gap-1.5 rounded-md bg-black/40 px-3 py-0.5 font-mono text-[10px] text-slate-300/80 max-w-[65%] truncate">
+        <div className="flex items-center gap-1.5 rounded-md bg-black/35 px-3 py-0.5 font-mono text-[10px] text-slate-300/80 max-w-[65%] truncate">
           <Lock className="h-2.5 w-2.5 shrink-0 text-emerald-400" />
           <span className="truncate">{displayDomain}</span>
         </div>
@@ -61,7 +75,7 @@ function BrowserPreviewFrame({ project, compact = false }) {
       {/* Real Project Visual */}
       <div
         className={`relative w-full overflow-hidden bg-[#0e0c1a] ${
-          compact ? 'aspect-[16/10]' : 'aspect-[16/10] lg:aspect-[16/10]'
+          compact ? 'aspect-[16/10]' : 'aspect-[16/10]'
         }`}
       >
         <img
@@ -76,11 +90,11 @@ function BrowserPreviewFrame({ project, compact = false }) {
           }}
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090812]/80 via-transparent to-[#090812]/20" />
-        <div className="absolute inset-0 bg-gradient-to-tr from-violet-600/20 via-transparent to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080710]/85 via-transparent to-[#080710]/15" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-violet-600/15 via-transparent to-fuchsia-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
         {project.metrics && (
-          <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-[#090812]/80 px-3 py-1 backdrop-blur-md text-[10px] font-mono text-emerald-300">
+          <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#090812]/80 px-3 py-1 backdrop-blur-md text-[10px] font-mono text-emerald-300 ring-1 ring-emerald-400/25">
             <TrendingUp className="h-3 w-3 shrink-0" />
             <span>{project.metrics.split('•')[0].trim()}</span>
           </div>
@@ -97,6 +111,9 @@ export default function Projects() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [activeProject, setActiveProject] = useState(null);
   const [showInquiryForm, setShowInquiryForm] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
 
   const [inquiryData, setInquiryData] = useState({
     name: '',
@@ -115,7 +132,6 @@ export default function Projects() {
 
   const sectionRef = useRef(null);
   const canvasRef = useRef(null);
-  const scrollContainerRef = useRef(null);
   const headerRef = useRef(null);
   const cardRefs = useRef([]);
   const surfaceRefs = useRef([]);
@@ -139,7 +155,7 @@ export default function Projects() {
     [projects, visibleCount]
   );
 
-  // Premium 3D Animated Aurora Silk Shader + Architectural Wireframe Background (locked 100vw x 100vh)
+  // Premium 3D Animated Aurora Silk Shader + Architectural Wireframe Background
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
@@ -157,7 +173,7 @@ export default function Projects() {
     const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 100);
     camera.position.set(0, 1.4, 14);
 
-    // 1. Flowing 3D GLSL Aurora Silk Ribbon Plane
+    // Flowing 3D GLSL Aurora Silk Ribbon
     const ribbonGeo = new THREE.PlaneGeometry(36, 22, 96, 56);
     const ribbonUniforms = {
       uTime: { value: 0 },
@@ -178,9 +194,9 @@ export default function Projects() {
         void main() {
           vUv = uv;
           vec3 pos = position;
-          float wave1 = sin(pos.x * 0.28 + uTime * 0.45) * cos(pos.y * 0.32 + uTime * 0.35) * 1.35;
-          float wave2 = sin(pos.x * 0.55 - uTime * 0.3 + pos.y * 0.22) * 0.55;
-          float mouseRipple = sin(length(pos.xy - uMouse * 5.0) * 0.4 - uTime * 1.1) * 0.22;
+          float wave1 = sin(pos.x * 0.28 + uTime * 0.42) * cos(pos.y * 0.32 + uTime * 0.32) * 1.35;
+          float wave2 = sin(pos.x * 0.55 - uTime * 0.28 + pos.y * 0.22) * 0.55;
+          float mouseRipple = sin(length(pos.xy - uMouse * 5.0) * 0.4 - uTime * 1.0) * 0.2;
           pos.z += wave1 + wave2 + mouseRipple;
           vElevation = pos.z;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -201,7 +217,6 @@ export default function Projects() {
           col = mix(col, electricLavender, smoothstep(0.55, 1.0, crest) * 0.6);
           col = mix(col, coolIndigo, smoothstep(0.2, 0.9, vUv.x) * 0.22);
 
-          // Soft edge vignette so the 3D ribbon melts into #06050c seamlessly
           float edgeX = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
           float edgeY = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.75, vUv.y);
           float alpha = edgeX * edgeY * (0.22 + crest * 0.38);
@@ -216,20 +231,8 @@ export default function Projects() {
     ribbonMesh.position.set(0, -1.2, -3);
     scene.add(ribbonMesh);
 
-    // 2. Subtle Architectural 3D Wireframe TorusKnot in deep backdrop
-    const knotGeo = new THREE.TorusKnotGeometry(3.4, 0.85, 120, 18);
-    const knotMat = new THREE.MeshBasicMaterial({
-      color: '#8b5cf6',
-      wireframe: true,
-      transparent: true,
-      opacity: 0.06,
-    });
-    const knotMesh = new THREE.Mesh(knotGeo, knotMat);
-    knotMesh.position.set(4.5, 0.8, -6.5);
-    scene.add(knotMesh);
-
-    // 3. Delicate Depth Starfield (very fine, non-noisy)
-    const starCount = 160;
+    // Delicate Depth Starfield
+    const starCount = 150;
     const starPos = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
       starPos[i * 3] = (Math.random() - 0.5) * 36;
@@ -242,7 +245,7 @@ export default function Projects() {
       size: 0.05,
       color: '#e9d5ff',
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -250,8 +253,8 @@ export default function Projects() {
     scene.add(stars);
 
     const setSize = () => {
-      const w = section.clientWidth || window.innerWidth;
-      const h = section.clientHeight || window.innerHeight;
+      const w = canvas.parentElement?.clientWidth || window.innerWidth;
+      const h = canvas.parentElement?.clientHeight || window.innerHeight;
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
@@ -259,14 +262,13 @@ export default function Projects() {
     setSize();
 
     const ro = new ResizeObserver(setSize);
-    ro.observe(section);
+    if (canvas.parentElement) ro.observe(canvas.parentElement);
 
     let targetX = 0;
     let targetY = 0;
     const onPointerMove = (e) => {
-      const rect = section.getBoundingClientRect();
-      targetX = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-      targetY = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+      targetX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
+      targetY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -289,9 +291,6 @@ export default function Projects() {
       const t = clock.getElapsedTime();
       ribbonUniforms.uTime.value = t;
       ribbonUniforms.uMouse.value.lerp(new THREE.Vector2(targetX, -targetY), 0.05);
-
-      knotMesh.rotation.x = t * 0.06;
-      knotMesh.rotation.y = t * 0.09;
       stars.rotation.y = t * 0.012;
 
       camera.position.x += (targetX * 0.85 - camera.position.x) * 0.035;
@@ -309,80 +308,52 @@ export default function Projects() {
       window.removeEventListener('pointermove', onPointerMove);
       ribbonGeo.dispose();
       ribbonMat.dispose();
-      knotGeo.dispose();
-      knotMat.dispose();
       starGeo.dispose();
       starMat.dispose();
       renderer.dispose();
     };
   }, []);
 
-  // GSAP Header Choreography (on section enter)
+  // GSAP Choreography for Header & Cards (Natural Document Flow)
   useEffect(() => {
     const section = sectionRef.current;
     const header = headerRef.current;
     if (!section || !header) return;
 
     const ctx = gsap.context(() => {
-      const hTl = gsap.timeline({ paused: true });
-      hTl.fromTo(
-        header.children,
-        { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.65, stagger: 0.1, ease: 'power3.out' }
-      );
-
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top 80%',
-        end: 'bottom 20%',
-        onEnter: () => hTl.restart(true),
-        onEnterBack: () => hTl.restart(true),
+      gsap.from(header.children, {
+        opacity: 0,
+        y: 20,
+        duration: 0.65,
+        stagger: 0.09,
+        ease: 'power3.out',
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: header,
+          start: 'top 90%',
+          toggleActions: 'play none none none',
+        },
       });
 
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top bottom',
-        end: 'bottom top',
-        onLeave: () => hTl.pause(0),
-        onLeaveBack: () => hTl.pause(0),
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
-  // GSAP ScrollTrigger inside internal scrollContainerRef for Stacked & Grid cards
-  useEffect(() => {
-    const scroller = scrollContainerRef.current;
-    if (!scroller) return;
-
-    // Reset internal scroll to top cleanly when switching viewMode
-    scroller.scrollTo({ top: 0, behavior: 'auto' });
-
-    const ctx = gsap.context(() => {
       cardRefs.current.forEach((cardEl, i) => {
         const surface = surfaceRefs.current[i];
         const dimOverlay = dimRefs.current[i];
         const nextCard = cardRefs.current[i + 1];
         if (!cardEl || !surface) return;
 
-        // Card entrance inside internal scroller
-        gsap.fromTo(
-          surface,
-          { opacity: 0, y: 28 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.6,
-            ease: 'power3.out',
-            scrollTrigger: {
-              scroller,
-              trigger: cardEl,
-              start: 'top 92%',
-              toggleActions: 'play none none reverse',
-            },
-          }
-        );
+        // Smooth entrance reveal
+        gsap.from(surface, {
+          opacity: 0,
+          y: 28,
+          duration: 0.65,
+          ease: 'power3.out',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: cardEl,
+            start: 'top 90%',
+            toggleActions: 'play none none none',
+          },
+        });
 
         // Sticky stack depth scale & dim in Stacked view
         if (viewMode === 'stacked' && nextCard && dimOverlay) {
@@ -391,13 +362,12 @@ export default function Projects() {
             { scale: 1, y: 0 },
             {
               scale: 0.945,
-              y: -8,
+              y: -10,
               ease: 'none',
               scrollTrigger: {
-                scroller,
                 trigger: nextCard,
-                start: 'top 85%',
-                end: 'top 15%',
+                start: 'top 86%',
+                end: 'top 18%',
                 scrub: 0.5,
               },
             }
@@ -407,13 +377,12 @@ export default function Projects() {
             dimOverlay,
             { opacity: 0 },
             {
-              opacity: 0.28,
+              opacity: 0.3,
               ease: 'none',
               scrollTrigger: {
-                scroller,
                 trigger: nextCard,
-                start: 'top 85%',
-                end: 'top 15%',
+                start: 'top 86%',
+                end: 'top 18%',
                 scrub: 0.5,
               },
             }
@@ -423,10 +392,19 @@ export default function Projects() {
           if (dimOverlay) gsap.set(dimOverlay, { opacity: 0 });
         }
       });
-    }, scrollContainerRef);
+    }, sectionRef);
 
     return () => ctx.revert();
   }, [viewMode, visibleProjects.length]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+      ScrollTrigger.refresh();
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const openProjectModal = (project, openFormDirectly = false) => {
     setActiveProject(project);
@@ -509,47 +487,49 @@ export default function Projects() {
     <section
       id="work"
       ref={sectionRef}
-      className="relative h-screen w-full overflow-hidden bg-[#06050c] flex flex-col pt-20 sm:pt-24 pb-4"
+      className="relative py-24 sm:py-32 bg-[#06050c] overflow-x-clip"
     >
-      {/* Premium Bounded 3D Animated Background (Exact 100vw x 100vh) */}
-      <div className="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
-        <canvas ref={canvasRef} className="h-full w-full block" />
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(109, 40, 217, 0.14) 0%, rgba(6, 5, 12, 0.4) 65%, #06050c 100%)',
-          }}
-        />
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#06050c] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#06050c] to-transparent" />
+      {/* Viewport-Pinned 3D Animated Aurora Background (Bounded to Section) */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="sticky top-0 h-screen w-full overflow-hidden">
+          <canvas ref={canvasRef} className="h-full w-full block" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 75% 55% at 50% 45%, rgba(109, 40, 217, 0.14) 0%, rgba(6, 5, 12, 0.42) 65%, #06050c 100%)',
+            }}
+          />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#06050c] to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#06050c] to-transparent" />
+        </div>
       </div>
 
-      {/* Section Header: Title, Subtitle, Short Description + Stacked/Grid Toggle */}
-      <div className="relative z-10 w-full max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-12 shrink-0 pb-4 sm:pb-6">
+      <div className="relative z-10 w-full max-w-[1640px] mx-auto px-4 sm:px-8 lg:px-12">
+        {/* Clean Editorial Header: Title, Subtitle, Short Description + Stacked/Grid Toggle */}
         <div
           ref={headerRef}
-          className="flex flex-col lg:flex-row lg:items-end justify-between gap-4"
+          className="mb-12 sm:mb-16 flex flex-col lg:flex-row lg:items-end justify-between gap-6"
         >
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 mb-1.5">
-              <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_10px_rgba(167,139,250,0.9)]" />
-              <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-violet-300">
+            <div className="inline-flex items-center gap-2.5 mb-3">
+              <span className="h-2 w-2 rounded-full bg-violet-400 shadow-[0_0_12px_rgba(167,139,250,0.9)]" />
+              <span className="font-mono text-xs uppercase tracking-[0.26em] text-violet-300">
                 05. Selected Projects
               </span>
             </div>
-            <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-white leading-[1.1]">
+            <h2 className="text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.08]">
               Full-Stack Products &amp;{' '}
               <span className="text-lavender-glow">Web Platforms</span>
             </h2>
-            <p className="mt-2 text-xs sm:text-sm text-slate-300/80 max-w-2xl leading-relaxed">
-              Real production builds powered by the MERN stack, scalable APIs, and interactive 3D motion—scroll inside to explore.
+            <p className="mt-4 text-sm sm:text-base text-slate-300/85 max-w-2xl leading-relaxed">
+              Real production builds engineered with the MERN stack, scalable cloud APIs, and signature 3D motion—built for speed, conversion, and scale.
             </p>
           </div>
 
           {/* Segmented Stacked / Grid View Toggle */}
           <div
-            className="self-start lg:self-end inline-flex items-center rounded-xl border border-purple-500/25 bg-[#121120]/90 backdrop-blur-md p-1 shrink-0"
+            className="self-start lg:self-end inline-flex items-center rounded-xl bg-[#121120]/85 ring-1 ring-white/[0.08] backdrop-blur-md p-1 shrink-0"
             role="group"
             aria-label="Layout Mode"
           >
@@ -557,9 +537,9 @@ export default function Projects() {
               type="button"
               onClick={() => setViewMode('stacked')}
               aria-pressed={viewMode === 'stacked'}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'stacked'
-                  ? 'bg-violet-600 text-white shadow-[0_0_18px_rgba(124,58,237,0.45)]'
+                  ? 'bg-violet-600 text-white shadow-[0_0_20px_rgba(124,58,237,0.45)]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -571,9 +551,9 @@ export default function Projects() {
               type="button"
               onClick={() => setViewMode('grid')}
               aria-pressed={viewMode === 'grid'}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-all cursor-pointer ${
                 viewMode === 'grid'
-                  ? 'bg-violet-600 text-white shadow-[0_0_18px_rgba(124,58,237,0.45)]'
+                  ? 'bg-violet-600 text-white shadow-[0_0_20px_rgba(124,58,237,0.45)]'
                   : 'text-slate-400 hover:text-white'
               }`}
             >
@@ -582,18 +562,12 @@ export default function Projects() {
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Internal Scrollable Viewport (Locked inside 100vh section) */}
-      <div
-        ref={scrollContainerRef}
-        data-lenis-prevent
-        className="relative z-10 flex-1 min-h-0 w-full max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-12 overflow-y-auto overflow-x-hidden pr-2 sm:pr-4 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-purple-500/30 hover:[&::-webkit-scrollbar-thumb]:bg-purple-400/50"
-      >
+        {/* Projects Showcase: Natural-Height Stacked or Grid */}
         {viewMode === 'stacked' ? (
-          <div className="relative flex flex-col gap-6 sm:gap-10 pb-12 pt-2">
+          <div className="relative flex flex-col gap-10 sm:gap-14 pb-8">
             {visibleProjects.map((project, idx) => {
-              const topOffset = 8 + (idx % 5) * 14;
+              const topOffset = isMobile ? 84 : 100;
               return (
                 <div
                   key={project._id || project.order || idx}
@@ -610,7 +584,7 @@ export default function Projects() {
                     ref={(el) => {
                       surfaceRefs.current[idx] = el;
                     }}
-                    className="group relative bg-[#11111c]/95 backdrop-blur-xl border border-purple-500/20 hover:border-purple-400/45 rounded-3xl overflow-hidden shadow-[0_28px_65px_-20px_rgba(0,0,0,0.8),0_0_0_1px_rgba(168,85,247,0.08)] transition-colors duration-300"
+                    className="group relative bg-[#100f1c]/95 backdrop-blur-2xl rounded-3xl overflow-hidden ring-1 ring-white/[0.06] hover:ring-purple-400/30 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] transition-all duration-300"
                   >
                     {/* Scroll-linked dimming overlay */}
                     <div
@@ -621,9 +595,9 @@ export default function Projects() {
                       aria-hidden="true"
                     />
 
-                    <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr]">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] lg:min-h-[480px]">
                       {/* Left Column: Browser-Framed Real Project Preview */}
-                      <div className="p-4 sm:p-6 lg:p-8 bg-[#0c0b16]/80 flex items-center justify-center border-b lg:border-b-0 lg:border-r border-purple-500/15">
+                      <div className="p-5 sm:p-7 lg:p-9 bg-[#0b0a15]/70 flex items-center justify-center">
                         <button
                           type="button"
                           onClick={() => openProjectModal(project, false)}
@@ -634,8 +608,8 @@ export default function Projects() {
                         </button>
                       </div>
 
-                      {/* Right Column: Project Details */}
-                      <div className="p-5 sm:p-7 lg:p-9 flex flex-col justify-between gap-5">
+                      {/* Right Column: Project Content */}
+                      <div className="p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col justify-between gap-6">
                         <div>
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-2.5">
@@ -643,7 +617,7 @@ export default function Projects() {
                                 {pad2(idx + 1)} / {pad2(projects.length)}
                               </span>
                               <span className="text-slate-700">•</span>
-                              <span className="font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full border border-violet-500/25 bg-violet-500/10 text-violet-300">
+                              <span className="font-mono text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-violet-500/12 text-violet-300">
                                 {project.category}
                               </span>
                             </div>
@@ -652,7 +626,7 @@ export default function Projects() {
                             </span>
                           </div>
 
-                          <h3 className="mt-3.5 text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-white leading-snug">
+                          <h3 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-snug">
                             {project.title}
                           </h3>
 
@@ -662,15 +636,32 @@ export default function Projects() {
                             </p>
                           )}
 
-                          <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-400 line-clamp-3">
+                          <p className="mt-3 text-sm sm:text-base leading-relaxed text-slate-400 line-clamp-3">
                             {project.description}
                           </p>
 
-                          <div className="mt-5 flex flex-wrap gap-1.5">
+                          {/* Feature Highlights */}
+                          {Array.isArray(project.keyFeatures) &&
+                            project.keyFeatures.length > 0 && (
+                              <ul className="mt-5 space-y-2">
+                                {project.keyFeatures.slice(0, 3).map((item, i) => (
+                                  <li
+                                    key={i}
+                                    className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300"
+                                  >
+                                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+
+                          {/* Tech Stack Pills */}
+                          <div className="mt-6 flex flex-wrap gap-2">
                             {project.tags?.slice(0, 6).map((tech, tIdx) => (
                               <span
                                 key={tIdx}
-                                className="font-mono text-[10.5px] font-medium rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-slate-300"
+                                className="font-mono text-[11px] font-medium rounded-lg bg-white/[0.05] px-2.5 py-1 text-slate-300"
                               >
                                 {tech}
                               </span>
@@ -678,13 +669,13 @@ export default function Projects() {
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-purple-500/15">
-                          {project.liveUrl ? (
+                        <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-white/[0.06]">
+                          {hasRealLiveUrl(project.liveUrl) ? (
                             <a
                               href={project.liveUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-700"
+                              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-700"
                             >
                               <span>Live Site</span>
                               <ArrowUpRight className="h-4 w-4" />
@@ -693,7 +684,7 @@ export default function Projects() {
                             <button
                               type="button"
                               onClick={() => openProjectModal(project, true)}
-                              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-700 cursor-pointer"
+                              className="inline-flex items-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-violet-700 cursor-pointer"
                             >
                               <Sparkles className="h-3.5 w-3.5" />
                               <span>Request Live Demo</span>
@@ -703,7 +694,7 @@ export default function Projects() {
                           <button
                             type="button"
                             onClick={() => openProjectModal(project, false)}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-purple-500/25 bg-white/[0.03] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 transition-colors hover:border-violet-400/50 hover:text-violet-300 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-white/[0.05] px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[0.1] hover:text-white cursor-pointer"
                           >
                             <span>Case Study</span>
                             <ChevronRight className="h-4 w-4" />
@@ -713,7 +704,7 @@ export default function Projects() {
                             href={project.githubUrl || GITHUB_URL}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-xl border border-purple-500/20 text-slate-300 transition-colors hover:border-violet-400/50 hover:text-violet-300"
+                            className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.04] text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white"
                             aria-label={`GitHub repository for ${project.title}`}
                             title="View on GitHub"
                           >
@@ -728,8 +719,8 @@ export default function Projects() {
             })}
           </div>
         ) : (
-          /* Clean Responsive Grid View inside 100vh scroller */
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 pb-12 pt-2">
+          /* Clean Responsive Grid View */
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-7 pb-8">
             {visibleProjects.map((project, idx) => (
               <div
                 key={project._id || project.order || idx}
@@ -741,7 +732,7 @@ export default function Projects() {
                   ref={(el) => {
                     surfaceRefs.current[idx] = el;
                   }}
-                  className="group relative h-full bg-[#11111c]/95 backdrop-blur-xl border border-purple-500/20 hover:border-purple-400/45 rounded-2xl p-5 flex flex-col justify-between shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] transition-colors duration-300"
+                  className="group relative h-full bg-[#100f1c]/95 backdrop-blur-2xl rounded-2xl p-5 flex flex-col justify-between ring-1 ring-white/[0.06] hover:ring-purple-400/30 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)] transition-all duration-300"
                 >
                   <div>
                     <button
@@ -754,7 +745,7 @@ export default function Projects() {
                     </button>
 
                     <div className="mt-4 flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10.5px] font-medium px-2.5 py-0.5 rounded-full border border-violet-500/25 bg-violet-500/10 text-violet-300">
+                      <span className="font-mono text-[10.5px] font-medium px-2.5 py-0.5 rounded-full bg-violet-500/12 text-violet-300">
                         {project.category}
                       </span>
                       <span className="font-mono text-[11px] text-slate-400">
@@ -765,7 +756,7 @@ export default function Projects() {
                     <h3 className="mt-3 text-lg font-bold tracking-tight text-white line-clamp-2">
                       {project.title}
                     </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-400 line-clamp-2">
+                    <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-400 line-clamp-2">
                       {project.description}
                     </p>
 
@@ -773,7 +764,7 @@ export default function Projects() {
                       {project.tags?.slice(0, 4).map((tech, tIdx) => (
                         <span
                           key={tIdx}
-                          className="font-mono text-[10px] font-medium rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-slate-300"
+                          className="font-mono text-[10px] font-medium rounded-md bg-white/[0.05] px-2.5 py-0.5 text-slate-300"
                         >
                           {tech}
                         </span>
@@ -781,9 +772,9 @@ export default function Projects() {
                     </div>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between gap-2 pt-3.5 border-t border-purple-500/15">
+                  <div className="mt-5 flex items-center justify-between gap-2 pt-3.5 border-t border-white/[0.06]">
                     <div className="flex items-center gap-2">
-                      {project.liveUrl ? (
+                      {hasRealLiveUrl(project.liveUrl) ? (
                         <a
                           href={project.liveUrl}
                           target="_blank"
@@ -808,7 +799,7 @@ export default function Projects() {
                         href={project.githubUrl || GITHUB_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-purple-500/20 text-slate-300 transition-colors hover:border-violet-400/50 hover:text-violet-300"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.04] text-slate-300 transition-colors hover:bg-white/[0.1] hover:text-white"
                         aria-label={`GitHub repository for ${project.title}`}
                       >
                         <Github className="h-3.5 w-3.5" />
@@ -830,9 +821,9 @@ export default function Projects() {
           </div>
         )}
 
-        {/* Load More Control inside internal scroller */}
+        {/* Load More Control */}
         {visibleCount < projects.length && (
-          <div className="pb-10 flex items-center justify-center">
+          <div className="mt-10 flex items-center justify-center">
             <button
               type="button"
               onClick={() =>
@@ -840,10 +831,10 @@ export default function Projects() {
                   Math.min(prev + PAGE_SIZE, projects.length)
                 )
               }
-              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-6 py-3 text-xs font-mono uppercase tracking-[0.18em] text-white shadow-[0_0_30px_rgba(124,58,237,0.45)] hover:scale-[1.02] transition-transform cursor-pointer"
+              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-600 px-7 py-3.5 text-xs font-mono uppercase tracking-[0.18em] text-white shadow-[0_0_32px_rgba(124,58,237,0.45)] hover:scale-[1.02] transition-transform cursor-pointer"
             >
               <span>
-                Load More (+{Math.min(PAGE_SIZE, projects.length - visibleCount)})
+                Load More Projects (+{Math.min(PAGE_SIZE, projects.length - visibleCount)})
               </span>
               <ChevronDown className="h-4 w-4" />
             </button>
@@ -864,10 +855,10 @@ export default function Projects() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-purple-500/30 bg-[#11111c] shadow-2xl"
+            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#11111c] ring-1 ring-white/[0.08] shadow-2xl"
           >
             {/* Sticky Modal Header */}
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-purple-500/15 bg-[#11111c]/95 px-6 py-4 backdrop-blur-md">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/[0.06] bg-[#11111c]/95 px-6 py-4 backdrop-blur-md">
               <div className="flex items-center gap-2.5">
                 <span className="font-mono text-xs font-semibold text-violet-400">
                   {pad2(
@@ -879,7 +870,7 @@ export default function Projects() {
                   )}
                 </span>
                 <span className="text-slate-700">/</span>
-                <span className="font-mono text-xs font-medium px-2.5 py-0.5 rounded-full border border-violet-500/25 bg-violet-500/10 text-violet-300">
+                <span className="font-mono text-xs font-medium px-2.5 py-0.5 rounded-full bg-violet-500/12 text-violet-300">
                   {activeProject.category}
                 </span>
                 <span className="font-mono text-xs text-slate-400">
@@ -890,7 +881,7 @@ export default function Projects() {
               <button
                 type="button"
                 onClick={closeProjectModal}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-purple-500/20 text-slate-400 transition-colors hover:border-purple-400/50 hover:text-white cursor-pointer"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.04] text-slate-400 transition-colors hover:bg-white/[0.1] hover:text-white cursor-pointer"
                 aria-label="Close Case Study Modal"
               >
                 <X className="h-4 w-4" />
@@ -920,11 +911,53 @@ export default function Projects() {
                   </div>
 
                   {activeProject.metrics && (
-                    <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 px-4 py-3 flex items-center gap-2.5 text-sm text-emerald-300 font-mono">
+                    <div className="rounded-xl bg-emerald-500/10 px-4 py-3 flex items-center gap-2.5 text-sm text-emerald-300 font-mono ring-1 ring-emerald-400/20">
                       <TrendingUp className="h-4 w-4 shrink-0" />
                       <span>{activeProject.metrics}</span>
                     </div>
                   )}
+
+                  {(activeProject.challenge || activeProject.solution) && (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {activeProject.challenge && (
+                        <div className="rounded-xl bg-white/[0.03] p-4">
+                          <h4 className="font-mono text-[11px] uppercase tracking-wider text-rose-300 mb-1.5">
+                            Challenge
+                          </h4>
+                          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            {activeProject.challenge}
+                          </p>
+                        </div>
+                      )}
+                      {activeProject.solution && (
+                        <div className="rounded-xl bg-white/[0.03] p-4">
+                          <h4 className="font-mono text-[11px] uppercase tracking-wider text-emerald-300 mb-1.5">
+                            Solution
+                          </h4>
+                          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            {activeProject.solution}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {Array.isArray(activeProject.keyFeatures) &&
+                    activeProject.keyFeatures.length > 0 && (
+                      <div className="rounded-xl bg-white/[0.03] p-5">
+                        <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                          Technical Architecture &amp; Highlights
+                        </h4>
+                        <ul className="space-y-2.5 text-sm text-slate-300">
+                          {activeProject.keyFeatures.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2.5">
+                              <Check className="mt-0.5 h-4 w-4 shrink-0 text-violet-400" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
                   {activeProject.tags?.length > 0 && (
                     <div>
@@ -935,7 +968,7 @@ export default function Projects() {
                         {activeProject.tags.map((tech, i) => (
                           <span
                             key={i}
-                            className="font-mono text-xs font-medium rounded-lg border border-purple-500/20 bg-white/[0.04] px-3 py-1.5 text-slate-200"
+                            className="font-mono text-xs font-medium rounded-lg bg-white/[0.05] px-3 py-1.5 text-slate-200"
                           >
                             {tech}
                           </span>
@@ -944,8 +977,8 @@ export default function Projects() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-purple-500/15">
-                    {activeProject.liveUrl && (
+                  <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-white/[0.06]">
+                    {hasRealLiveUrl(activeProject.liveUrl) && (
                       <a
                         href={activeProject.liveUrl}
                         target="_blank"
@@ -959,7 +992,7 @@ export default function Projects() {
                     <button
                       type="button"
                       onClick={() => setShowInquiryForm(true)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-purple-600/25 border border-purple-400/40 px-5 py-2.5 text-sm font-semibold text-purple-200 transition-colors hover:bg-purple-600/40 cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-xl bg-purple-600/25 px-5 py-2.5 text-sm font-semibold text-purple-200 transition-colors hover:bg-purple-600/40 cursor-pointer"
                     >
                       <Sparkles className="h-4 w-4" />
                       <span>Request Live Demo / Similar Build</span>
@@ -968,7 +1001,7 @@ export default function Projects() {
                       href={activeProject.githubUrl || GITHUB_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-purple-500/20 bg-white/[0.03] px-5 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:border-violet-400/50 hover:text-violet-300"
+                      className="inline-flex items-center gap-2 rounded-xl bg-white/[0.05] px-5 py-2.5 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/[0.1] hover:text-white"
                     >
                       <Github className="h-4 w-4" />
                       <span>GitHub</span>
@@ -992,10 +1025,10 @@ export default function Projects() {
 
                   {submitStatus.message && (
                     <div
-                      className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm ${
+                      className={`flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm ${
                         submitStatus.success
-                          ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
-                          : 'border-rose-400/35 bg-rose-500/10 text-rose-300'
+                          ? 'bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/25'
+                          : 'bg-rose-500/10 text-rose-300 ring-1 ring-rose-400/25'
                       }`}
                     >
                       {submitStatus.success ? (
@@ -1016,7 +1049,7 @@ export default function Projects() {
                       onChange={(e) =>
                         setInquiryData({ ...inquiryData, name: e.target.value })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-purple-400 focus:outline-none"
+                      className="w-full rounded-xl bg-white/[0.04] ring-1 ring-white/10 px-4 py-3 text-sm text-white placeholder-white/40 focus:ring-purple-400 focus:outline-none"
                     />
                     <input
                       type="email"
@@ -1026,7 +1059,7 @@ export default function Projects() {
                       onChange={(e) =>
                         setInquiryData({ ...inquiryData, email: e.target.value })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-purple-400 focus:outline-none"
+                      className="w-full rounded-xl bg-white/[0.04] ring-1 ring-white/10 px-4 py-3 text-sm text-white placeholder-white/40 focus:ring-purple-400 focus:outline-none"
                     />
                     <input
                       type="text"
@@ -1035,7 +1068,7 @@ export default function Projects() {
                       onChange={(e) =>
                         setInquiryData({ ...inquiryData, phone: e.target.value })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-purple-400 focus:outline-none"
+                      className="w-full rounded-xl bg-white/[0.04] ring-1 ring-white/10 px-4 py-3 text-sm text-white placeholder-white/40 focus:ring-purple-400 focus:outline-none"
                     />
                     <input
                       type="text"
@@ -1047,7 +1080,7 @@ export default function Projects() {
                           company: e.target.value,
                         })
                       }
-                      className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-purple-400 focus:outline-none"
+                      className="w-full rounded-xl bg-white/[0.04] ring-1 ring-white/10 px-4 py-3 text-sm text-white placeholder-white/40 focus:ring-purple-400 focus:outline-none"
                     />
                   </div>
 
@@ -1058,7 +1091,7 @@ export default function Projects() {
                     onChange={(e) =>
                       setInquiryData({ ...inquiryData, message: e.target.value })
                     }
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 text-sm text-white placeholder-white/40 focus:border-purple-400 focus:outline-none"
+                    className="w-full rounded-xl bg-white/[0.04] ring-1 ring-white/10 px-4 py-3 text-sm text-white placeholder-white/40 focus:ring-purple-400 focus:outline-none"
                   />
 
                   <button

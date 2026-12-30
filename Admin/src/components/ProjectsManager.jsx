@@ -3,6 +3,8 @@ import { Plus, Trash2, Edit, X, Building2, Search } from 'lucide-react';
 
 const PROJECT_CATEGORIES = [
   'E-Commerce',
+  'Full-Stack',
+  'Web Apps',
   'SaaS',
   'Landing Page',
   'Dropshipping',
@@ -20,13 +22,15 @@ const EMPTY_FORM = {
   category: 'E-Commerce',
   year: '2026',
   client: '',
+  domain: '',
+  order: '',
   metrics: '',
   challenge: '',
   solution: '',
   keyFeatures: '',
   tags: '',
-  liveUrl: '#inquire',
-  githubUrl: '',
+  liveUrl: '',
+  githubUrl: 'https://github.com/akweb69',
   imageUrl: '',
   featured: true,
 };
@@ -100,6 +104,8 @@ export default function ProjectsManager() {
       category: proj.category || 'E-Commerce',
       year: proj.year || '2026',
       client: proj.client || '',
+      domain: proj.domain || '',
+      order: proj.order ?? '',
       metrics: proj.metrics || '',
       challenge: proj.challenge || '',
       solution: proj.solution || '',
@@ -107,8 +113,8 @@ export default function ProjectsManager() {
         ? proj.keyFeatures.join(', ')
         : proj.keyFeatures || '',
       tags: Array.isArray(proj.tags) ? proj.tags.join(', ') : proj.tags || '',
-      liveUrl: proj.liveUrl || '#inquire',
-      githubUrl: proj.githubUrl || '',
+      liveUrl: proj.liveUrl === '#inquire' ? '' : proj.liveUrl || '',
+      githubUrl: proj.githubUrl || 'https://github.com/akweb69',
       imageUrl: proj.imageUrl || '',
       featured: Boolean(proj.featured),
     });
@@ -445,18 +451,109 @@ export default function ProjectsManager() {
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Preview Image URL
-                </label>
-                <input
-                  type="url"
-                  name="imageUrl"
-                  placeholder="https://images.unsplash.com/..."
-                  value={formData.imageUrl}
-                  onChange={handleInputChange}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Preview Image URL
+                  </label>
+                  <input
+                    type="url"
+                    name="imageUrl"
+                    placeholder="https://images.unsplash.com/..."
+                    value={formData.imageUrl}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Browser Bar Domain (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    name="domain"
+                    placeholder="e.g. amaderbazarshop.com"
+                    value={formData.domain}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Live Website URL
+                  </label>
+                  <input
+                    type="url"
+                    name="liveUrl"
+                    placeholder="https://example.com"
+                    value={formData.liveUrl}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    GitHub Repository URL
+                  </label>
+                  <input
+                    type="url"
+                    name="githubUrl"
+                    placeholder="https://github.com/akweb69/..."
+                    value={formData.githubUrl}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Display Order
+                  </label>
+                  <input
+                    type="number"
+                    name="order"
+                    min="1"
+                    placeholder="1"
+                    value={formData.order}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Challenge (Case Study)
+                  </label>
+                  <textarea
+                    name="challenge"
+                    rows="2"
+                    placeholder="What technical or business problem existed?"
+                    value={formData.challenge}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 resize-none"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                    Solution (Case Study)
+                  </label>
+                  <textarea
+                    name="solution"
+                    rows="2"
+                    placeholder="How did you architect and solve it?"
+                    value={formData.solution}
+                    onChange={handleInputChange}
+                    className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500 resize-none"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center gap-2 pt-2">
