@@ -82,9 +82,9 @@ export default function ShowcaseSection() {
     const height = wrap.clientHeight || window.innerHeight;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x06050c, 0.03);
+    scene.fog = new THREE.FogExp2(0x06050c, 0.022);
 
-    const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 120);
+    const camera = new THREE.PerspectiveCamera(52, width / height, 0.1, 140);
     camera.position.set(0, 5.0, 18.5);
     camera.lookAt(0, -0.5, 0);
 
@@ -94,12 +94,15 @@ export default function ShowcaseSection() {
       powerPreference: 'high-performance',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
     wrap.appendChild(renderer.domElement);
 
     const particleTex = createSoftParticleTexture();
-    const cols = 56;
-    const rows = 34;
+    const cols = 76;
+    const rows = 38;
     const wavePositions = new Float32Array(cols * rows * 3);
     const waveColors = new Float32Array(cols * rows * 3);
     const palette = [
@@ -112,9 +115,9 @@ export default function ShowcaseSection() {
     let ptr = 0;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        wavePositions[ptr * 3] = (c / (cols - 1) - 0.5) * 36;
+        wavePositions[ptr * 3] = (c / (cols - 1) - 0.5) * 68;
         wavePositions[ptr * 3 + 1] = 0;
-        wavePositions[ptr * 3 + 2] = (r / (rows - 1) - 0.5) * 24;
+        wavePositions[ptr * 3 + 2] = (r / (rows - 1) - 0.5) * 30;
         const col = palette[(c + r) % palette.length];
         waveColors[ptr * 3] = col.r;
         waveColors[ptr * 3 + 1] = col.g;
@@ -174,10 +177,13 @@ export default function ShowcaseSection() {
     const handleResize = () => {
       const w = wrap.clientWidth || window.innerWidth;
       const h = wrap.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
+      camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     };
+
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(wrap);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -193,6 +199,7 @@ export default function ShowcaseSection() {
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      ro.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', handleResize);
       waveGeo.dispose();
