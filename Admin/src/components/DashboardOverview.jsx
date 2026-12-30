@@ -1,17 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { FolderGit2, Mail, Award } from 'lucide-react';
+import {
+  FolderGit2,
+  Mail,
+  Award,
+  BarChart3,
+  ArrowRight,
+  Inbox,
+  Plus,
+} from 'lucide-react';
 
 export default function DashboardOverview({ onNavigate }) {
-  const [stats, setStats] = useState({
-    projectsCount: 0,
-    messagesCount: 0,
-    skillsCount: 0,
+  const [data, setData] = useState({
+    projects: [],
+    messages: [],
+    skills: [],
     backendOnline: false,
   });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadStats() {
+    async function loadOverview() {
       try {
         const [projRes, msgRes, skillRes, healthRes] = await Promise.allSettled([
           fetch('/api/projects').then((r) => r.json()),
@@ -20,19 +28,19 @@ export default function DashboardOverview({ onNavigate }) {
           fetch('/api/health').then((r) => r.json()),
         ]);
 
-        setStats({
-          projectsCount:
+        setData({
+          projects:
             projRes.status === 'fulfilled' && projRes.value.success
-              ? projRes.value.count
-              : 0,
-          messagesCount:
+              ? projRes.value.data || []
+              : [],
+          messages:
             msgRes.status === 'fulfilled' && msgRes.value.success
-              ? msgRes.value.count
-              : 0,
-          skillsCount:
+              ? msgRes.value.data || []
+              : [],
+          skills:
             skillRes.status === 'fulfilled' && skillRes.value.success
-              ? skillRes.value.count
-              : 0,
+              ? skillRes.value.data || []
+              : [],
           backendOnline:
             healthRes.status === 'fulfilled' && healthRes.value.status === 'ok',
         });
@@ -42,106 +50,238 @@ export default function DashboardOverview({ onNavigate }) {
         setLoading(false);
       }
     }
-
-    loadStats();
+    loadOverview();
   }, []);
 
-  const cards = [
+  const newLeadsCount = data.messages.filter(
+    (m) => (m.status || 'New') === 'New'
+  ).length;
+  const featuredCount = data.projects.filter((p) => p.featured).length;
+
+  const kpis = [
     {
-      title: 'Total Portfolio Projects',
-      value: stats.projectsCount,
+      label: 'Total Projects',
+      value: data.projects.length,
+      sub: `${featuredCount} featured`,
       icon: FolderGit2,
       tab: 'projects',
-      color:
-        'from-blue-500/20 to-indigo-500/20 border-blue-500/30 text-blue-400',
+      accent: 'text-violet-600 bg-violet-50',
     },
     {
-      title: 'Client Leads & Inquiries',
-      value: stats.messagesCount,
+      label: 'Client Inquiries',
+      value: data.messages.length,
+      sub: `${newLeadsCount} new leads`,
       icon: Mail,
       tab: 'messages',
-      color:
-        'from-purple-500/20 to-pink-500/20 border-purple-500/30 text-purple-400',
+      accent: 'text-sky-600 bg-sky-50',
     },
     {
-      title: 'Skills Listed',
-      value: stats.skillsCount,
+      label: 'New / Unread Leads',
+      value: newLeadsCount,
+      sub: 'Awaiting reply',
+      icon: Inbox,
+      tab: 'messages',
+      accent: 'text-amber-600 bg-amber-50',
+    },
+    {
+      label: 'Skills Listed',
+      value: data.skills.length,
+      sub: 'Active stack items',
       icon: Award,
       tab: 'skills',
-      color:
-        'from-emerald-500/20 to-teal-500/20 border-emerald-500/30 text-emerald-400',
+      accent: 'text-emerald-600 bg-emerald-50',
     },
   ];
 
+  const recentMessages = data.messages.slice(0, 5);
+  const topProjects = data.projects.slice(0, 5);
+
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-2xl font-bold text-white tracking-tight">
-          Abu Kalam Portfolio — System Overview
-        </h2>
-        <p className="text-sm text-slate-400 mt-1">
-          Monitor your 12 portfolio projects and client inquiries synced with MongoDB Atlas.
-        </p>
+    <div className="space-y-6">
+      {/* Compact Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Overview
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Live snapshot of your portfolio projects, client leads, and MongoDB Atlas health.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => onNavigate('analytics')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+          >
+            <BarChart3 className="w-3.5 h-3.5 text-violet-600" />
+            <span>Analytics</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('projects')}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-xs font-semibold text-white transition cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Manage Projects</span>
+          </button>
+        </div>
       </div>
 
-      {/* Backend & DB Status Banner */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div
-            className={`w-3 h-3 rounded-full ${
-              stats.backendOnline
-                ? 'bg-emerald-400 animate-pulse'
-                : 'bg-rose-500'
+      {/* System Status Strip */}
+      <div className="px-4 py-3 rounded-xl bg-white border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`w-2 h-2 rounded-full ${
+              data.backendOnline ? 'bg-emerald-500' : 'bg-rose-500'
             }`}
           />
-          <div>
-            <span className="text-xs font-semibold text-slate-300">
-              API &amp; MongoDB Atlas Status:{' '}
-              {stats.backendOnline
-                ? 'Online (Connected to Atlas Cluster0)'
-                : 'Offline / Checking...'}
-            </span>
-            <p className="text-[11px] text-slate-500">
-              Native MongoClient pool connected to `cluster0.oaguo.mongodb.net` (`myportfolio`)
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-800 text-indigo-300 border border-slate-700">
-            MongoDB Atlas Native
+          <span className="text-xs font-medium text-slate-700">
+            Backend API &amp; MongoDB Atlas:{' '}
+            <strong className="font-semibold text-slate-900">
+              {data.backendOnline ? 'Connected (Cluster0)' : 'Offline / Checking'}
+            </strong>
           </span>
         </div>
+        <span className="font-mono text-[11px] text-slate-400">
+          Native Driver • /api/health
+        </span>
       </div>
 
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {cards.map((card) => {
-          const Icon = card.icon;
+      {/* Compact 4-Column KPI Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => {
+          const Icon = kpi.icon;
           return (
-            <div
-              key={card.title}
-              onClick={() => onNavigate(card.tab)}
-              className="cursor-pointer p-6 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-slate-700 transition hover:-translate-y-0.5 group"
+            <button
+              key={kpi.label}
+              type="button"
+              onClick={() => onNavigate(kpi.tab)}
+              className="text-left p-5 rounded-xl bg-white border border-slate-200/80 hover:border-violet-300 transition group cursor-pointer"
             >
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-xs font-medium text-slate-400">
-                  {card.title}
+              <div className="flex items-center justify-between mb-3">
+                <span className="text-xs font-medium text-slate-500">
+                  {kpi.label}
                 </span>
-                <div
-                  className={`p-2 rounded-xl bg-gradient-to-br ${card.color} border`}
-                >
-                  <Icon className="w-5 h-5" />
+                <div className={`p-2 rounded-lg ${kpi.accent}`}>
+                  <Icon className="w-4 h-4" />
                 </div>
               </div>
-              <div className="text-3xl font-extrabold text-white">
-                {loading ? '...' : card.value}
+              <div className="text-2xl font-bold text-slate-900 tabular-nums">
+                {loading ? '—' : kpi.value}
               </div>
-              <span className="text-xs text-indigo-400 group-hover:underline mt-2 inline-block">
-                Manage {card.tab} &rarr;
-              </span>
-            </div>
+              <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+                <span>{kpi.sub}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-violet-600 group-hover:translate-x-0.5 transition" />
+              </div>
+            </button>
           );
         })}
+      </div>
+
+      {/* Two-Column Compact Activity Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Recent Client Inquiries */}
+        <div className="rounded-xl bg-white border border-slate-200/80 overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Recent Client Inquiries
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('messages')}
+              className="text-xs font-medium text-violet-600 hover:text-violet-700 cursor-pointer"
+            >
+              View all &rarr;
+            </button>
+          </div>
+          {loading ? (
+            <div className="p-8 text-center text-xs text-slate-400">
+              Loading inquiries...
+            </div>
+          ) : recentMessages.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-400">
+              No inquiries received yet.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {recentMessages.map((msg) => (
+                <div
+                  key={msg._id}
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
+                      {msg.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate">
+                      {msg.projectTitle || msg.subject || msg.email}
+                    </p>
+                  </div>
+                  <span className="shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-slate-100 text-slate-700">
+                    {msg.status || 'New'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Top Portfolio Projects */}
+        <div className="rounded-xl bg-white border border-slate-200/80 overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Portfolio Projects
+            </h3>
+            <button
+              type="button"
+              onClick={() => onNavigate('projects')}
+              className="text-xs font-medium text-violet-600 hover:text-violet-700 cursor-pointer"
+            >
+              Manage all &rarr;
+            </button>
+          </div>
+          {loading ? (
+            <div className="p-8 text-center text-xs text-slate-400">
+              Loading projects...
+            </div>
+          ) : topProjects.length === 0 ? (
+            <div className="p-8 text-center text-xs text-slate-400">
+              No projects found.
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {topProjects.map((proj) => (
+                <div
+                  key={proj._id}
+                  className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/70 transition"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <img
+                      src={proj.imageUrl}
+                      alt={proj.title}
+                      className="w-9 h-7 rounded object-cover bg-slate-100 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-slate-900 truncate">
+                        {proj.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {proj.category} • {proj.year || '2026'}
+                      </p>
+                    </div>
+                  </div>
+                  {proj.featured && (
+                    <span className="shrink-0 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-violet-50 text-violet-700">
+                      Featured
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

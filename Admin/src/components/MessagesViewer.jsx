@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Mail,
   Trash2,
   Clock,
   Phone,
@@ -9,16 +8,15 @@ import {
   Calendar,
   FolderGit2,
   RefreshCw,
-  CheckCircle2,
 } from 'lucide-react';
 
 const STATUS_OPTIONS = ['New', 'Contacted', 'In Progress', 'Completed'];
 
 const STATUS_BADGE_STYLES = {
-  New: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-  Contacted: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-  'In Progress': 'bg-purple-500/15 text-purple-300 border-purple-500/30',
-  Completed: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+  New: 'bg-violet-50 text-violet-700 border-violet-200',
+  Contacted: 'bg-amber-50 text-amber-700 border-amber-200',
+  'In Progress': 'bg-sky-50 text-sky-700 border-sky-200',
+  Completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 };
 
 export default function MessagesViewer() {
@@ -58,7 +56,7 @@ export default function MessagesViewer() {
           prev.map((m) => (m._id === id ? { ...m, status: newStatus, read: true } : m))
         );
       }
-    } catch (err) {
+    } catch {
       alert('Failed to update status');
     }
   };
@@ -71,7 +69,7 @@ export default function MessagesViewer() {
       if (data.success) {
         setMessages((prev) => prev.filter((m) => m._id !== id));
       }
-    } catch (err) {
+    } catch {
       alert('Delete failed');
     }
   };
@@ -82,23 +80,24 @@ export default function MessagesViewer() {
       : messages.filter((m) => (m.status || 'New') === statusFilter);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-white tracking-tight">
-            Client Project Inquiries &amp; Live Link Requests
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+            Inquiries &amp; Leads
           </h2>
-          <p className="text-sm text-slate-400 mt-1">
-            Manage client leads submitted from Project Details Modals and the Contact Form in MongoDB Atlas.
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Manage client inquiries submitted from Project Case Studies and the Contact Modal.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={loadMessages}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 transition cursor-pointer"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          <span>Refresh Leads</span>
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh</span>
         </button>
       </div>
 
@@ -112,15 +111,22 @@ export default function MessagesViewer() {
           return (
             <button
               key={st}
+              type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/20'
-                  : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-white'
+                  ? 'bg-violet-600 text-white'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900'
               }`}
             >
               <span>{st}</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-black/30 text-[10px]">
+              <span
+                className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                  statusFilter === st
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
                 {count}
               </span>
             </button>
@@ -128,51 +134,53 @@ export default function MessagesViewer() {
         })}
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <div className="bg-white border border-slate-200/80 rounded-xl p-5">
         {loading ? (
-          <div className="py-14 text-center text-sm text-slate-400">
+          <div className="py-12 text-center text-xs text-slate-400">
             Loading client inquiries from MongoDB Atlas...
           </div>
         ) : filteredMessages.length === 0 ? (
-          <div className="py-14 text-center text-sm text-slate-400">
-            No client inquiries found in this view. Click any Project&apos;s Live Link on the FrontEnd to test!
+          <div className="py-12 text-center text-xs text-slate-400">
+            No client inquiries found in this view.
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {filteredMessages.map((msg) => {
               const currentStatus = msg.status || 'New';
               return (
                 <div
                   key={msg._id}
-                  className="p-6 rounded-2xl bg-slate-800/60 border border-slate-700/70 hover:border-indigo-500/40 transition space-y-4"
+                  className="p-5 rounded-xl bg-slate-50/70 border border-slate-200/80 hover:border-violet-200 transition space-y-3.5"
                 >
-                  {/* Top Row: Client Info + Status Selector + Delete */}
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="font-bold text-white text-lg">{msg.name}</span>
+                  {/* Top Row */}
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-200/70">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-bold text-slate-900 text-base">
+                        {msg.name}
+                      </span>
                       <a
                         href={`mailto:${msg.email}`}
-                        className="text-xs font-mono text-indigo-300 bg-indigo-500/15 px-3 py-1 rounded-lg border border-indigo-500/30 hover:underline"
+                        className="text-xs font-mono text-violet-700 bg-violet-50 px-2.5 py-1 rounded-md border border-violet-200/70 hover:underline"
                       >
                         {msg.email}
                       </a>
                       {msg.phone && (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-300 bg-emerald-500/10 px-3 py-1 rounded-lg border border-emerald-500/25">
-                          <Phone className="w-3.5 h-3.5" />
+                        <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/70">
+                          <Phone className="w-3 h-3" />
                           <span>{msg.phone}</span>
                         </span>
                       )}
                       {msg.company && (
-                        <span className="inline-flex items-center gap-1.5 text-xs text-slate-300 bg-slate-700/60 px-3 py-1 rounded-lg">
-                          <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                        <span className="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-white px-2.5 py-1 rounded-md border border-slate-200">
+                          <Building2 className="w-3 h-3 text-slate-400" />
                           <span>{msg.company}</span>
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5">
                       <span
-                        className={`px-3 py-1 rounded-lg text-xs font-semibold border ${
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border ${
                           STATUS_BADGE_STYLES[currentStatus] || STATUS_BADGE_STYLES.New
                         }`}
                       >
@@ -182,7 +190,7 @@ export default function MessagesViewer() {
                       <select
                         value={currentStatus}
                         onChange={(e) => handleStatusChange(msg._id, e.target.value)}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
+                        className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 focus:outline-none focus:border-violet-500"
                         aria-label="Update Inquiry Status"
                       >
                         {STATUS_OPTIONS.map((opt) => (
@@ -193,8 +201,9 @@ export default function MessagesViewer() {
                       </select>
 
                       <button
+                        type="button"
                         onClick={() => handleDelete(msg._id)}
-                        className="p-2 rounded-lg text-rose-400 hover:bg-rose-500/15 transition"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
                         title="Delete inquiry"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -202,43 +211,38 @@ export default function MessagesViewer() {
                     </div>
                   </div>
 
-                  {/* Metadata Chips: Project Requested, Budget, Timeline, Timestamp */}
-                  <div className="flex flex-wrap items-center gap-3 text-xs">
+                  {/* Metadata Chips */}
+                  <div className="flex flex-wrap items-center gap-2.5 text-xs">
                     {msg.projectTitle && (
-                      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-200 font-medium">
-                        <FolderGit2 className="w-4 h-4 text-purple-400" />
-                        <span>Project: {msg.projectTitle}</span>
-                        {msg.projectCategory && (
-                          <span className="px-2 py-0.5 rounded bg-purple-500/30 text-[10px] font-mono uppercase">
-                            {msg.projectCategory}
-                          </span>
-                        )}
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-medium">
+                        <FolderGit2 className="w-3.5 h-3.5 text-violet-600" />
+                        <span>{msg.projectTitle}</span>
                       </div>
                     )}
 
                     {msg.budget && (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 font-mono">
-                        <DollarSign className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Budget: {msg.budget}</span>
+                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-mono text-[11px]">
+                        <DollarSign className="w-3 h-3 text-emerald-600" />
+                        <span>{msg.budget}</span>
                       </div>
                     )}
 
                     {msg.timeline && (
-                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 font-mono">
-                        <Calendar className="w-3.5 h-3.5 text-cyan-400" />
-                        <span>Timeline: {msg.timeline}</span>
+                      <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 font-mono text-[11px]">
+                        <Calendar className="w-3 h-3 text-sky-600" />
+                        <span>{msg.timeline}</span>
                       </div>
                     )}
 
                     <span className="inline-flex items-center gap-1 text-slate-400 ml-auto font-mono text-[11px]">
-                      <Clock className="w-3.5 h-3.5" />
+                      <Clock className="w-3 h-3" />
                       {new Date(msg.createdAt).toLocaleString()}
                     </span>
                   </div>
 
-                  {/* Message Content */}
-                  <div className="text-sm text-slate-200 bg-slate-900/80 p-4 rounded-xl border border-slate-800 leading-relaxed whitespace-pre-wrap">
-                    <div className="text-xs font-mono text-slate-400 mb-1.5 uppercase">
+                  {/* Message Body */}
+                  <div className="text-xs sm:text-sm text-slate-700 bg-white p-4 rounded-lg border border-slate-200/70 leading-relaxed whitespace-pre-wrap">
+                    <div className="text-[10.5px] font-mono text-slate-400 mb-1 uppercase">
                       {msg.subject || 'Client Requirements'}
                     </div>
                     {msg.message}
