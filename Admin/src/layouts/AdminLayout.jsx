@@ -10,6 +10,7 @@ const ROUTE_TITLES = {
   '/projects': 'Projects',
   '/inquiries': 'Inquiries & Leads',
   '/skills': 'Skills & Stack',
+  '/namaz-tracker': 'Namaz, Quran & Hadith Tracker',
 };
 
 export default function AdminLayout() {

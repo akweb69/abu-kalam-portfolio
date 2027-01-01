@@ -6,6 +6,7 @@ import projectsRouter from './src/routes/projects.routes.js';
 import messagesRouter from './src/routes/messages.routes.js';
 import skillsRouter from './src/routes/skills.routes.js';
 import trackerRouter from './src/routes/tracker.routes.js';
+import namazRouter from './src/routes/namaz.routes.js';
 
 dotenv.config();
 
@@ -27,7 +28,7 @@ app.get('/', (req, res) => {
   res.json({
     status: 'ok',
     service: 'MyPortfolio Backend API',
-    endpoints: ['/api/health', '/api/projects', '/api/messages', '/api/skills', '/api/tracker'],
+    endpoints: ['/api/health', '/api/projects', '/api/messages', '/api/skills', '/api/tracker', '/api/namaz'],
   });
 });
 
@@ -44,6 +45,7 @@ app.use('/api/projects', projectsRouter);
 app.use('/api/messages', messagesRouter);
 app.use('/api/skills', skillsRouter);
 app.use('/api/tracker', trackerRouter);
+app.use('/api/namaz', namazRouter);
 
 // 404 handler
 app.use((req, res) => {

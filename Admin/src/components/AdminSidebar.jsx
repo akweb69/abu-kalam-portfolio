@@ -9,6 +9,7 @@ import {
   Award,
   ExternalLink,
   X,
+  MoonStar,
 } from 'lucide-react';
 
 const MENU_ITEMS = [
@@ -18,6 +19,7 @@ const MENU_ITEMS = [
   { to: '/projects', label: 'Projects', icon: FolderGit2 },
   { to: '/inquiries', label: 'Inquiries', icon: Mail },
   { to: '/skills', label: 'Skills', icon: Award },
+  { to: '/namaz-tracker', label: 'Namaz Tracker', icon: MoonStar },
 ];
 
 export default function AdminSidebar({ mobileOpen = false, onCloseMobile }) {

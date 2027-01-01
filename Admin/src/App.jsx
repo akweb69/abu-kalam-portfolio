@@ -8,6 +8,7 @@ import WorkLedgerDetailPage from './pages/WorkLedgerDetailPage';
 import ProjectsPage from './pages/ProjectsPage';
 import InquiriesPage from './pages/InquiriesPage';
 import SkillsPage from './pages/SkillsPage';
+import NamazTrackerPage from './pages/NamazTrackerPage';
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/inquiries" element={<InquiriesPage />} />
           <Route path="/skills" element={<SkillsPage />} />
+          <Route path="/namaz-tracker" element={<NamazTrackerPage />} />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Route>
       </Routes>
