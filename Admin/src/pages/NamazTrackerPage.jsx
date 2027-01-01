@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import gsap from 'gsap';
 import {
   MoonStar,
   BookOpen,
@@ -235,6 +236,40 @@ export default function NamazTrackerPage() {
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
+
+  const waqtGridRef = useRef(null);
+
+  useEffect(() => {
+    if (!waqtGridRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.waqt-card',
+        { y: 14, opacity: 0, scale: 0.98 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.45,
+          stagger: 0.06,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+        }
+      );
+    }, waqtGridRef);
+    return () => ctx.revert();
+  }, [selectedDate]);
+
+  useEffect(() => {
+    if (!waqtGridRef.current) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.waqt-sec-tick',
+        { y: -3, opacity: 0.7 },
+        { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out' }
+      );
+    }, waqtGridRef);
+    return () => ctx.revert();
+  }, [nowMs]);
 
   useEffect(() => {
     let cancelled = false;
@@ -611,7 +646,7 @@ export default function NamazTrackerPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div ref={waqtGridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {WAQTS.map((w) => {
             const rawP = prayers[w.id] || { status: 'unlogged' };
             const timing = getWaqtTimingInfo(w.id, selectedDate, timings, nowMs);
@@ -639,7 +674,7 @@ export default function NamazTrackerPage() {
             return (
               <div
                 key={w.id}
-                className={`p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all shadow-2xs ${gradientCls} ${
+                className={`waqt-card p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all shadow-2xs ${gradientCls} ${
                   isActiveWaqt
                     ? 'ring-2 ring-violet-500/45 shadow-md'
                     : 'hover:shadow-sm'
@@ -696,39 +731,44 @@ export default function NamazTrackerPage() {
                       )}
                     </div>
 
-                    <div className="grid grid-cols-3 gap-1.5 text-center font-mono">
+                    <div className="flex items-center justify-center gap-1.5 text-center font-mono">
                       {[
-                        ['HR', timing.parts.h],
-                        ['MIN', timing.parts.m],
-                        ['SEC', timing.parts.s],
-                      ].map(([unit, val]) => (
-                        <div
-                          key={unit}
-                          className={`py-1.5 rounded-lg ${
-                            timing.phase === 'active'
-                              ? 'bg-white/10 border border-white/10'
-                              : 'bg-slate-50 border border-slate-200/70'
-                          }`}
-                        >
+                        { key: 'h', val: timing.parts.h },
+                        { key: 'm', val: timing.parts.m },
+                        { key: 's', val: timing.parts.s },
+                      ].map((seg, idx) => (
+                        <React.Fragment key={seg.key}>
                           <div
-                            className={`text-sm font-black tabular-nums leading-none ${
+                            className={`flex-1 py-2.5 rounded-xl flex items-center justify-center ${
                               timing.phase === 'active'
-                                ? unit === 'SEC'
-                                  ? 'text-emerald-300'
-                                  : 'text-white'
-                                : 'text-slate-900'
+                                ? 'bg-white/10 border border-white/15'
+                                : 'bg-slate-50 border border-slate-200/80'
                             }`}
                           >
-                            {val}
+                            <span
+                              className={`text-xl sm:text-2xl font-black tabular-nums leading-none tracking-tight ${
+                                seg.key === 's' ? 'waqt-sec-tick ' : ''
+                              }${
+                                timing.phase === 'active'
+                                  ? seg.key === 's'
+                                    ? 'text-emerald-300'
+                                    : 'text-white'
+                                  : 'text-slate-900'
+                              }`}
+                            >
+                              {seg.val}
+                            </span>
                           </div>
-                          <div
-                            className={`text-[8px] tracking-wider mt-0.5 ${
-                              timing.phase === 'active' ? 'text-slate-400' : 'text-slate-400'
-                            }`}
-                          >
-                            {unit}
-                          </div>
-                        </div>
+                          {idx < 2 && (
+                            <span
+                              className={`text-lg font-black leading-none ${
+                                timing.phase === 'active' ? 'text-violet-400' : 'text-slate-300'
+                              }`}
+                            >
+                              :
+                            </span>
+                          )}
+                        </React.Fragment>
                       ))}
                     </div>
 
