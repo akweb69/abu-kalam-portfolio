@@ -15,6 +15,7 @@ import {
   ArrowUpRight,
   CheckCircle2,
 } from 'lucide-react';
+import PremiumDatePicker from './PremiumDatePicker';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Review', 'Completed', 'On Hold'];
 
@@ -712,13 +713,14 @@ export default function WorkTracker() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Start Date (Taken On)
                   </label>
-                  <input
-                    type="date"
+                  <PremiumDatePicker
+                    label="Start Date (Taken On)"
                     value={newForm.startDate}
-                    onChange={(e) =>
-                      setNewForm({ ...newForm, startDate: e.target.value })
+                    onChange={(val) =>
+                      setNewForm({ ...newForm, startDate: val })
                     }
-                    className="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-violet-500"
+                    allowClear
+                    className="py-2.5 text-sm"
                   />
                 </div>
 
@@ -726,13 +728,14 @@ export default function WorkTracker() {
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
                     Deadline
                   </label>
-                  <input
-                    type="date"
+                  <PremiumDatePicker
+                    label="Project Deadline"
                     value={newForm.deadline}
-                    onChange={(e) =>
-                      setNewForm({ ...newForm, deadline: e.target.value })
+                    onChange={(val) =>
+                      setNewForm({ ...newForm, deadline: val })
                     }
-                    className="w-full px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 focus:outline-none focus:border-violet-500"
+                    allowClear
+                    className="py-2.5 text-sm"
                   />
                 </div>
               </div>
@@ -931,30 +934,32 @@ export default function WorkTracker() {
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                           Start Date
                         </label>
-                        <input
-                          type="date"
+                        <PremiumDatePicker
+                          label="Start Date"
                           value={activeProject.startDate || ''}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             handleUpdateProject(activeProject._id, {
-                              startDate: e.target.value,
+                              startDate: val,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800"
+                          allowClear
+                          className="bg-white"
                         />
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                           Deadline
                         </label>
-                        <input
-                          type="date"
+                        <PremiumDatePicker
+                          label="Deadline"
                           value={activeProject.deadline || ''}
-                          onChange={(e) =>
+                          onChange={(val) =>
                             handleUpdateProject(activeProject._id, {
-                              deadline: e.target.value,
+                              deadline: val,
                             })
                           }
-                          className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800"
+                          allowClear
+                          className="bg-white"
                         />
                       </div>
                     </div>
@@ -1201,13 +1206,13 @@ export default function WorkTracker() {
                           <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                             Date
                           </label>
-                          <input
-                            type="date"
+                          <PremiumDatePicker
+                            label="Payment Date"
                             value={payForm.date}
-                            onChange={(e) =>
-                              setPayForm({ ...payForm, date: e.target.value })
+                            onChange={(val) =>
+                              setPayForm({ ...payForm, date: val })
                             }
-                            className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                            className="bg-white"
                           />
                         </div>
                         <div>
@@ -1383,13 +1388,13 @@ export default function WorkTracker() {
                       <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                         Date
                       </label>
-                      <input
-                        type="date"
+                      <PremiumDatePicker
+                        label="Work Update Date"
                         value={updateForm.date}
-                        onChange={(e) =>
-                          setUpdateForm({ ...updateForm, date: e.target.value })
+                        onChange={(val) =>
+                          setUpdateForm({ ...updateForm, date: val })
                         }
-                        className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
+                        className="bg-white"
                       />
                     </div>
 
