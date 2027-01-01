@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
+import { generateInvoicePdf } from '../utils/invoicePdf';
 import {
   ArrowLeft,
   Calendar,
@@ -460,40 +459,19 @@ export default function WorkLedgerDetailPage() {
   };
 
   const handleDownloadPdf = async () => {
-    const el = document.getElementById('printable-invoice');
-    if (!el || downloadingPdf) return;
+    if (!project || downloadingPdf) return;
     try {
       setDownloadingPdf(true);
-      const canvas = await html2canvas(el, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#ffffff',
+      await generateInvoicePdf({
+        project,
+        initialBudget,
+        addedBudget,
+        total,
+        paid,
+        due,
+        paidPct,
+        invoiceNote,
       });
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 8;
-      const imgWidth = pageWidth - margin * 2;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      let heightLeft = imgHeight;
-      let position = margin;
-
-      pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight - margin * 2;
-
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight + margin;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight - margin * 2;
-      }
-
-      const safeName = (project.projectName || 'Invoice')
-        .replace(/[^a-z0-9]+/gi, '-')
-        .replace(/^-|-$/g, '');
-      pdf.save(`INV-${project._id.slice(-6).toUpperCase()}-${safeName}.pdf`);
     } catch (err) {
       console.error('PDF generation failed:', err);
       alert('Failed to generate PDF');
