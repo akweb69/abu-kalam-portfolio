@@ -282,6 +282,87 @@ export async function deleteWorkUpdate(req, res) {
   }
 }
 
+// ADD an additional budget revision entry
+export async function addBudgetAddition(req, res) {
+  try {
+    const { id } = req.params;
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID' });
+    }
+
+    const amount = Number(req.body.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ success: false, message: 'Valid additional budget amount is required' });
+    }
+
+    const reason = req.body.reason?.trim();
+    if (!reason) {
+      return res.status(400).json({ success: false, message: 'Reason or details for budget addition is required' });
+    }
+
+    const entry = {
+      id: new ObjectId().toString(),
+      amount,
+      reason,
+      date: req.body.date || new Date().toISOString().slice(0, 10),
+    };
+
+    const db = await getOrConnectDB();
+    const result = await db.collection(COLLECTION).findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      {
+        $push: { budgetAdditions: entry },
+        $inc: { totalAmount: amount },
+        $set: { updatedAt: new Date() },
+      },
+      { returnDocument: 'after' }
+    );
+
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+}
+
+// DELETE an additional budget revision entry
+export async function deleteBudgetAddition(req, res) {
+  try {
+    const { id, additionId } = req.params;
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID' });
+    }
+
+    const db = await getOrConnectDB();
+    const existing = await db.collection(COLLECTION).findOne({ _id: new ObjectId(id) });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    const target = (existing.budgetAdditions || []).find((b) => b.id === additionId);
+    if (!target) {
+      return res.status(404).json({ success: false, message: 'Budget addition not found' });
+    }
+
+    const result = await db.collection(COLLECTION).findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      {
+        $pull: { budgetAdditions: { id: additionId } },
+        $inc: { totalAmount: -Number(target.amount || 0) },
+        $set: { updatedAt: new Date() },
+      },
+      { returnDocument: 'after' }
+    );
+
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+}
+
 // DELETE tracked project
 export async function deleteTrackedProject(req, res) {
   try {

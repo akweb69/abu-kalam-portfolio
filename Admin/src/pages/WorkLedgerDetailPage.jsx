@@ -94,6 +94,11 @@ export default function WorkLedgerDetailPage() {
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [newReqText, setNewReqText] = useState('');
+  const [budgetForm, setBudgetForm] = useState({
+    amount: '',
+    reason: '',
+    date: new Date().toISOString().slice(0, 10),
+  });
   const [payForm, setPayForm] = useState({
     title: '',
     amount: '',
@@ -256,6 +261,44 @@ export default function WorkLedgerDetailPage() {
     }
   };
 
+  const handleAddBudgetAddition = async (e) => {
+    e.preventDefault();
+    if (!budgetForm.amount || !budgetForm.reason.trim()) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}/budget`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(budgetForm),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setProject(data.data);
+        setBudgetForm({
+          amount: '',
+          reason: '',
+          date: new Date().toISOString().slice(0, 10),
+        });
+      } else {
+        alert(data.message);
+      }
+    } catch {
+      alert('Failed to add extra budget');
+    }
+  };
+
+  const handleDeleteBudgetAddition = async (additionId) => {
+    if (!confirm('Remove this additional budget entry?')) return;
+    try {
+      const res = await fetch(`/api/tracker/${project._id}/budget/${additionId}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (data.success) setProject(data.data);
+    } catch {
+      alert('Delete failed');
+    }
+  };
+
   if (loading) {
     return (
       <div className="py-20 text-center text-sm text-slate-400">
@@ -282,6 +325,9 @@ export default function WorkLedgerDetailPage() {
 
   const paid = getPaidAmount(project);
   const total = Number(project.totalAmount) || 0;
+  const budgetAdditions = Array.isArray(project.budgetAdditions) ? project.budgetAdditions : [];
+  const addedBudget = budgetAdditions.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+  const initialBudget = Math.max(0, total - addedBudget);
   const due = Math.max(0, total - paid);
   const paidPct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
   const cd = getDeadlineCountdown(project.startDate, project.deadline, project.status, nowMs);
@@ -356,7 +402,16 @@ export default function WorkLedgerDetailPage() {
             {fmtMoney(total, project.currency)}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            Started: {project.startDate || '—'}
+            {addedBudget > 0 ? (
+              <span>
+                Initial: {fmtMoney(initialBudget, project.currency)} + Extra:{' '}
+                <span className="text-violet-600 font-semibold">
+                  {fmtMoney(addedBudget, project.currency)}
+                </span>
+              </span>
+            ) : (
+              <>Started: {project.startDate || '—'}</>
+            )}
           </div>
         </div>
 
@@ -514,6 +569,103 @@ export default function WorkLedgerDetailPage() {
                 </div>
               </div>
             )}
+
+            {/* Additional Budget Revisions */}
+            <div className="pt-4 border-t border-slate-100 space-y-3">
+              <div className="flex items-center justify-between">
+                <h5 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Additional Budget Revisions
+                </h5>
+                {addedBudget > 0 && (
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-violet-50 text-violet-700 border border-violet-200">
+                    +{fmtMoney(addedBudget, project.currency)}
+                  </span>
+                )}
+              </div>
+
+              <form onSubmit={handleAddBudgetAddition} className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Extra Amount ({project.currency || 'BDT'}) *
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      required
+                      value={budgetForm.amount}
+                      onChange={(e) => setBudgetForm({ ...budgetForm, amount: e.target.value })}
+                      placeholder="e.g. 3000"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                      Date *
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={budgetForm.date}
+                      onChange={(e) => setBudgetForm({ ...budgetForm, date: e.target.value })}
+                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                    Reason / Details *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={budgetForm.reason}
+                    onChange={(e) => setBudgetForm({ ...budgetForm, reason: e.target.value })}
+                    placeholder="Why was this extra budget added?"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Add Extra Budget
+                </button>
+              </form>
+
+              {budgetAdditions.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  {[...budgetAdditions].reverse().map((b) => (
+                    <div
+                      key={b.id}
+                      className="px-3 py-2.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold text-violet-700 tabular-nums">
+                            +{fmtMoney(b.amount, project.currency)}
+                          </span>
+                          <span className="text-[11px] font-mono text-slate-400">
+                            {b.date}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-700 mt-0.5 break-words">{b.reason}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteBudgetAddition(b.id)}
+                        className="p-1 text-slate-400 hover:text-rose-600 rounded cursor-pointer shrink-0"
+                        title="Remove budget addition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Right Column: Requirements Checklist */}
@@ -995,7 +1147,7 @@ export default function WorkLedgerDetailPage() {
                         <tr>
                           <td className="px-4 py-3">
                             <div className="font-semibold text-slate-900">
-                              {project.projectName}
+                              {project.projectName} {addedBudget > 0 ? '(Initial Contract)' : ''}
                             </div>
                             {(project.requirements || []).length > 0 && (
                               <ul className="mt-1.5 space-y-0.5 text-slate-500 list-disc list-inside">
@@ -1006,9 +1158,24 @@ export default function WorkLedgerDetailPage() {
                             )}
                           </td>
                           <td className="px-4 py-3 text-right font-mono font-bold text-slate-900 align-top">
-                            {fmtMoney(total, project.currency)}
+                            {fmtMoney(addedBudget > 0 ? initialBudget : total, project.currency)}
                           </td>
                         </tr>
+                        {budgetAdditions.map((b) => (
+                          <tr key={b.id}>
+                            <td className="px-4 py-2.5">
+                              <div className="font-medium text-slate-800">
+                                Additional Scope: {b.reason}
+                              </div>
+                              <div className="text-[11px] font-mono text-slate-400 mt-0.5">
+                                Added on {b.date}
+                              </div>
+                            </td>
+                            <td className="px-4 py-2.5 text-right font-mono font-semibold text-violet-700 align-top">
+                              +{fmtMoney(b.amount, project.currency)}
+                            </td>
+                          </tr>
+                        ))}
                       </tbody>
                     </table>
                   </div>
@@ -1051,6 +1218,22 @@ export default function WorkLedgerDetailPage() {
                   {/* Totals Summary */}
                   <div className="flex justify-end">
                     <div className="w-full sm:w-72 space-y-2 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                      {addedBudget > 0 && (
+                        <>
+                          <div className="flex justify-between text-slate-600">
+                            <span>Initial Budget</span>
+                            <span className="font-mono font-semibold text-slate-900">
+                              {fmtMoney(initialBudget, project.currency)}
+                            </span>
+                          </div>
+                          <div className="flex justify-between text-violet-700">
+                            <span>Additional Budget</span>
+                            <span className="font-mono font-semibold">
+                              + {fmtMoney(addedBudget, project.currency)}
+                            </span>
+                          </div>
+                        </>
+                      )}
                       <div className="flex justify-between text-slate-600">
                         <span>Contract Total</span>
                         <span className="font-mono font-semibold text-slate-900">
