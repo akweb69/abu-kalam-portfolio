@@ -14,6 +14,8 @@ import {
   FolderKanban,
   ArrowUpRight,
   CheckCircle2,
+  Receipt,
+  TrendingUp,
 } from 'lucide-react';
 import PremiumDatePicker from './PremiumDatePicker';
 
@@ -167,11 +169,30 @@ export default function WorkTracker() {
 
     let totalContract = 0;
     let totalPaid = 0;
+    let totalExpenses = 0;
+    let totalPaymentsCount = 0;
+    let totalExpensesCount = 0;
+    let dueProjectsCount = 0;
+
     for (const p of items) {
-      totalContract += Number(p.totalAmount) || 0;
-      totalPaid += getPaidAmount(p);
+      const budget = Number(p.totalAmount) || 0;
+      const paid = getPaidAmount(p);
+      const exps = Array.isArray(p.expenses) ? p.expenses : [];
+      const expSum = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      totalContract += budget;
+      totalPaid += paid;
+      totalExpenses += expSum;
+      totalPaymentsCount += Array.isArray(p.payments) ? p.payments.length : 0;
+      totalExpensesCount += exps.length;
+      if (budget - paid > 0) dueProjectsCount += 1;
     }
     const totalDue = Math.max(0, totalContract - totalPaid);
+    const netProfit = totalContract - totalExpenses;
+    const collectionPct =
+      totalContract > 0 ? Math.min(100, Math.round((totalPaid / totalContract) * 100)) : 0;
+    const marginPct =
+      totalContract > 0 ? Math.round((netProfit / totalContract) * 100) : 0;
 
     return {
       total: items.length,
@@ -180,6 +201,13 @@ export default function WorkTracker() {
       totalContract,
       totalPaid,
       totalDue,
+      totalExpenses,
+      netProfit,
+      collectionPct,
+      marginPct,
+      totalPaymentsCount,
+      totalExpensesCount,
+      dueProjectsCount,
     };
   }, [items]);
 
@@ -390,8 +418,8 @@ export default function WorkTracker() {
         </button>
       </div>
 
-      {/* 4-Card Financial & Work Summary */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 6-Card Executive Financial, Expenses, Profit & Work Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <div className="p-4 rounded-xl bg-white border border-slate-200/80">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Active Projects</span>
@@ -403,6 +431,9 @@ export default function WorkTracker() {
               / {summary.total} total
             </span>
           </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {summary.completedCount} completed
+          </div>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200/80">
@@ -413,15 +444,24 @@ export default function WorkTracker() {
           <div className="text-2xl font-bold text-slate-900 tabular-nums">
             ৳{summary.totalContract.toLocaleString()}
           </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Across {summary.total} client ledger(s)
+          </div>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-slate-200/80">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-            <span>Total Received</span>
+            <span>Total Received ({summary.collectionPct}%)</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-bold text-emerald-700 tabular-nums">
             ৳{summary.totalPaid.toLocaleString()}
+          </div>
+          <div className="h-1.5 w-full rounded-full bg-slate-100 mt-2 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-emerald-500 transition-all"
+              style={{ width: `${summary.collectionPct}%` }}
+            />
           </div>
         </div>
 
@@ -432,6 +472,43 @@ export default function WorkTracker() {
           </div>
           <div className="text-2xl font-bold text-amber-700 tabular-nums">
             ৳{summary.totalDue.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {summary.dueProjectsCount} project(s) pending balance
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Total Expenses</span>
+            <Receipt className="w-4 h-4 text-rose-500" />
+          </div>
+          <div className="text-2xl font-bold text-rose-600 tabular-nums">
+            -৳{summary.totalExpenses.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {summary.totalExpensesCount} expense(s) logged
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Net Profit</span>
+            <TrendingUp
+              className={`w-4 h-4 ${
+                summary.netProfit >= 0 ? 'text-violet-600' : 'text-rose-600'
+              }`}
+            />
+          </div>
+          <div
+            className={`text-2xl font-bold tabular-nums ${
+              summary.netProfit >= 0 ? 'text-violet-700' : 'text-rose-700'
+            }`}
+          >
+            ৳{summary.netProfit.toLocaleString()}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Net margin: {summary.marginPct}%
           </div>
         </div>
       </div>
