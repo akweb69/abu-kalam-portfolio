@@ -122,6 +122,21 @@ function getWaqtTimingInfo(waqtId, dateStr, timings, nowMs) {
   };
 }
 
+const WAQT_GRADIENTS = {
+  fajr: 'bg-gradient-to-br from-indigo-50/90 via-sky-50/70 to-violet-50/80 border-indigo-200/80',
+  dhuhr: 'bg-gradient-to-br from-amber-50/90 via-yellow-50/50 to-orange-50/70 border-amber-200/80',
+  asr: 'bg-gradient-to-br from-orange-50/90 via-amber-50/60 to-rose-50/60 border-orange-200/80',
+  maghrib: 'bg-gradient-to-br from-rose-50/90 via-fuchsia-50/60 to-violet-50/80 border-rose-200/80',
+  isha: 'bg-gradient-to-br from-slate-100/95 via-indigo-50/75 to-purple-50/80 border-slate-300/80',
+};
+
+function getLocalIsoDate(d = new Date()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 const EMPTY_PRAYERS = () => ({
   fajr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
   dhuhr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
@@ -131,7 +146,7 @@ const EMPTY_PRAYERS = () => ({
 });
 
 export default function NamazTrackerPage() {
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = getLocalIsoDate();
   const [selectedDate, setSelectedDate] = useState(todayIso);
   const [selectedYear, setSelectedYear] = useState(todayIso.slice(0, 4));
   const [logs, setLogs] = useState([]);
@@ -585,9 +600,15 @@ export default function NamazTrackerPage() {
             const rawStatus = ['jamaat', 'alone', 'qaza', 'unlogged'].includes(rawP.status)
               ? rawP.status
               : 'unlogged';
-            // Auto-default to Qaza if Waqt countdown has ended and user didn't log Jamaat/Alone
+            // Only become Qaza after Waqt time has completely ended; while upcoming/active, never show Qaza by default
             const effectiveStatus =
-              rawStatus === 'unlogged' && timing.phase === 'ended' ? 'qaza' : rawStatus;
+              timing.phase !== 'ended'
+                ? rawStatus === 'jamaat' || rawStatus === 'alone'
+                  ? rawStatus
+                  : 'unlogged'
+                : rawStatus === 'unlogged'
+                ? 'qaza'
+                : rawStatus;
             const p = { ...rawP, status: effectiveStatus };
             const badgeKey =
               effectiveStatus === 'unlogged' && timing.phase === 'active'
@@ -595,14 +616,15 @@ export default function NamazTrackerPage() {
                 : effectiveStatus;
             const meta = STATUS_META[badgeKey] || STATUS_META.unlogged;
             const isActiveWaqt = timing.phase === 'active';
+            const gradientCls = WAQT_GRADIENTS[w.id] || 'bg-white border-slate-200';
 
             return (
               <div
                 key={w.id}
-                className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 transition ${
+                className={`p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all shadow-2xs ${gradientCls} ${
                   isActiveWaqt
-                    ? 'bg-violet-50/40 border-violet-300 ring-1 ring-violet-500/20'
-                    : 'bg-slate-50/70 border-slate-200/80'
+                    ? 'ring-2 ring-violet-500/45 shadow-md'
+                    : 'hover:shadow-sm'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
