@@ -1481,10 +1481,45 @@ export default function WorkLedgerDetailPage() {
                           />
                         </div>
 
-                        <div className="pt-2 flex items-center gap-4 text-[11px] text-slate-400">
-                          <div className="border-t border-slate-300 pt-1.5 w-44">
-                            <div className="font-semibold text-slate-800">Abu Kalam</div>
-                            <div>Authorized Signatory</div>
+                        <div className="pt-2 flex items-end gap-4 text-[11px] text-slate-400">
+                          <div className="w-52">
+                            {/* Custom Handcrafted Vector Signature */}
+                            <svg
+                              viewBox="0 0 240 68"
+                              fill="none"
+                              xmlns="http://www.w3.org/2000/svg"
+                              className="w-44 h-12 -mb-1.5 text-slate-900 select-none"
+                              aria-label="Abu Kalam Signature"
+                            >
+                              {/* Expressive A + bu */}
+                              <path
+                                d="M14 52 C22 24, 34 10, 40 12 C44 14, 36 38, 34 48 M20 38 C28 35, 38 33, 46 34 C48 26, 52 20, 54 24 C56 30, 50 44, 54 46 C59 48, 63 36, 67 35 C71 34, 68 45, 73 45 C77 45, 81 36, 84 36 C86 36, 84 45, 90 44"
+                                stroke="#0f172a"
+                                strokeWidth="2.3"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              {/* Flowing K + alam */}
+                              <path
+                                d="M106 11 C104 26, 100 40, 99 50 M124 16 C116 24, 108 31, 102 34 C110 34, 117 42, 122 45 C127 48, 132 36, 137 36 C141 36, 138 45, 143 45 C148 45, 154 20, 157 18 C159 16, 152 44, 157 45 C162 46, 166 36, 171 36 C175 36, 173 44, 178 44 C182 44, 186 36, 190 36 C193 36, 192 44, 197 43 C202 42, 208 36, 215 35"
+                                stroke="#0f172a"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              {/* Signature Underline Flourish */}
+                              <path
+                                d="M16 58 C70 53, 148 51, 224 54"
+                                stroke="#4338ca"
+                                strokeWidth="1.6"
+                                strokeLinecap="round"
+                                opacity="0.85"
+                              />
+                            </svg>
+                            <div className="border-t border-slate-300 pt-1.5">
+                              <div className="font-semibold text-slate-800">Abu Kalam</div>
+                              <div>Authorized Signatory</div>
+                            </div>
                           </div>
                         </div>
                       </div>
