@@ -671,15 +671,22 @@ export default function NamazTrackerPage() {
                     { id: 'qaza', label: 'Qaza', activeCls: 'bg-rose-600 text-white border-rose-600' },
                   ].map((opt) => {
                     const active = p.status === opt.id;
+                    const isUpcoming = timing.phase === 'upcoming';
                     return (
                       <button
                         key={opt.id}
                         type="button"
-                        onClick={() => handleSetWaqtStatus(w.id, opt.id)}
-                        className={`py-1.5 px-1 rounded-lg border text-[11px] font-semibold transition cursor-pointer ${
-                          active
-                            ? opt.activeCls
-                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'
+                        disabled={isUpcoming}
+                        title={isUpcoming ? 'Waqt has not started yet' : `Mark as ${opt.label}`}
+                        onClick={() => {
+                          if (!isUpcoming) handleSetWaqtStatus(w.id, opt.id);
+                        }}
+                        className={`py-1.5 px-1 rounded-lg border text-[11px] font-semibold transition ${
+                          isUpcoming
+                            ? 'bg-white/60 border-slate-200/80 text-slate-400 opacity-55 cursor-not-allowed'
+                            : active
+                            ? `${opt.activeCls} cursor-pointer`
+                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer'
                         }`}
                       >
                         {opt.label}
