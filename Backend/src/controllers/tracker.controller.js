@@ -195,6 +195,53 @@ export async function addPayment(req, res) {
   }
 }
 
+// UPDATE a payment entry
+export async function updatePayment(req, res) {
+  try {
+    const { id, paymentId } = req.params;
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID' });
+    }
+
+    const db = await getOrConnectDB();
+    const existing = await db.collection(COLLECTION).findOne({ _id: new ObjectId(id) });
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    const target = (existing.payments || []).find((p) => p.id === paymentId);
+    if (!target) {
+      return res.status(404).json({ success: false, message: 'Payment not found' });
+    }
+
+    const amount = req.body.amount !== undefined ? Number(req.body.amount) : Number(target.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ success: false, message: 'Valid payment amount is required' });
+    }
+
+    const updatedPayment = {
+      ...target,
+      title: req.body.title !== undefined ? req.body.title.trim() : target.title,
+      amount,
+      date: req.body.date !== undefined ? req.body.date : target.date,
+      time: req.body.time !== undefined ? req.body.time.trim() : (target.time || ''),
+      method: req.body.method !== undefined ? (req.body.method.trim() || 'bKash') : (target.method || 'bKash'),
+      paymentNumber: req.body.paymentNumber !== undefined ? req.body.paymentNumber.trim() : (target.paymentNumber || ''),
+      note: req.body.note !== undefined ? req.body.note.trim() : (target.note || ''),
+    };
+
+    const result = await db.collection(COLLECTION).findOneAndUpdate(
+      { _id: new ObjectId(id), 'payments.id': paymentId },
+      { $set: { 'payments.$': updatedPayment, updatedAt: new Date() } },
+      { returnDocument: 'after' }
+    );
+
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+}
+
 // DELETE a payment entry
 export async function deletePayment(req, res) {
   try {

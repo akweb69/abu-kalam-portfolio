@@ -13,6 +13,7 @@ import {
   FileText,
   Printer,
   X,
+  Pencil,
 } from 'lucide-react';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Review', 'Completed', 'On Hold'];
@@ -99,6 +100,8 @@ export default function WorkLedgerDetailPage() {
     reason: '',
     date: new Date().toISOString().slice(0, 10),
   });
+  const [editingPaymentId, setEditingPaymentId] = useState(null);
+  const [editPayForm, setEditPayForm] = useState({});
   const [payForm, setPayForm] = useState({
     title: '',
     amount: '',
@@ -223,6 +226,43 @@ export default function WorkLedgerDetailPage() {
       if (data.success) setProject(data.data);
     } catch {
       alert('Delete failed');
+    }
+  };
+
+  const startEditPayment = (p) => {
+    setEditingPaymentId(p.id);
+    setEditPayForm({
+      title: p.title || '',
+      amount: p.amount ?? '',
+      date: p.date || '',
+      time: p.time || '',
+      method: p.method || 'bKash',
+      paymentNumber: p.paymentNumber || '',
+      note: p.note || '',
+    });
+  };
+
+  const handleSavePaymentEdit = async (e) => {
+    e.preventDefault();
+    if (!editingPaymentId) return;
+    try {
+      const res = await fetch(
+        `/api/tracker/${project._id}/payments/${editingPaymentId}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(editPayForm),
+        }
+      );
+      const data = await res.json();
+      if (data.success) {
+        setProject(data.data);
+        setEditingPaymentId(null);
+      } else {
+        alert(data.message);
+      }
+    } catch {
+      alert('Failed to update payment');
     }
   };
 
@@ -872,49 +912,153 @@ export default function WorkLedgerDetailPage() {
                   No payments recorded yet.
                 </p>
               ) : (
-                [...project.payments].reverse().map((p) => (
-                  <div
-                    key={p.id}
-                    className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/60 transition"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-emerald-700 tabular-nums">
-                          +{fmtMoney(p.amount, project.currency)}
-                        </span>
-                        {p.title && (
-                          <span className="text-xs font-semibold text-slate-900">
-                            • {p.title}
-                          </span>
-                        )}
+                [...project.payments].reverse().map((p) =>
+                  editingPaymentId === p.id ? (
+                    <form
+                      key={p.id}
+                      onSubmit={handleSavePaymentEdit}
+                      className="p-4 bg-violet-50/40 space-y-2.5"
+                    >
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <input
+                          type="text"
+                          value={editPayForm.title}
+                          onChange={(e) =>
+                            setEditPayForm({ ...editPayForm, title: e.target.value })
+                          }
+                          placeholder="Title"
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                        />
+                        <input
+                          type="number"
+                          min="1"
+                          required
+                          value={editPayForm.amount}
+                          onChange={(e) =>
+                            setEditPayForm({ ...editPayForm, amount: e.target.value })
+                          }
+                          placeholder="Amount"
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                        />
+                        <input
+                          type="text"
+                          list="detail-payment-methods"
+                          value={editPayForm.method}
+                          onChange={(e) =>
+                            setEditPayForm({ ...editPayForm, method: e.target.value })
+                          }
+                          placeholder="Method (bKash / Nagad)"
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-violet-700"
+                        />
+                        <input
+                          type="text"
+                          value={editPayForm.paymentNumber}
+                          onChange={(e) =>
+                            setEditPayForm({
+                              ...editPayForm,
+                              paymentNumber: e.target.value,
+                            })
+                          }
+                          placeholder="Payment Number"
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                        />
                       </div>
-                      <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
-                        <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
-                          {p.method}
-                        </span>
-                        {p.paymentNumber && (
-                          <span className="font-mono text-slate-600">
-                            From: {p.paymentNumber}
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <input
+                          type="date"
+                          value={editPayForm.date}
+                          onChange={(e) =>
+                            setEditPayForm({ ...editPayForm, date: e.target.value })
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                        />
+                        <input
+                          type="time"
+                          value={editPayForm.time}
+                          onChange={(e) =>
+                            setEditPayForm({ ...editPayForm, time: e.target.value })
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={editPayForm.note}
+                          onChange={(e) =>
+                            setEditPayForm({ ...editPayForm, note: e.target.value })
+                          }
+                          placeholder="Note / Txn ID"
+                          className="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                        />
+                      </div>
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingPaymentId(null)}
+                          className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-3.5 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-semibold hover:bg-violet-700 cursor-pointer"
+                        >
+                          Save Changes
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div
+                      key={p.id}
+                      className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-slate-50/60 transition"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-emerald-700 tabular-nums">
+                            +{fmtMoney(p.amount, project.currency)}
                           </span>
-                        )}
-                        {p.note ? <span>• {p.note}</span> : null}
+                          {p.title && (
+                            <span className="text-xs font-semibold text-slate-900">
+                              • {p.title}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 border border-violet-200/70 font-semibold">
+                            Method: {p.method || 'Unspecified'}
+                          </span>
+                          {p.paymentNumber && (
+                            <span className="font-mono text-slate-600">
+                              From: {p.paymentNumber}
+                            </span>
+                          )}
+                          {p.note ? <span>• {p.note}</span> : null}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="text-right font-mono text-[11px] text-slate-500 mr-1">
+                          <div>{p.date}</div>
+                          {p.time && <div className="text-slate-400">{p.time}</div>}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => startEditPayment(p)}
+                          className="p-1.5 text-slate-400 hover:text-violet-600 hover:bg-violet-50 rounded-md cursor-pointer"
+                          title="Edit payment"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePayment(p.id)}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer"
+                          title="Delete payment"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right font-mono text-[11px] text-slate-500">
-                        <div>{p.date}</div>
-                        {p.time && <div className="text-slate-400">{p.time}</div>}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeletePayment(p.id)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-md cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                  )
+                )
               )}
             </div>
           </div>
@@ -1270,7 +1414,8 @@ export default function WorkLedgerDetailPage() {
                             <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-mono text-[10px] tracking-wider">
                               <tr>
                                 <th className="px-4 py-2.5">Date &amp; Time</th>
-                                <th className="px-4 py-2.5">Installment / Method</th>
+                                <th className="px-4 py-2.5">Installment</th>
+                                <th className="px-4 py-2.5">Method</th>
                                 <th className="px-4 py-2.5">Account / Note</th>
                                 <th className="px-4 py-2.5 text-right">Paid</th>
                               </tr>
@@ -1283,9 +1428,11 @@ export default function WorkLedgerDetailPage() {
                                     {p.time ? ` • ${p.time}` : ''}
                                   </td>
                                   <td className="px-4 py-2.5 text-slate-900 font-medium">
-                                    {p.title || 'Installment'}{' '}
-                                    <span className="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
-                                      {p.method}
+                                    {p.title || 'Installment'}
+                                  </td>
+                                  <td className="px-4 py-2.5">
+                                    <span className="px-2 py-0.5 rounded bg-violet-50 text-violet-700 border border-violet-200/70 text-[10px] font-semibold whitespace-nowrap">
+                                      {p.method || 'Unspecified'}
                                     </span>
                                   </td>
                                   <td className="px-4 py-2.5 text-slate-500 font-mono text-[11px]">
