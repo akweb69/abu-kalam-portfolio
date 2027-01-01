@@ -95,13 +95,8 @@ export default function DigitalIbadahClock() {
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    let rafId;
-    const tick = () => {
-      setNow(new Date());
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const hours24 = now.getHours();
@@ -109,7 +104,6 @@ export default function DigitalIbadahClock() {
   const hours12 = String(hours24 % 12 || 12).padStart(2, '0');
   const mins = String(now.getMinutes()).padStart(2, '0');
   const secs = String(now.getSeconds()).padStart(2, '0');
-  const ms = String(now.getMilliseconds()).padStart(3, '0');
 
   const dayIdx = now.getDay();
   const dayNameEn = EN_DAYS[dayIdx];
@@ -163,9 +157,6 @@ export default function DigitalIbadahClock() {
             </div>
 
             <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-violet-300/90 bg-white/10 px-2.5 py-1 rounded-xl shadow-sm">
-                .{ms}
-              </span>
               <span className="px-2.5 py-1 rounded-lg bg-violet-600/85 text-xs sm:text-sm font-bold tracking-wider text-white shadow-sm">
                 {ampm}
               </span>
@@ -177,7 +168,7 @@ export default function DigitalIbadahClock() {
               {dayNameEn} • {dayNameBn}
             </span>
             <span className="text-slate-400 font-mono text-[11px]">
-              HH : MM : SS . MS
+              HH : MM : SS
             </span>
           </div>
         </div>
