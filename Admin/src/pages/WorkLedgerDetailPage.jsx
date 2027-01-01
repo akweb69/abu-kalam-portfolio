@@ -1051,218 +1051,321 @@ export default function WorkLedgerDetailPage() {
               </div>
 
               {/* Printable A4 Invoice Sheet */}
-              <div className="p-6 sm:p-10 overflow-y-auto flex-1 bg-white">
-                <div id="printable-invoice" className="space-y-8 text-slate-900">
-                  {/* Invoice Top Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-slate-200">
+              <div className="p-4 sm:p-8 overflow-y-auto flex-1 bg-slate-100/70">
+                <div
+                  id="printable-invoice"
+                  className="mx-auto max-w-[820px] bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden text-slate-900"
+                >
+                  {/* Top Editorial Accent Bar */}
+                  <div className="h-1.5 w-full bg-gradient-to-r from-slate-950 via-violet-700 to-indigo-600" />
+
+                  <div className="p-6 sm:p-10 space-y-8">
+                    {/* Invoice Top Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-7 border-b border-slate-200">
+                      <div>
+                        <div className="flex items-center gap-3.5">
+                          <div className="w-11 h-11 rounded-xl bg-slate-950 flex items-center justify-center text-white font-extrabold text-sm tracking-wider shadow-sm ring-1 ring-violet-500/30">
+                            AK
+                          </div>
+                          <div>
+                            <h2 className="text-xl font-extrabold text-slate-950 tracking-tight">
+                              Abu Kalam
+                            </h2>
+                            <p className="text-xs font-medium text-slate-500">
+                              Full-Stack Software Engineer • Web, SaaS &amp; 3D
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-500">
+                          <span>abu-kalam-portfolio.vercel.app</span>
+                          <span className="text-slate-300">•</span>
+                          <span>Project Ledger Statement</span>
+                        </div>
+                      </div>
+
+                      <div className="sm:text-right">
+                        <div className="text-[11px] font-mono uppercase tracking-[0.25em] text-violet-700 font-semibold">
+                          Official Invoice
+                        </div>
+                        <div className="text-3xl font-black tracking-tight text-slate-950 mt-0.5">
+                          INV-{project._id.slice(-6).toUpperCase()}
+                        </div>
+                        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border border-slate-200 bg-slate-50 text-slate-800">
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              due === 0
+                                ? 'bg-emerald-500'
+                                : paid > 0
+                                ? 'bg-amber-500'
+                                : 'bg-rose-500'
+                            }`}
+                          />
+                          <span>
+                            {due === 0 ? 'PAID IN FULL' : paid > 0 ? 'PARTIAL PAID' : 'UNPAID'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 3-Column Editorial Metadata Strip */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-5 px-5 rounded-xl bg-slate-50/80 border border-slate-200/70 text-xs">
+                      <div className="space-y-1">
+                        <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px]">
+                          Billed To
+                        </div>
+                        <div className="text-sm font-bold text-slate-950">
+                          {project.clientName}
+                        </div>
+                        {project.clientContact && (
+                          <div className="text-slate-600">{project.clientContact}</div>
+                        )}
+                        <div className="text-slate-500 pt-0.5">
+                          Project:{' '}
+                          <span className="font-semibold text-slate-900">
+                            {project.projectName}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 sm:border-l sm:border-slate-200/80 sm:pl-6">
+                        <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px]">
+                          Timeline
+                        </div>
+                        <div className="flex justify-between sm:justify-start sm:gap-3 text-slate-600">
+                          <span className="text-slate-400 w-20">Issue Date:</span>
+                          <span className="font-mono font-semibold text-slate-900">
+                            {new Date().toISOString().slice(0, 10)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between sm:justify-start sm:gap-3 text-slate-600">
+                          <span className="text-slate-400 w-20">Start Date:</span>
+                          <span className="font-mono font-semibold text-slate-900">
+                            {project.startDate || '—'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between sm:justify-start sm:gap-3 text-slate-600">
+                          <span className="text-slate-400 w-20">Deadline:</span>
+                          <span className="font-mono font-semibold text-slate-900">
+                            {project.deadline || 'Upon Delivery'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5 sm:border-l sm:border-slate-200/80 sm:pl-6">
+                        <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px]">
+                          Account Status
+                        </div>
+                        <div className="flex justify-between text-slate-600">
+                          <span className="text-slate-400">Currency:</span>
+                          <span className="font-mono font-bold text-slate-900">
+                            {project.currency || 'BDT'}
+                          </span>
+                        </div>
+                        <div className="flex justify-between text-slate-600">
+                          <span className="text-slate-400">Settled:</span>
+                          <span className="font-mono font-bold text-emerald-700">
+                            {paidPct}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden mt-1">
+                          <div
+                            className="h-full rounded-full bg-emerald-500"
+                            style={{ width: `${paidPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Scope & Contract Line Items Table */}
                     <div>
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-lg bg-violet-600 flex items-center justify-center text-white font-bold text-sm">
-                          AK
-                        </div>
-                        <div>
-                          <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                            Abu Kalam
-                          </h2>
-                          <p className="text-xs text-slate-500">
-                            Full-Stack Software Engineer • Web, SaaS &amp; 3D
-                          </p>
-                        </div>
-                      </div>
-                      <p className="mt-3 text-xs text-slate-500 font-mono">
-                        abu-kalam-portfolio.vercel.app
-                      </p>
-                    </div>
-
-                    <div className="sm:text-right">
-                      <div className="text-2xl font-extrabold tracking-tight text-slate-900">
-                        INVOICE
-                      </div>
-                      <div className="mt-1 font-mono text-xs text-slate-500">
-                        INV-{project._id.slice(-6).toUpperCase()}
-                      </div>
-                      <div className="mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border border-slate-200 bg-slate-50 text-slate-800">
-                        {due === 0 ? 'PAID IN FULL' : paid > 0 ? 'PARTIAL PAID' : 'UNPAID'}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Billed To & Project Meta */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                      <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px] mb-1.5">
-                        Billed To
-                      </div>
-                      <div className="text-sm font-bold text-slate-900">
-                        {project.clientName}
-                      </div>
-                      {project.clientContact && (
-                        <div className="text-slate-600 mt-0.5">
-                          {project.clientContact}
-                        </div>
-                      )}
-                      <div className="text-slate-600 mt-1">
-                        Project: <span className="font-semibold text-slate-900">{project.projectName}</span>
-                      </div>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 sm:text-right space-y-1">
-                      <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px] mb-1.5">
-                        Invoice Details
-                      </div>
-                      <div className="text-slate-600">
-                        Issue Date:{' '}
-                        <span className="font-mono font-semibold text-slate-900">
-                          {new Date().toISOString().slice(0, 10)}
+                      <div className="flex items-center justify-between mb-2.5">
+                        <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                          Scope &amp; Contract Breakdown
+                        </h4>
+                        <span className="text-[11px] font-mono text-slate-400">
+                          {1 + budgetAdditions.length} line item(s)
                         </span>
                       </div>
-                      <div className="text-slate-600">
-                        Start Date:{' '}
-                        <span className="font-mono font-semibold text-slate-900">
-                          {project.startDate || '—'}
-                        </span>
-                      </div>
-                      <div className="text-slate-600">
-                        Deadline:{' '}
-                        <span className="font-mono font-semibold text-slate-900">
-                          {project.deadline || 'Upon Delivery'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Scope & Contract Table */}
-                  <div>
-                    <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">
-                      Project Scope &amp; Contract Summary
-                    </h4>
-                    <table className="w-full text-left border-collapse text-xs border border-slate-200 rounded-lg overflow-hidden">
-                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
-                        <tr>
-                          <th className="px-4 py-2.5">Description</th>
-                          <th className="px-4 py-2.5 text-right">Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        <tr>
-                          <td className="px-4 py-3">
-                            <div className="font-semibold text-slate-900">
-                              {project.projectName} {addedBudget > 0 ? '(Initial Contract)' : ''}
-                            </div>
-                            {(project.requirements || []).length > 0 && (
-                              <ul className="mt-1.5 space-y-0.5 text-slate-500 list-disc list-inside">
-                                {project.requirements.map((r) => (
-                                  <li key={r.id}>{r.text}</li>
-                                ))}
-                              </ul>
-                            )}
-                          </td>
-                          <td className="px-4 py-3 text-right font-mono font-bold text-slate-900 align-top">
-                            {fmtMoney(addedBudget > 0 ? initialBudget : total, project.currency)}
-                          </td>
-                        </tr>
-                        {budgetAdditions.map((b) => (
-                          <tr key={b.id}>
-                            <td className="px-4 py-2.5">
-                              <div className="font-medium text-slate-800">
-                                Additional Scope: {b.reason}
-                              </div>
-                              <div className="text-[11px] font-mono text-slate-400 mt-0.5">
-                                Added on {b.date}
-                              </div>
-                            </td>
-                            <td className="px-4 py-2.5 text-right font-mono font-semibold text-violet-700 align-top">
-                              +{fmtMoney(b.amount, project.currency)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Recorded Payments Table */}
-                  {(project.payments || []).length > 0 && (
-                    <div>
-                      <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">
-                        Recorded Payments
-                      </h4>
-                      <table className="w-full text-left border-collapse text-xs border border-slate-200">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
-                          <tr>
-                            <th className="px-4 py-2">Date</th>
-                            <th className="px-4 py-2">Title / Method</th>
-                            <th className="px-4 py-2 text-right">Paid</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {project.payments.map((p) => (
-                            <tr key={p.id}>
-                              <td className="px-4 py-2 font-mono text-slate-600">
-                                {p.date}
-                                {p.time ? ` ${p.time}` : ''}
+                      <div className="border border-slate-200 rounded-xl overflow-hidden">
+                        <table className="w-full text-left border-collapse text-xs">
+                          <thead className="bg-slate-950 text-white uppercase font-mono text-[10px] tracking-wider">
+                            <tr>
+                              <th className="px-4 py-3 w-12">#</th>
+                              <th className="px-4 py-3">Description &amp; Deliverables</th>
+                              <th className="px-4 py-3 w-28">Date</th>
+                              <th className="px-4 py-3 text-right w-32">Amount</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            <tr>
+                              <td className="px-4 py-3.5 font-mono text-slate-400 align-top">
+                                01
                               </td>
-                              <td className="px-4 py-2 text-slate-800">
-                                {p.title || 'Payment'} ({p.method}
-                                {p.paymentNumber ? ` • ${p.paymentNumber}` : ''})
+                              <td className="px-4 py-3.5">
+                                <div className="font-bold text-slate-950">
+                                  {project.projectName}{' '}
+                                  {addedBudget > 0 && (
+                                    <span className="ml-1.5 px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-medium">
+                                      Initial Contract
+                                    </span>
+                                  )}
+                                </div>
+                                {(project.requirements || []).length > 0 && (
+                                  <ul className="mt-2 space-y-1 text-slate-600">
+                                    {project.requirements.map((r) => (
+                                      <li key={r.id} className="flex items-start gap-1.5">
+                                        <span className="text-violet-600 mt-0.5">•</span>
+                                        <span>{r.text}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
                               </td>
-                              <td className="px-4 py-2 text-right font-mono font-semibold text-emerald-700">
-                                {fmtMoney(p.amount, project.currency)}
+                              <td className="px-4 py-3.5 font-mono text-slate-500 align-top">
+                                {project.startDate || '—'}
+                              </td>
+                              <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-950 align-top">
+                                {fmtMoney(addedBudget > 0 ? initialBudget : total, project.currency)}
                               </td>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                            {budgetAdditions.map((b, idx) => (
+                              <tr key={b.id} className="bg-violet-50/25">
+                                <td className="px-4 py-3 font-mono text-violet-600 align-top">
+                                  {String(idx + 2).padStart(2, '0')}
+                                </td>
+                                <td className="px-4 py-3">
+                                  <div className="font-semibold text-slate-900">
+                                    {b.reason}
+                                  </div>
+                                  <div className="text-[10px] font-mono uppercase tracking-wider text-violet-600 mt-0.5">
+                                    Additional Budget Revision
+                                  </div>
+                                </td>
+                                <td className="px-4 py-3 font-mono text-slate-500 align-top">
+                                  {b.date}
+                                </td>
+                                <td className="px-4 py-3 text-right font-mono font-bold text-violet-700 align-top">
+                                  +{fmtMoney(b.amount, project.currency)}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
-                  )}
 
-                  {/* Totals Summary */}
-                  <div className="flex justify-end">
-                    <div className="w-full sm:w-72 space-y-2 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                      {addedBudget > 0 && (
-                        <>
+                    {/* Recorded Payments Table */}
+                    {(project.payments || []).length > 0 && (
+                      <div>
+                        <div className="flex items-center justify-between mb-2.5">
+                          <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 font-semibold">
+                            Payment History
+                          </h4>
+                          <span className="text-[11px] font-mono text-slate-400">
+                            {(project.payments || []).length} transaction(s)
+                          </span>
+                        </div>
+                        <div className="border border-slate-200 rounded-xl overflow-hidden">
+                          <table className="w-full text-left border-collapse text-xs">
+                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-mono text-[10px] tracking-wider">
+                              <tr>
+                                <th className="px-4 py-2.5">Date &amp; Time</th>
+                                <th className="px-4 py-2.5">Installment / Method</th>
+                                <th className="px-4 py-2.5">Account / Note</th>
+                                <th className="px-4 py-2.5 text-right">Paid</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-100">
+                              {project.payments.map((p) => (
+                                <tr key={p.id}>
+                                  <td className="px-4 py-2.5 font-mono text-slate-600 whitespace-nowrap">
+                                    {p.date}
+                                    {p.time ? ` • ${p.time}` : ''}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-slate-900 font-medium">
+                                    {p.title || 'Installment'}{' '}
+                                    <span className="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-semibold">
+                                      {p.method}
+                                    </span>
+                                  </td>
+                                  <td className="px-4 py-2.5 text-slate-500 font-mono text-[11px]">
+                                    {p.paymentNumber || p.note || '—'}
+                                  </td>
+                                  <td className="px-4 py-2.5 text-right font-mono font-bold text-emerald-700">
+                                    {fmtMoney(p.amount, project.currency)}
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Bottom Split: Payment Instructions & Totals Card */}
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 pt-2 items-end">
+                      <div className="sm:col-span-7 space-y-4">
+                        <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                          <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">
+                            Payment Instructions &amp; Notes
+                          </div>
+                          <textarea
+                            rows={2}
+                            value={invoiceNote}
+                            onChange={(e) => setInvoiceNote(e.target.value)}
+                            className="w-full bg-transparent text-xs text-slate-600 leading-relaxed resize-none focus:outline-none print:border-none"
+                          />
+                        </div>
+
+                        <div className="pt-2 flex items-center gap-4 text-[11px] text-slate-400">
+                          <div className="border-t border-slate-300 pt-1.5 w-44">
+                            <div className="font-semibold text-slate-800">Abu Kalam</div>
+                            <div>Authorized Signatory</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="sm:col-span-5 rounded-xl border border-slate-200 overflow-hidden text-xs">
+                        <div className="p-4 bg-slate-50/70 space-y-2">
+                          {addedBudget > 0 && (
+                            <>
+                              <div className="flex justify-between text-slate-600">
+                                <span>Initial Budget</span>
+                                <span className="font-mono font-semibold text-slate-900">
+                                  {fmtMoney(initialBudget, project.currency)}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-violet-700">
+                                <span>Additional Budget</span>
+                                <span className="font-mono font-semibold">
+                                  + {fmtMoney(addedBudget, project.currency)}
+                                </span>
+                              </div>
+                            </>
+                          )}
                           <div className="flex justify-between text-slate-600">
-                            <span>Initial Budget</span>
-                            <span className="font-mono font-semibold text-slate-900">
-                              {fmtMoney(initialBudget, project.currency)}
+                            <span>Contract Total</span>
+                            <span className="font-mono font-bold text-slate-950">
+                              {fmtMoney(total, project.currency)}
                             </span>
                           </div>
-                          <div className="flex justify-between text-violet-700">
-                            <span>Additional Budget</span>
-                            <span className="font-mono font-semibold">
-                              + {fmtMoney(addedBudget, project.currency)}
+                          <div className="flex justify-between text-emerald-700">
+                            <span>Total Paid</span>
+                            <span className="font-mono font-bold">
+                              - {fmtMoney(paid, project.currency)}
                             </span>
                           </div>
-                        </>
-                      )}
-                      <div className="flex justify-between text-slate-600">
-                        <span>Contract Total</span>
-                        <span className="font-mono font-semibold text-slate-900">
-                          {fmtMoney(total, project.currency)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between text-emerald-700">
-                        <span>Total Paid</span>
-                        <span className="font-mono font-semibold">
-                          - {fmtMoney(paid, project.currency)}
-                        </span>
-                      </div>
-                      <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-extrabold text-slate-900">
-                        <span>Balance Due</span>
-                        <span className="font-mono">
-                          {fmtMoney(due, project.currency)}
-                        </span>
+                        </div>
+                        <div className="px-4 py-3.5 bg-slate-950 text-white flex justify-between items-center">
+                          <span className="font-mono uppercase tracking-wider text-[11px] text-slate-300">
+                            Balance Due
+                          </span>
+                          <span className="font-mono text-base font-extrabold">
+                            {fmtMoney(due, project.currency)}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Invoice Note */}
-                  <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
-                    <input
-                      type="text"
-                      value={invoiceNote}
-                      onChange={(e) => setInvoiceNote(e.target.value)}
-                      className="w-full bg-transparent text-xs text-slate-600 focus:outline-none print:border-none"
-                    />
                   </div>
                 </div>
               </div>
