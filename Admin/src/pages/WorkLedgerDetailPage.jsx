@@ -14,6 +14,13 @@ import {
   Printer,
   X,
   Pencil,
+  Globe,
+  Server,
+  Eye,
+  EyeOff,
+  Copy,
+  Check,
+  ExternalLink,
 } from 'lucide-react';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Review', 'Completed', 'On Hold'];
@@ -116,6 +123,21 @@ export default function WorkLedgerDetailPage() {
     date: new Date().toISOString().slice(0, 10),
     note: '',
   });
+  const [hostingForm, setHostingForm] = useState({
+    domainName: '',
+    registrar: '',
+    hostingProvider: '',
+    accountOwner: '',
+    accountEmail: '',
+    expiryDate: '',
+    cpanelUrl: '',
+    cpanelUsername: '',
+    cpanelPassword: '',
+    notes: '',
+  });
+  const [showCpanelPass, setShowCpanelPass] = useState(false);
+  const [hostingSaved, setHostingSaved] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
 
   useEffect(() => {
     async function loadOne() {
@@ -126,6 +148,9 @@ export default function WorkLedgerDetailPage() {
         if (data.success && Array.isArray(data.data)) {
           const found = data.data.find((p) => p._id === id) || null;
           setProject(found);
+          if (found?.hostingDetails) {
+            setHostingForm((prev) => ({ ...prev, ...found.hostingDetails }));
+          }
         }
       } catch (e) {
         console.error(e);
@@ -339,6 +364,20 @@ export default function WorkLedgerDetailPage() {
     }
   };
 
+  const handleCopyValue = (key, val) => {
+    if (!val) return;
+    navigator.clipboard.writeText(val);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(''), 1800);
+  };
+
+  const handleSaveHosting = async (e) => {
+    e.preventDefault();
+    await handleUpdate({ hostingDetails: hostingForm });
+    setHostingSaved(true);
+    setTimeout(() => setHostingSaved(false), 2200);
+  };
+
   if (loading) {
     return (
       <div className="py-20 text-center text-sm text-slate-400">
@@ -514,6 +553,7 @@ export default function WorkLedgerDetailPage() {
           { id: 'overview', label: 'Overview & Requirements' },
           { id: 'payments', label: `Payments & Accounts (${(project.payments || []).length})` },
           { id: 'updates', label: `Work Updates Log (${(project.updates || []).length})` },
+          { id: 'hosting', label: 'Domain & Hosting' },
         ].map((t) => (
           <button
             key={t.id}
@@ -1154,6 +1194,322 @@ export default function WorkLedgerDetailPage() {
                 </button>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'hosting' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Column: Domain & Hosting Form */}
+          <form
+            onSubmit={handleSaveHosting}
+            className="lg:col-span-7 p-5 rounded-xl bg-white border border-slate-200/80 space-y-4"
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <Server className="w-4 h-4 text-violet-600" />
+                <span>Domain, Hosting &amp; cPanel Details</span>
+              </h4>
+              {hostingSaved && (
+                <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Saved</span>
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Domain Name
+                </label>
+                <input
+                  type="text"
+                  value={hostingForm.domainName}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, domainName: e.target.value })
+                  }
+                  placeholder="e.g. unicdropex.com"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Domain Registrar
+                </label>
+                <input
+                  type="text"
+                  value={hostingForm.registrar}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, registrar: e.target.value })
+                  }
+                  placeholder="e.g. Namecheap / GoDaddy / Cloudflare"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Hosting Provider / Platform
+                </label>
+                <input
+                  type="text"
+                  value={hostingForm.hostingProvider}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, hostingProvider: e.target.value })
+                  }
+                  placeholder="e.g. Hostinger, Namecheap, Vercel, VPS"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Account Owner (Hosted Under)
+                </label>
+                <input
+                  type="text"
+                  value={hostingForm.accountOwner}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, accountOwner: e.target.value })
+                  }
+                  placeholder="e.g. Client Account / Abu Kalam Account"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Account Email / Login ID
+                </label>
+                <input
+                  type="text"
+                  value={hostingForm.accountEmail}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, accountEmail: e.target.value })
+                  }
+                  placeholder="account@email.com"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  Renewal / Expiry Date
+                </label>
+                <input
+                  type="date"
+                  value={hostingForm.expiryDate}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, expiryDate: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                cPanel / Hosting Panel URL
+              </label>
+              <input
+                type="text"
+                value={hostingForm.cpanelUrl}
+                onChange={(e) =>
+                  setHostingForm({ ...hostingForm, cpanelUrl: e.target.value })
+                }
+                placeholder="https://cpanel.example.com:2083"
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-violet-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  cPanel User ID / Username
+                </label>
+                <input
+                  type="text"
+                  value={hostingForm.cpanelUsername}
+                  onChange={(e) =>
+                    setHostingForm({ ...hostingForm, cpanelUsername: e.target.value })
+                  }
+                  placeholder="cpanel_user"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-violet-500"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                  cPanel Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showCpanelPass ? 'text' : 'password'}
+                    value={hostingForm.cpanelPassword}
+                    onChange={(e) =>
+                      setHostingForm({ ...hostingForm, cpanelPassword: e.target.value })
+                    }
+                    placeholder="••••••••••••"
+                    className="w-full pl-3 pr-9 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-900 focus:outline-none focus:border-violet-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCpanelPass((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    title={showCpanelPass ? 'Hide password' : 'Show password'}
+                  >
+                    {showCpanelPass ? (
+                      <EyeOff className="w-3.5 h-3.5" />
+                    ) : (
+                      <Eye className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Extra Infra Notes (Nameservers, FTP, Database, Env)
+              </label>
+              <textarea
+                rows={3}
+                value={hostingForm.notes}
+                onChange={(e) =>
+                  setHostingForm({ ...hostingForm, notes: e.target.value })
+                }
+                placeholder="Nameservers, MongoDB / SMTP / FTP or deployment notes..."
+                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Save Domain &amp; Hosting Details
+            </button>
+          </form>
+
+          {/* Right Column: Quick Credentials Vault */}
+          <div className="lg:col-span-5 p-5 rounded-xl bg-white border border-slate-200/80 space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+                <Globe className="w-4 h-4 text-violet-600" />
+                <span>Credentials Quick Vault</span>
+              </h4>
+              {hostingForm.expiryDate && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-mono font-semibold">
+                  Exp: {hostingForm.expiryDate}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-2.5 text-xs">
+              {[
+                { key: 'domain', label: 'Domain', value: hostingForm.domainName, mono: true },
+                {
+                  key: 'provider',
+                  label: 'Hosting / Registrar',
+                  value: [hostingForm.hostingProvider, hostingForm.registrar]
+                    .filter(Boolean)
+                    .join(' • '),
+                },
+                {
+                  key: 'owner',
+                  label: 'Account Owner',
+                  value: [hostingForm.accountOwner, hostingForm.accountEmail]
+                    .filter(Boolean)
+                    .join(' • '),
+                },
+                {
+                  key: 'cpanelUrl',
+                  label: 'cPanel / Panel URL',
+                  value: hostingForm.cpanelUrl,
+                  mono: true,
+                  isUrl: true,
+                },
+                {
+                  key: 'cpanelUser',
+                  label: 'cPanel User ID',
+                  value: hostingForm.cpanelUsername,
+                  mono: true,
+                },
+                {
+                  key: 'cpanelPass',
+                  label: 'cPanel Password',
+                  value: hostingForm.cpanelPassword,
+                  mono: true,
+                  isSecret: true,
+                },
+              ].map((item) => (
+                <div
+                  key={item.key}
+                  className="px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                      {item.label}
+                    </div>
+                    <div
+                      className={`mt-0.5 text-slate-900 font-medium truncate ${
+                        item.mono ? 'font-mono' : ''
+                      }`}
+                    >
+                      {item.value
+                        ? item.isSecret && !showCpanelPass
+                          ? '••••••••••••'
+                          : item.value
+                        : '—'}
+                    </div>
+                  </div>
+                  {item.value && (
+                    <div className="flex items-center gap-1 shrink-0">
+                      {item.isUrl && (
+                        <a
+                          href={
+                            item.value.startsWith('http')
+                              ? item.value
+                              : `https://${item.value}`
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="p-1.5 rounded-md text-slate-400 hover:text-violet-600 hover:bg-violet-50"
+                          title="Open Panel"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleCopyValue(item.key, item.value)}
+                        className="p-1.5 rounded-md text-slate-400 hover:text-violet-600 hover:bg-violet-50 cursor-pointer"
+                        title="Copy"
+                      >
+                        {copiedKey === item.key ? (
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              {hostingForm.notes && (
+                <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200/70">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">
+                    Extra Infra Notes
+                  </div>
+                  <p className="text-xs text-slate-700 whitespace-pre-wrap break-words">
+                    {hostingForm.notes}
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
