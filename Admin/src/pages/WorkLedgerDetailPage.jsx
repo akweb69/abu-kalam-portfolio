@@ -843,24 +843,19 @@ export default function WorkLedgerDetailPage() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Method
+                  Method *
                 </label>
-                <input
-                  type="text"
-                  list="detail-payment-methods"
+                <select
+                  required
                   value={payForm.method}
                   onChange={(e) => setPayForm({ ...payForm, method: e.target.value })}
-                  placeholder="bKash / Nagad"
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
-                />
-                <datalist id="detail-payment-methods">
-                  <option value="bKash" />
-                  <option value="Nagad" />
-                  <option value="Rocket" />
-                  <option value="Bank Transfer" />
-                  <option value="Cash" />
-                  <option value="Stripe" />
-                </datalist>
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500 cursor-pointer"
+                >
+                  <option value="bKash">bKash</option>
+                  <option value="Nagad">Nagad</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Payment">Bank Payment</option>
+                </select>
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
@@ -940,16 +935,24 @@ export default function WorkLedgerDetailPage() {
                           placeholder="Amount"
                           className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
                         />
-                        <input
-                          type="text"
-                          list="detail-payment-methods"
-                          value={editPayForm.method}
+                        <select
+                          value={
+                            ['bKash', 'Nagad', 'Cash', 'Bank Payment'].includes(
+                              editPayForm.method
+                            )
+                              ? editPayForm.method
+                              : 'bKash'
+                          }
                           onChange={(e) =>
                             setEditPayForm({ ...editPayForm, method: e.target.value })
                           }
-                          placeholder="Method (bKash / Nagad)"
-                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-violet-700"
-                        />
+                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-violet-700 cursor-pointer"
+                        >
+                          <option value="bKash">bKash</option>
+                          <option value="Nagad">Nagad</option>
+                          <option value="Cash">Cash</option>
+                          <option value="Bank Payment">Bank Payment</option>
+                        </select>
                         <input
                           type="text"
                           value={editPayForm.paymentNumber}
