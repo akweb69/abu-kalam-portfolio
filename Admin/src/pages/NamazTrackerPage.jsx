@@ -18,6 +18,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import PremiumDatePicker from '../components/PremiumDatePicker';
+import DigitalIbadahClock from '../components/DigitalIbadahClock';
 
 const WAQTS = [
   { id: 'fajr', label: 'Fajr', bn: 'ফজর', window: 'Dawn' },
@@ -393,6 +394,9 @@ export default function NamazTrackerPage() {
 
   return (
     <div className="space-y-6">
+      {/* Live Digital Clock (HH:MM:SS.mmm) & Tri-Calendar Date Showcase */}
+      <DigitalIbadahClock />
+
       {/* Header & Date Selector */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
