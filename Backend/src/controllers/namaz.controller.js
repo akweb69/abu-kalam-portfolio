@@ -49,7 +49,8 @@ export async function getNamazLogs(req, res) {
 
     const pendingQaza = [];
 
-    const todayIso = new Date().toISOString().slice(0, 10);
+    const dhakaNow = new Date(Date.now() + 6 * 3600000);
+    const todayIso = dhakaNow.toISOString().slice(0, 10);
 
     for (const log of logs) {
       const inYear = String(log.date || '').startsWith(`${year}-`);

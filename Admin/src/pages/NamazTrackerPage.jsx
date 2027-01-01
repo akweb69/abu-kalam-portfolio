@@ -139,11 +139,11 @@ function getWaqtTimingInfo(waqtId, dateStr, timings, nowMs) {
 }
 
 const WAQT_GRADIENTS = {
-  fajr: 'bg-gradient-to-br from-indigo-50/90 via-sky-50/70 to-violet-50/80 border-indigo-200/80',
-  dhuhr: 'bg-gradient-to-br from-amber-50/90 via-yellow-50/50 to-orange-50/70 border-amber-200/80',
-  asr: 'bg-gradient-to-br from-orange-50/90 via-amber-50/60 to-rose-50/60 border-orange-200/80',
-  maghrib: 'bg-gradient-to-br from-rose-50/90 via-fuchsia-50/60 to-violet-50/80 border-rose-200/80',
-  isha: 'bg-gradient-to-br from-slate-100/95 via-indigo-50/75 to-purple-50/80 border-slate-300/80',
+  fajr: 'bg-gradient-to-br from-indigo-50/95 via-sky-50/80 to-white',
+  dhuhr: 'bg-gradient-to-br from-amber-50/95 via-yellow-50/60 to-white',
+  asr: 'bg-gradient-to-br from-orange-50/95 via-amber-50/70 to-white',
+  maghrib: 'bg-gradient-to-br from-rose-50/95 via-fuchsia-50/60 to-white',
+  isha: 'bg-gradient-to-br from-slate-100/95 via-indigo-50/80 to-white',
 };
 
 function getLocalIsoDate(d = new Date()) {
@@ -331,11 +331,21 @@ export default function NamazTrackerPage() {
 
   const persistDay = async (nextPrayers = prayers, nextQuran = quranForm, nextHadith = hadithForm) => {
     try {
+      // Ensure upcoming/active un-prayed Waqts are never persisted as 'qaza'
+      const sanitizedPrayers = { ...nextPrayers };
+      for (const w of WAQTS) {
+        const tInfo = getWaqtTimingInfo(w.id, selectedDate, timings, nowMs);
+        const cur = sanitizedPrayers[w.id] || { status: 'unlogged' };
+        if (tInfo.phase !== 'ended' && cur.status === 'qaza' && !cur.qazaMadeUp) {
+          sanitizedPrayers[w.id] = { ...cur, status: 'unlogged' };
+        }
+      }
+
       const res = await fetch(`/api/namaz/${selectedDate}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prayers: nextPrayers,
+          prayers: sanitizedPrayers,
           quran: nextQuran,
           hadith: nextHadith,
         }),
@@ -435,9 +445,77 @@ export default function NamazTrackerPage() {
     });
   }, [logs, historyFilter, searchText]);
 
-  const totalLoggedWaqts = yearlyStats.onTime + yearlyStats.qaza;
+  const computedStats = useMemo(() => {
+    const stats = {
+      jamaat: 0,
+      alone: 0,
+      onTime: 0,
+      qaza: 0,
+      qazaMadeUp: 0,
+      qazaPending: 0,
+      quranMinutes: 0,
+      hadithTotal: 0,
+      hadithGoalDays: 0,
+    };
+    const pendingList = [];
+
+    for (const log of logs) {
+      const inYear = String(log.date || '').startsWith(`${selectedYear}-`);
+      if (inYear) {
+        stats.quranMinutes += Number(log.quran?.minutes) || 0;
+        const hc = Number(log.hadith?.count) || 0;
+        stats.hadithTotal += hc;
+        if (hc >= 3) stats.hadithGoalDays += 1;
+      }
+
+      for (const w of WAQTS) {
+        const rawP = log.prayers?.[w.id] || { status: 'unlogged' };
+        const tInfo = getWaqtTimingInfo(w.id, log.date, timings, nowMs);
+        const rawStatus = ['jamaat', 'alone', 'qaza', 'unlogged'].includes(rawP.status)
+          ? rawP.status
+          : 'unlogged';
+        const effectiveStatus =
+          tInfo.phase !== 'ended'
+            ? rawStatus === 'jamaat' || rawStatus === 'alone'
+              ? rawStatus
+              : 'unlogged'
+            : rawStatus === 'unlogged'
+            ? 'qaza'
+            : rawStatus;
+
+        if (inYear) {
+          if (effectiveStatus === 'jamaat') {
+            stats.jamaat += 1;
+            stats.onTime += 1;
+          } else if (effectiveStatus === 'alone') {
+            stats.alone += 1;
+            stats.onTime += 1;
+          } else if (effectiveStatus === 'qaza') {
+            stats.qaza += 1;
+            if (rawP.qazaMadeUp) stats.qazaMadeUp += 1;
+            else stats.qazaPending += 1;
+          }
+        }
+
+        if (effectiveStatus === 'qaza' && !rawP.qazaMadeUp) {
+          pendingList.push({
+            date: log.date,
+            waqt: w.id,
+            note: rawP.note || '',
+          });
+        }
+      }
+    }
+
+    return { stats, pendingList };
+  }, [logs, selectedYear, timings, nowMs]);
+
+  const effectiveStats = computedStats.stats;
+  const effectivePendingQaza = computedStats.pendingList;
+
+  const totalLoggedWaqts = effectiveStats.onTime + effectiveStats.qaza;
   const onTimePct =
-    totalLoggedWaqts > 0 ? Math.round((yearlyStats.onTime / totalLoggedWaqts) * 100) : 0;
+    totalLoggedWaqts > 0 ? Math.round((effectiveStats.onTime / totalLoggedWaqts) * 100) : 0;
   const hadithGoalMetToday = (Number(hadithForm.count) || 0) >= 3;
   const hadithPctToday = Math.min(100, Math.round(((Number(hadithForm.count) || 0) / 3) * 100));
 
@@ -492,7 +570,7 @@ export default function NamazTrackerPage() {
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
-            className="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-mono font-bold text-slate-800 cursor-pointer"
+            className="px-3 py-2 rounded-lg bg-white shadow-[0_2px_10px_-2px_rgba(15,23,42,0.08)] text-xs font-mono font-bold text-slate-800 cursor-pointer focus:outline-none"
           >
             {['2025', '2026', '2027', '2028'].map((yr) => (
               <option key={yr} value={yr}>
@@ -504,26 +582,26 @@ export default function NamazTrackerPage() {
       </div>
 
       {/* Smart Alerts Banner */}
-      {(pendingQaza.length > 0 || !hadithGoalMetToday) && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          {pendingQaza.length > 0 && (
-            <div className="p-4 rounded-xl bg-rose-50/80 border border-rose-200 flex items-start justify-between gap-3">
+      {(effectivePendingQaza.length > 0 || !hadithGoalMetToday) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+          {effectivePendingQaza.length > 0 && (
+            <div className="p-4 rounded-2xl bg-rose-50/90 shadow-[0_4px_20px_-4px_rgba(225,29,72,0.12)] flex items-start justify-between gap-3">
               <div className="flex items-start gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <div>
                   <div className="text-xs font-bold text-rose-900">
-                    Pending Qaza Alert ({pendingQaza.length} Prayer{pendingQaza.length > 1 ? 's' : ''})
+                    Pending Qaza Alert ({effectivePendingQaza.length} Prayer{effectivePendingQaza.length > 1 ? 's' : ''})
                   </div>
                   <p className="text-[11px] text-rose-700 mt-0.5">
                     You have unfulfilled Qaza prayers. Make them up and log the date &amp; time.
                   </p>
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {pendingQaza.slice(0, 4).map((item) => (
+                    {effectivePendingQaza.slice(0, 4).map((item) => (
                       <button
                         key={`${item.date}-${item.waqt}`}
                         type="button"
                         onClick={() => openQazaModal(item.date, item.waqt)}
-                        className="px-2 py-1 rounded-md bg-white border border-rose-200 hover:border-rose-400 text-[11px] font-semibold text-rose-800 cursor-pointer transition"
+                        className="px-2.5 py-1 rounded-lg bg-white shadow-sm hover:shadow text-[11px] font-semibold text-rose-800 cursor-pointer transition"
                       >
                         {WAQTS.find((w) => w.id === item.waqt)?.label} ({item.date}) • Make Up
                       </button>
@@ -535,7 +613,7 @@ export default function NamazTrackerPage() {
           )}
 
           {!hadithGoalMetToday && (
-            <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 flex items-start gap-2.5">
+            <div className="p-4 rounded-2xl bg-amber-50/90 shadow-[0_4px_20px_-4px_rgba(217,119,6,0.12)] flex items-start gap-2.5">
               <ScrollText className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div>
                 <div className="text-xs font-bold text-amber-900">
@@ -553,87 +631,87 @@ export default function NamazTrackerPage() {
 
       {/* 6 Yearly Executive Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+        <div className="p-4 rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_26px_-6px_rgba(15,23,42,0.1)] transition">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>On-Time ({selectedYear})</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-bold text-slate-900 tabular-nums">
-            {loading ? '—' : yearlyStats.onTime}
+            {loading ? '—' : effectiveStats.onTime}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
             {onTimePct}% of logged Waqts
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+        <div className="p-4 rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_26px_-6px_rgba(15,23,42,0.1)] transition">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>In Jamaat</span>
             <Users className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="text-2xl font-bold text-emerald-700 tabular-nums">
-            {loading ? '—' : yearlyStats.jamaat}
+            {loading ? '—' : effectiveStats.jamaat}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
             জামাতে আদায় ({selectedYear})
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+        <div className="p-4 rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_26px_-6px_rgba(15,23,42,0.1)] transition">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Prayed Alone</span>
             <User className="w-4 h-4 text-sky-600" />
           </div>
           <div className="text-2xl font-bold text-sky-700 tabular-nums">
-            {loading ? '—' : yearlyStats.alone}
+            {loading ? '—' : effectiveStats.alone}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
             একাকী আদায় ({selectedYear})
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+        <div className="p-4 rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_26px_-6px_rgba(15,23,42,0.1)] transition">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Total Qaza</span>
             <Clock className="w-4 h-4 text-rose-600" />
           </div>
           <div className="text-2xl font-bold text-rose-600 tabular-nums">
-            {loading ? '—' : yearlyStats.qaza}
+            {loading ? '—' : effectiveStats.qaza}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            {yearlyStats.qazaMadeUp} made up • {yearlyStats.qazaPending} pending
+            {effectiveStats.qazaMadeUp} made up • {effectiveStats.qazaPending} pending
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+        <div className="p-4 rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_26px_-6px_rgba(15,23,42,0.1)] transition">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Quran ({selectedYear})</span>
             <BookOpen className="w-4 h-4 text-violet-600" />
           </div>
           <div className="text-2xl font-bold text-violet-700 tabular-nums">
-            {loading ? '—' : `${yearlyStats.quranMinutes}m`}
+            {loading ? '—' : `${effectiveStats.quranMinutes}m`}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            {((yearlyStats.quranMinutes || 0) / 60).toFixed(1)} hrs total recitation
+            {((effectiveStats.quranMinutes || 0) / 60).toFixed(1)} hrs total recitation
           </div>
         </div>
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+        <div className="p-4 rounded-2xl bg-white shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_8px_26px_-6px_rgba(15,23,42,0.1)] transition">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Hadith ({selectedYear})</span>
             <Sparkles className="w-4 h-4 text-amber-600" />
           </div>
           <div className="text-2xl font-bold text-amber-700 tabular-nums">
-            {loading ? '—' : yearlyStats.hadithTotal}
+            {loading ? '—' : effectiveStats.hadithTotal}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
-            {yearlyStats.hadithGoalDays} day(s) met 3/day goal
+            {effectiveStats.hadithGoalDays} day(s) met 3/day goal
           </div>
         </div>
       </div>
 
       {/* 5-Waqt Daily Prayer Tracker */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-5 space-y-4">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <MoonStar className="w-4 h-4 text-violet-600" />
@@ -674,10 +752,10 @@ export default function NamazTrackerPage() {
             return (
               <div
                 key={w.id}
-                className={`waqt-card p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all shadow-2xs ${gradientCls} ${
+                className={`waqt-card p-4 rounded-2xl flex flex-col justify-between space-y-3.5 transition-all ${gradientCls} ${
                   isActiveWaqt
-                    ? 'ring-2 ring-violet-500/45 shadow-md'
-                    : 'hover:shadow-sm'
+                    ? 'shadow-[0_10px_30px_-6px_rgba(109,40,217,0.22)] ring-1 ring-violet-400/40'
+                    : 'shadow-[0_4px_18px_-4px_rgba(15,23,42,0.07)] hover:shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -690,15 +768,15 @@ export default function NamazTrackerPage() {
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${meta.badge}`}
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold shrink-0 shadow-2xs ${meta.badge}`}
                   >
                     {meta.label}
                   </span>
                 </div>
 
-                {/* Premium Segmented Live Waqt Countdown */}
+                {/* Clean Segmented Live Waqt Countdown (Numbers Only, No Progress Bar) */}
                 {timing.phase === 'ended' ? (
-                  <div className="px-3 py-2.5 rounded-xl bg-white/70 border border-slate-200/80 flex items-center justify-between">
+                  <div className="px-3.5 py-3 rounded-xl bg-white/80 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-slate-500">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
                       <span>Waqt Ended</span>
@@ -709,10 +787,10 @@ export default function NamazTrackerPage() {
                   </div>
                 ) : (
                   <div
-                    className={`p-2.5 rounded-xl border space-y-2 ${
+                    className={`p-3 rounded-xl space-y-2 ${
                       timing.phase === 'active'
-                        ? 'bg-slate-950 border-violet-500/40 text-white shadow-sm'
-                        : 'bg-white/85 border-slate-200/80 text-slate-900'
+                        ? 'bg-slate-950 text-white shadow-[0_8px_22px_-6px_rgba(15,23,42,0.45)]'
+                        : 'bg-white/90 text-slate-900 shadow-[0_2px_12px_-3px_rgba(15,23,42,0.07)]'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest">
@@ -726,9 +804,6 @@ export default function NamazTrackerPage() {
                         )}
                         <span>{timing.phase === 'active' ? 'Ends In' : 'Starts In'}</span>
                       </span>
-                      {timing.phase === 'active' && (
-                        <span className="text-slate-400">{timing.progressPct}% elapsed</span>
-                      )}
                     </div>
 
                     <div className="flex items-center justify-center gap-1.5 text-center font-mono">
@@ -741,8 +816,8 @@ export default function NamazTrackerPage() {
                           <div
                             className={`flex-1 py-2.5 rounded-xl flex items-center justify-center ${
                               timing.phase === 'active'
-                                ? 'bg-white/10 border border-white/15'
-                                : 'bg-slate-50 border border-slate-200/80'
+                                ? 'bg-white/10'
+                                : 'bg-slate-50/90'
                             }`}
                           >
                             <span
@@ -771,24 +846,15 @@ export default function NamazTrackerPage() {
                         </React.Fragment>
                       ))}
                     </div>
-
-                    {timing.phase === 'active' && (
-                      <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-violet-400 to-emerald-400 transition-all duration-500"
-                          style={{ width: `${timing.progressPct}%` }}
-                        />
-                      </div>
-                    )}
                   </div>
                 )}
 
                 {/* 3 Prayer Options */}
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'jamaat', label: 'Jamaat', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
-                    { id: 'alone', label: 'Alone', activeCls: 'bg-sky-600 text-white border-sky-600' },
-                    { id: 'qaza', label: 'Qaza', activeCls: 'bg-rose-600 text-white border-rose-600' },
+                    { id: 'jamaat', label: 'Jamaat', activeCls: 'bg-emerald-600 text-white shadow-sm' },
+                    { id: 'alone', label: 'Alone', activeCls: 'bg-sky-600 text-white shadow-sm' },
+                    { id: 'qaza', label: 'Qaza', activeCls: 'bg-rose-600 text-white shadow-sm' },
                   ].map((opt) => {
                     const active = p.status === opt.id;
                     const isUpcoming = timing.phase === 'upcoming';
@@ -801,12 +867,12 @@ export default function NamazTrackerPage() {
                         onClick={() => {
                           if (!isUpcoming) handleSetWaqtStatus(w.id, opt.id);
                         }}
-                        className={`py-1.5 px-1 rounded-lg border text-[11px] font-semibold transition ${
+                        className={`py-2 px-1 rounded-xl text-[11px] font-semibold transition ${
                           isUpcoming
-                            ? 'bg-white/60 border-slate-200/80 text-slate-400 opacity-55 cursor-not-allowed'
+                            ? 'bg-white/60 text-slate-400 opacity-55 cursor-not-allowed'
                             : active
                             ? `${opt.activeCls} cursor-pointer`
-                            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer'
+                            : 'bg-white/90 text-slate-700 shadow-2xs hover:bg-white hover:shadow-sm cursor-pointer'
                         }`}
                       >
                         {opt.label}
@@ -859,7 +925,7 @@ export default function NamazTrackerPage() {
             e.preventDefault();
             persistDay(prayers, quranForm, hadithForm);
           }}
-          className="p-5 rounded-xl bg-white border border-slate-200/80 space-y-4"
+          className="p-5 sm:p-6 rounded-2xl bg-white shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -968,7 +1034,7 @@ export default function NamazTrackerPage() {
             e.preventDefault();
             persistDay(prayers, quranForm, hadithForm);
           }}
-          className="p-5 rounded-xl bg-white border border-slate-200/80 space-y-4"
+          className="p-5 sm:p-6 rounded-2xl bg-white shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -1069,13 +1135,13 @@ export default function NamazTrackerPage() {
       </div>
 
       {/* Filterable History & Qaza Ledger */}
-      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-[0_4px_24px_-4px_rgba(15,23,42,0.06)] overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <Filter className="w-3.5 h-3.5 text-slate-400 mr-1" />
             {[
               { id: 'all', label: `All Days (${logs.length})` },
-              { id: 'pending_qaza', label: `Pending Qaza (${pendingQaza.length})` },
+              { id: 'pending_qaza', label: `Pending Qaza (${effectivePendingQaza.length})` },
               { id: 'qaza_made_up', label: 'Qaza Made Up' },
               { id: 'jamaat', label: 'Jamaat' },
               { id: 'alone', label: 'Alone' },

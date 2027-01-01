@@ -124,7 +124,7 @@ export default function DigitalIbadahClock() {
   const hijriDate = getHijriDate(now);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 text-white p-5 sm:p-7 border border-slate-800/80 shadow-xl">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 text-white p-5 sm:p-7 shadow-[0_12px_36px_-8px_rgba(15,23,42,0.35)]">
       {/* Subtle Ambient Glow */}
       <div
         aria-hidden="true"
@@ -163,17 +163,17 @@ export default function DigitalIbadahClock() {
             </div>
 
             <div className="flex items-baseline gap-2">
-              <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-violet-300/90 bg-white/10 border border-white/10 px-2.5 py-1 rounded-xl">
+              <span className="text-xl sm:text-2xl lg:text-3xl font-bold text-violet-300/90 bg-white/10 px-2.5 py-1 rounded-xl shadow-sm">
                 .{ms}
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-violet-600/80 border border-violet-400/40 text-xs sm:text-sm font-bold tracking-wider text-white">
+              <span className="px-2.5 py-1 rounded-lg bg-violet-600/85 text-xs sm:text-sm font-bold tracking-wider text-white shadow-sm">
                 {ampm}
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 pt-0.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/10 font-semibold text-white">
+            <span className="px-2.5 py-0.5 rounded-full bg-white/10 font-semibold text-white">
               {dayNameEn} • {dayNameBn}
             </span>
             <span className="text-slate-400 font-mono text-[11px]">
@@ -184,7 +184,7 @@ export default function DigitalIbadahClock() {
 
         {/* Right: Tri-Calendar Date Showcase (English, Bangla, Arabic/Hijri) */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 xl:min-w-[540px]">
-          <div className="p-3.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm">
+          <div className="p-3.5 rounded-xl bg-white/[0.08] backdrop-blur-sm shadow-sm">
             <div className="text-[10px] font-mono uppercase tracking-wider text-sky-300 flex items-center gap-1.5 mb-1">
               <CalendarDays className="w-3 h-3" />
               <span>English Date</span>
@@ -195,7 +195,7 @@ export default function DigitalIbadahClock() {
             <div className="text-[11px] text-slate-300 mt-0.5">{dayNameEn}</div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm">
+          <div className="p-3.5 rounded-xl bg-white/[0.08] backdrop-blur-sm shadow-sm">
             <div className="text-[10px] font-mono uppercase tracking-wider text-emerald-300 flex items-center gap-1.5 mb-1">
               <CalendarDays className="w-3 h-3" />
               <span>বাংলা তারিখ</span>
@@ -206,7 +206,7 @@ export default function DigitalIbadahClock() {
             <div className="text-[11px] text-slate-300 mt-0.5">{dayNameBn}</div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm">
+          <div className="p-3.5 rounded-xl bg-white/[0.08] backdrop-blur-sm shadow-sm">
             <div className="text-[10px] font-mono uppercase tracking-wider text-amber-300 flex items-center gap-1.5 mb-1">
               <CalendarDays className="w-3 h-3" />
               <span>আরবি / হিজরি</span>
