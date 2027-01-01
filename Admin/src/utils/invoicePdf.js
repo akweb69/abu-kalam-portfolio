@@ -142,11 +142,12 @@ export async function generateInvoicePdf({
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8.5);
-  pdf.setTextColor(100, 116, 139);
+  pdf.setTextColor(15, 23, 42);
   pdf.text('Full-Stack Software Engineer • Web, SaaS & 3D', brandX, y + 11);
 
-  pdf.setFont('courier', 'normal');
+  pdf.setFont('courier', 'bold');
   pdf.setFontSize(8);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('abu-kalam-portfolio.vercel.app  •  Project Ledger Statement', margin, y + 21);
 
   // Header Right: Official Invoice & Status
@@ -189,17 +190,17 @@ export async function generateInvoicePdf({
   // Col 1: Billed To
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(7);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('BILLED TO', margin + 4, y + 5.5);
 
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(10);
-  pdf.setTextColor(15, 23, 42);
+  pdf.setTextColor(0, 0, 0);
   pdf.text(String(project.clientName || 'Client'), margin + 4, y + 11.5);
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8);
-  pdf.setTextColor(71, 85, 105);
+  pdf.setTextColor(15, 23, 42);
   if (project.clientContact) {
     pdf.text(String(project.clientContact), margin + 4, y + 16.2);
   }
@@ -208,7 +209,7 @@ export async function generateInvoicePdf({
   });
 
   // Dividers
-  pdf.setDrawColor(226, 232, 240);
+  pdf.setDrawColor(203, 213, 225);
   pdf.line(margin + colW, y + 4, margin + colW, y + metaH - 4);
   pdf.line(margin + colW * 2, y + 4, margin + colW * 2, y + metaH - 4);
 
@@ -216,7 +217,7 @@ export async function generateInvoicePdf({
   const c2x = margin + colW + 4;
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(7);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('TIMELINE', c2x, y + 5.5);
 
   const today = new Date().toISOString().slice(0, 10);
@@ -227,12 +228,12 @@ export async function generateInvoicePdf({
   ];
   timelineRows.forEach(([lbl, val], idx) => {
     const ry = y + 11 + idx * 5;
-    pdf.setFont('helvetica', 'normal');
+    pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(8);
-    pdf.setTextColor(148, 163, 184);
+    pdf.setTextColor(30, 41, 59);
     pdf.text(lbl, c2x, ry);
     pdf.setFont('courier', 'bold');
-    pdf.setTextColor(15, 23, 42);
+    pdf.setTextColor(0, 0, 0);
     pdf.text(String(val), c2x + 22, ry);
   });
 
@@ -240,22 +241,22 @@ export async function generateInvoicePdf({
   const c3x = margin + colW * 2 + 4;
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(7);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('ACCOUNT STATUS', c3x, y + 5.5);
 
-  pdf.setFont('helvetica', 'normal');
+  pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(8);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('Currency:', c3x, y + 11);
   pdf.setFont('courier', 'bold');
-  pdf.setTextColor(15, 23, 42);
+  pdf.setTextColor(0, 0, 0);
   pdf.text(project.currency || 'BDT', margin + contentW - 4, y + 11, { align: 'right' });
 
-  pdf.setFont('helvetica', 'normal');
-  pdf.setTextColor(148, 163, 184);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setTextColor(30, 41, 59);
   pdf.text('Settled:', c3x, y + 16);
   pdf.setFont('courier', 'bold');
-  pdf.setTextColor(4, 120, 87);
+  pdf.setTextColor(6, 95, 70);
   pdf.text(`${paidPct}%`, margin + contentW - 4, y + 16, { align: 'right' });
 
   // Progress bar
@@ -280,7 +281,7 @@ export async function generateInvoicePdf({
   // Scope & Contract Breakdown
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(8);
-  pdf.setTextColor(100, 116, 139);
+  pdf.setTextColor(15, 23, 42);
   pdf.text('SCOPE & CONTRACT BREAKDOWN', margin, y);
   y += 3;
 
@@ -302,34 +303,34 @@ export async function generateInvoicePdf({
   const row1H = Math.max(12, 9 + reqHeight);
 
   pdf.setFillColor(255, 255, 255);
-  pdf.setDrawColor(226, 232, 240);
+  pdf.setDrawColor(203, 213, 225);
   pdf.rect(margin, y, contentW, row1H, 'FD');
 
-  pdf.setFont('courier', 'normal');
+  pdf.setFont('courier', 'bold');
   pdf.setFontSize(8);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('01', margin + 3.5, y + 5.5);
 
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(9);
-  pdf.setTextColor(15, 23, 42);
+  pdf.setTextColor(0, 0, 0);
   pdf.text(mainTitle, margin + 14, y + 5.5);
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(7.8);
-  pdf.setTextColor(71, 85, 105);
+  pdf.setTextColor(15, 23, 42);
   reqs.forEach((r, idx) => {
     pdf.text(`• ${r.text}`, margin + 15, y + 10.5 + idx * 4.5, { maxWidth: 102 });
   });
 
-  pdf.setFont('courier', 'normal');
+  pdf.setFont('courier', 'bold');
   pdf.setFontSize(8);
-  pdf.setTextColor(100, 116, 139);
+  pdf.setTextColor(15, 23, 42);
   pdf.text(project.startDate || '—', margin + 122, y + 5.5);
 
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(8.5);
-  pdf.setTextColor(15, 23, 42);
+  pdf.setTextColor(0, 0, 0);
   pdf.text(
     fmtMoneyPdf(addedBudget > 0 ? initialBudget : total, project.currency),
     pageW - margin - 3.5,
@@ -344,27 +345,27 @@ export async function generateInvoicePdf({
     const reasonLines = pdf.splitTextToSize(String(b.reason || ''), 102);
     const rh = Math.max(11, 7 + reasonLines.length * 4);
     pdf.setFillColor(245, 243, 255);
-    pdf.setDrawColor(226, 232, 240);
+    pdf.setDrawColor(203, 213, 225);
     pdf.rect(margin, y, contentW, rh, 'FD');
 
     pdf.setFont('courier', 'bold');
     pdf.setFontSize(8);
-    pdf.setTextColor(109, 40, 217);
+    pdf.setTextColor(91, 33, 182);
     pdf.text(String(idx + 2).padStart(2, '0'), margin + 3.5, y + 5);
 
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(8.5);
-    pdf.setTextColor(15, 23, 42);
+    pdf.setTextColor(0, 0, 0);
     pdf.text(reasonLines, margin + 14, y + 5);
 
-    pdf.setFont('courier', 'normal');
+    pdf.setFont('courier', 'bold');
     pdf.setFontSize(7.5);
-    pdf.setTextColor(100, 116, 139);
+    pdf.setTextColor(15, 23, 42);
     pdf.text(String(b.date || '—'), margin + 122, y + 5);
 
     pdf.setFont('courier', 'bold');
     pdf.setFontSize(8.5);
-    pdf.setTextColor(109, 40, 217);
+    pdf.setTextColor(91, 33, 182);
     pdf.text(`+${fmtMoneyPdf(b.amount, project.currency)}`, pageW - margin - 3.5, y + 5, {
       align: 'right',
     });
@@ -379,16 +380,16 @@ export async function generateInvoicePdf({
     ensureSpace(22);
     pdf.setFont('courier', 'bold');
     pdf.setFontSize(8);
-    pdf.setTextColor(100, 116, 139);
+    pdf.setTextColor(15, 23, 42);
     pdf.text(`PAYMENT HISTORY (${payments.length})`, margin, y);
     y += 3;
 
-    pdf.setFillColor(248, 250, 252);
-    pdf.setDrawColor(226, 232, 240);
+    pdf.setFillColor(241, 245, 249);
+    pdf.setDrawColor(203, 213, 225);
     pdf.rect(margin, y, contentW, 7.5, 'FD');
     pdf.setFont('courier', 'bold');
     pdf.setFontSize(7.2);
-    pdf.setTextColor(100, 116, 139);
+    pdf.setTextColor(15, 23, 42);
     pdf.text('DATE & TIME', margin + 3.5, y + 4.9);
     pdf.text('INSTALLMENT', margin + 40, y + 4.9);
     pdf.text('METHOD', margin + 84, y + 4.9);
@@ -400,17 +401,17 @@ export async function generateInvoicePdf({
       ensureSpace(10);
       const rh = 8.5;
       pdf.setFillColor(255, 255, 255);
-      pdf.setDrawColor(226, 232, 240);
+      pdf.setDrawColor(203, 213, 225);
       pdf.rect(margin, y, contentW, rh, 'FD');
 
-      pdf.setFont('courier', 'normal');
+      pdf.setFont('courier', 'bold');
       pdf.setFontSize(7.5);
-      pdf.setTextColor(71, 85, 105);
+      pdf.setTextColor(15, 23, 42);
       pdf.text(`${p.date || ''}${p.time ? ` ${p.time}` : ''}`, margin + 3.5, y + 5.3);
 
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(8);
-      pdf.setTextColor(15, 23, 42);
+      pdf.setTextColor(0, 0, 0);
       pdf.text(String(p.title || 'Installment'), margin + 40, y + 5.3, { maxWidth: 41 });
 
       // Method with logo
@@ -444,19 +445,19 @@ export async function generateInvoicePdf({
       }
       pdf.setFont('helvetica', 'bold');
       pdf.setFontSize(7.5);
-      pdf.setTextColor(51, 65, 85);
+      pdf.setTextColor(0, 0, 0);
       pdf.text(methodLabel, textOffsetX, y + 5.3, { maxWidth: 34 - iconW });
 
       pdf.setFont('courier', 'normal');
       pdf.setFontSize(7.2);
-      pdf.setTextColor(100, 116, 139);
+      pdf.setTextColor(15, 23, 42);
       pdf.text(String(p.paymentNumber || p.note || '—'), margin + 122, y + 5.3, {
         maxWidth: 35,
       });
 
       pdf.setFont('courier', 'bold');
       pdf.setFontSize(8);
-      pdf.setTextColor(4, 120, 87);
+      pdf.setTextColor(6, 95, 70);
       pdf.text(fmtMoneyPdf(p.amount, project.currency), pageW - margin - 3.5, y + 5.3, {
         align: 'right',
       });
@@ -483,12 +484,12 @@ export async function generateInvoicePdf({
 
   pdf.setFont('courier', 'bold');
   pdf.setFontSize(6.8);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('PAYMENT INSTRUCTIONS & NOTES', margin + 4, y + 5);
 
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(7.8);
-  pdf.setTextColor(71, 85, 105);
+  pdf.setTextColor(15, 23, 42);
   pdf.text(noteLines, margin + 4, y + 9.5);
 
   // Signature block below notes
@@ -496,25 +497,25 @@ export async function generateInvoicePdf({
   if (sigImg) {
     pdf.addImage(sigImg, 'PNG', margin, sigY, 44, 12.5);
   }
-  pdf.setDrawColor(203, 213, 225);
+  pdf.setDrawColor(148, 163, 184);
   pdf.line(margin, sigY + 13.5, margin + 48, sigY + 13.5);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(8.5);
-  pdf.setTextColor(15, 23, 42);
+  pdf.setTextColor(0, 0, 0);
   pdf.text('Abu Kalam', margin, sigY + 18);
-  pdf.setFont('helvetica', 'normal');
+  pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(7.5);
-  pdf.setTextColor(148, 163, 184);
+  pdf.setTextColor(30, 41, 59);
   pdf.text('Authorized Signatory', margin, sigY + 22);
 
   // Totals Card (Right)
   const summaryRows = [];
   if (addedBudget > 0) {
-    summaryRows.push(['Initial Budget', fmtMoneyPdf(initialBudget, project.currency), [71, 85, 105]]);
-    summaryRows.push(['Additional Budget', `+ ${fmtMoneyPdf(addedBudget, project.currency)}`, [109, 40, 217]]);
+    summaryRows.push(['Initial Budget', fmtMoneyPdf(initialBudget, project.currency), [15, 23, 42]]);
+    summaryRows.push(['Additional Budget', `+ ${fmtMoneyPdf(addedBudget, project.currency)}`, [91, 33, 182]]);
   }
-  summaryRows.push(['Contract Total', fmtMoneyPdf(total, project.currency), [15, 23, 42]]);
-  summaryRows.push(['Total Paid', `- ${fmtMoneyPdf(paid, project.currency)}`, [4, 120, 87]]);
+  summaryRows.push(['Contract Total', fmtMoneyPdf(total, project.currency), [0, 0, 0]]);
+  summaryRows.push(['Total Paid', `- ${fmtMoneyPdf(paid, project.currency)}`, [6, 95, 70]]);
 
   const topCardH = 6 + summaryRows.length * 6;
   pdf.setFillColor(248, 250, 252);
