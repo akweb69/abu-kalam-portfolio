@@ -167,9 +167,6 @@ export default function DigitalIbadahClock() {
             <span className="px-2.5 py-0.5 rounded-full bg-white/10 font-semibold text-white">
               {dayNameEn} • {dayNameBn}
             </span>
-            <span className="text-slate-400 font-mono text-[11px]">
-              HH : MM : SS
-            </span>
           </div>
         </div>
 
