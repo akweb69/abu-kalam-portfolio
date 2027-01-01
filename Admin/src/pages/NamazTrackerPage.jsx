@@ -72,6 +72,15 @@ function parseDateTimeMs(dateStr, hhmm, addDays = 0) {
   return new Date(y, mo - 1, d + addDays, hh, mm, 0, 0).getTime();
 }
 
+function splitCountdown(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  return {
+    h: String(Math.floor(totalSec / 3600)).padStart(2, '0'),
+    m: String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0'),
+    s: String(totalSec % 60).padStart(2, '0'),
+  };
+}
+
 function getWaqtTimingInfo(waqtId, dateStr, timings, nowMs) {
   const t = timings || FALLBACK_TIMINGS;
   let startStr = t.Fajr;
@@ -104,22 +113,27 @@ function getWaqtTimingInfo(waqtId, dateStr, timings, nowMs) {
       phase: 'upcoming',
       startLabel: fmt12Hour(startStr),
       endLabel: fmt12Hour(endStr),
-      countdownText: `Starts in ${fmtCountdown(startMs - nowMs)}`,
+      parts: splitCountdown(startMs - nowMs),
+      progressPct: 0,
     };
   }
   if (nowMs < endMs) {
+    const span = Math.max(1, endMs - startMs);
+    const elapsed = Math.max(0, nowMs - startMs);
     return {
       phase: 'active',
       startLabel: fmt12Hour(startStr),
       endLabel: fmt12Hour(endStr),
-      countdownText: `Ends in ${fmtCountdown(endMs - nowMs)}`,
+      parts: splitCountdown(endMs - nowMs),
+      progressPct: Math.min(100, Math.round((elapsed / span) * 100)),
     };
   }
   return {
     phase: 'ended',
     startLabel: fmt12Hour(startStr),
     endLabel: fmt12Hour(endStr),
-    countdownText: 'Waqt Ended',
+    parts: { h: '00', m: '00', s: '00' },
+    progressPct: 100,
   };
 }
 
@@ -647,21 +661,87 @@ export default function NamazTrackerPage() {
                   </span>
                 </div>
 
-                {/* Live Waqt Countdown */}
-                <div
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold flex items-center justify-between ${
-                    timing.phase === 'active'
-                      ? 'bg-violet-600 text-white'
-                      : timing.phase === 'upcoming'
-                      ? 'bg-white border border-slate-200 text-slate-700'
-                      : 'bg-slate-100 text-slate-500'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    <span>{timing.countdownText}</span>
-                  </span>
-                </div>
+                {/* Premium Segmented Live Waqt Countdown */}
+                {timing.phase === 'ended' ? (
+                  <div className="px-3 py-2.5 rounded-xl bg-white/70 border border-slate-200/80 flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-slate-500">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      <span>Waqt Ended</span>
+                    </span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                      Closed
+                    </span>
+                  </div>
+                ) : (
+                  <div
+                    className={`p-2.5 rounded-xl border space-y-2 ${
+                      timing.phase === 'active'
+                        ? 'bg-slate-950 border-violet-500/40 text-white shadow-sm'
+                        : 'bg-white/85 border-slate-200/80 text-slate-900'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[9px] font-mono uppercase tracking-widest">
+                      <span
+                        className={`inline-flex items-center gap-1.5 font-semibold ${
+                          timing.phase === 'active' ? 'text-violet-300' : 'text-slate-500'
+                        }`}
+                      >
+                        {timing.phase === 'active' && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        )}
+                        <span>{timing.phase === 'active' ? 'Ends In' : 'Starts In'}</span>
+                      </span>
+                      {timing.phase === 'active' && (
+                        <span className="text-slate-400">{timing.progressPct}% elapsed</span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-1.5 text-center font-mono">
+                      {[
+                        ['HR', timing.parts.h],
+                        ['MIN', timing.parts.m],
+                        ['SEC', timing.parts.s],
+                      ].map(([unit, val]) => (
+                        <div
+                          key={unit}
+                          className={`py-1.5 rounded-lg ${
+                            timing.phase === 'active'
+                              ? 'bg-white/10 border border-white/10'
+                              : 'bg-slate-50 border border-slate-200/70'
+                          }`}
+                        >
+                          <div
+                            className={`text-sm font-black tabular-nums leading-none ${
+                              timing.phase === 'active'
+                                ? unit === 'SEC'
+                                  ? 'text-emerald-300'
+                                  : 'text-white'
+                                : 'text-slate-900'
+                            }`}
+                          >
+                            {val}
+                          </div>
+                          <div
+                            className={`text-[8px] tracking-wider mt-0.5 ${
+                              timing.phase === 'active' ? 'text-slate-400' : 'text-slate-400'
+                            }`}
+                          >
+                            {unit}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {timing.phase === 'active' && (
+                      <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-violet-400 to-emerald-400 transition-all duration-500"
+                          style={{ width: `${timing.progressPct}%` }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* 3 Prayer Options */}
                 <div className="grid grid-cols-3 gap-1.5">
