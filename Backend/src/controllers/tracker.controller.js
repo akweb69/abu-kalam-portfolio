@@ -410,6 +410,75 @@ export async function deleteBudgetAddition(req, res) {
   }
 }
 
+// ADD a project expense entry
+export async function addExpense(req, res) {
+  try {
+    const { id } = req.params;
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID' });
+    }
+
+    const amount = Number(req.body.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      return res.status(400).json({ success: false, message: 'Valid expense amount is required' });
+    }
+
+    const title = req.body.title?.trim();
+    if (!title) {
+      return res.status(400).json({ success: false, message: 'Expense reason/title is required' });
+    }
+
+    const entry = {
+      id: new ObjectId().toString(),
+      title,
+      amount,
+      date: req.body.date || new Date().toISOString().slice(0, 10),
+      category: req.body.category?.trim() || 'Other',
+      note: req.body.note?.trim() || '',
+    };
+
+    const db = await getOrConnectDB();
+    const result = await db.collection(COLLECTION).findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      { $push: { expenses: entry }, $set: { updatedAt: new Date() } },
+      { returnDocument: 'after' }
+    );
+
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+}
+
+// DELETE a project expense entry
+export async function deleteExpense(req, res) {
+  try {
+    const { id, expenseId } = req.params;
+    if (!ObjectId.isValid(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid project ID' });
+    }
+
+    const db = await getOrConnectDB();
+    const result = await db.collection(COLLECTION).findOneAndUpdate(
+      { _id: new ObjectId(id) },
+      { $pull: { expenses: { id: expenseId } }, $set: { updatedAt: new Date() } },
+      { returnDocument: 'after' }
+    );
+
+    if (!result) {
+      return res.status(404).json({ success: false, message: 'Project not found' });
+    }
+
+    res.json({ success: true, data: result });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+}
+
 // DELETE tracked project
 export async function deleteTrackedProject(req, res) {
   try {

@@ -10,6 +10,8 @@ import {
   deleteWorkUpdate,
   addBudgetAddition,
   deleteBudgetAddition,
+  addExpense,
+  deleteExpense,
   deleteTrackedProject,
 } from '../controllers/tracker.controller.js';
 
@@ -25,6 +27,8 @@ router.post('/:id/updates', addWorkUpdate);
 router.delete('/:id/updates/:updateId', deleteWorkUpdate);
 router.post('/:id/budget', addBudgetAddition);
 router.delete('/:id/budget/:additionId', deleteBudgetAddition);
+router.post('/:id/expenses', addExpense);
+router.delete('/:id/expenses/:expenseId', deleteExpense);
 router.delete('/:id', deleteTrackedProject);
 
 export default router;
