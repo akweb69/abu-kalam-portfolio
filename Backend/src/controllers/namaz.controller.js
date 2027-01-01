@@ -2,13 +2,13 @@ import { getOrConnectDB } from '../config/db.js';
 
 const COLLECTION = 'namaz_logs';
 const WAQTS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-const VALID_STATUSES = ['unlogged', 'jamaat', 'alone', 'qaza'];
+const VALID_STATUSES = ['jamaat', 'alone', 'qaza'];
 
 function normalizeDayPrayers(raw = {}) {
   const result = {};
   for (const w of WAQTS) {
     const item = raw[w] || {};
-    const status = VALID_STATUSES.includes(item.status) ? item.status : 'unlogged';
+    const status = VALID_STATUSES.includes(item.status) ? item.status : 'qaza';
     result[w] = {
       status,
       qazaMadeUp: status === 'qaza' ? Boolean(item.qazaMadeUp) : false,
@@ -62,22 +62,22 @@ export async function getNamazLogs(req, res) {
       }
 
       for (const w of WAQTS) {
-        const p = prayers[w];
-        if (!p) continue;
+        const p = prayers[w] || { status: 'qaza', qazaMadeUp: false };
+        const effectiveStatus = VALID_STATUSES.includes(p.status) ? p.status : 'qaza';
         if (inYear) {
-          if (p.status === 'jamaat') {
+          if (effectiveStatus === 'jamaat') {
             yearlyStats.jamaat += 1;
             yearlyStats.onTime += 1;
-          } else if (p.status === 'alone') {
+          } else if (effectiveStatus === 'alone') {
             yearlyStats.alone += 1;
             yearlyStats.onTime += 1;
-          } else if (p.status === 'qaza') {
+          } else if (effectiveStatus === 'qaza') {
             yearlyStats.qaza += 1;
             if (p.qazaMadeUp) yearlyStats.qazaMadeUp += 1;
             else yearlyStats.qazaPending += 1;
           }
         }
-        if (p.status === 'qaza' && !p.qazaMadeUp) {
+        if (effectiveStatus === 'qaza' && !p.qazaMadeUp) {
           pendingQaza.push({
             date: log.date,
             waqt: w,

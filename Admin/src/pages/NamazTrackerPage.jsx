@@ -28,18 +28,18 @@ const WAQTS = [
 ];
 
 const STATUS_META = {
-  unlogged: { label: 'Not Logged', badge: 'bg-slate-100 text-slate-600 border-slate-200' },
+  unlogged: { label: 'Qaza', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
   jamaat: { label: 'Jamaat', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   alone: { label: 'Alone', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
   qaza: { label: 'Qaza', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
 const EMPTY_PRAYERS = () => ({
-  fajr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  dhuhr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  asr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  maghrib: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  isha: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  fajr: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  dhuhr: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  asr: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  maghrib: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  isha: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
 });
 
 export default function NamazTrackerPage() {
@@ -455,8 +455,12 @@ export default function NamazTrackerPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {WAQTS.map((w) => {
-            const p = prayers[w.id] || { status: 'unlogged' };
-            const meta = STATUS_META[p.status] || STATUS_META.unlogged;
+            const rawP = prayers[w.id] || { status: 'qaza' };
+            const p = {
+              ...rawP,
+              status: ['jamaat', 'alone', 'qaza'].includes(rawP.status) ? rawP.status : 'qaza',
+            };
+            const meta = STATUS_META[p.status] || STATUS_META.qaza;
             return (
               <div
                 key={w.id}
@@ -824,8 +828,14 @@ export default function NamazTrackerPage() {
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap gap-1.5">
                         {WAQTS.map((w) => {
-                          const p = log.prayers?.[w.id] || { status: 'unlogged' };
-                          const meta = STATUS_META[p.status] || STATUS_META.unlogged;
+                          const rawP = log.prayers?.[w.id] || { status: 'qaza' };
+                          const p = {
+                            ...rawP,
+                            status: ['jamaat', 'alone', 'qaza'].includes(rawP.status)
+                              ? rawP.status
+                              : 'qaza',
+                          };
+                          const meta = STATUS_META[p.status] || STATUS_META.qaza;
                           return (
                             <span
                               key={w.id}
