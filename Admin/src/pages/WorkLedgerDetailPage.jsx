@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -9,6 +10,9 @@ import {
   Wallet,
   Clock,
   CheckCircle2,
+  FileText,
+  Printer,
+  X,
 } from 'lucide-react';
 
 const STATUS_OPTIONS = ['Pending', 'In Progress', 'Review', 'Completed', 'On Hold'];
@@ -83,6 +87,10 @@ export default function WorkLedgerDetailPage() {
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'payments' | 'updates'
+  const [showInvoice, setShowInvoice] = useState(false);
+  const [invoiceNote, setInvoiceNote] = useState(
+    'Thank you for your business! Please settle any remaining balance via bKash, Nagad, or Bank Transfer.'
+  );
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [newReqText, setNewReqText] = useState('');
@@ -303,6 +311,15 @@ export default function WorkLedgerDetailPage() {
         </div>
 
         <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setShowInvoice(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Generate Invoice</span>
+          </button>
+
           <select
             value={project.status || 'In Progress'}
             onChange={(e) => handleUpdate({ status: e.target.value })}
@@ -841,6 +858,235 @@ export default function WorkLedgerDetailPage() {
           </div>
         </div>
       )}
+      {/* =====================================================================
+          PRINTABLE / PDF INVOICE MODAL (Portaled to document.body)
+      ===================================================================== */}
+      {showInvoice &&
+        createPortal(
+          <div
+            onClick={() => setShowInvoice(false)}
+            className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-6 bg-slate-950/60 backdrop-blur-sm overflow-y-auto"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden"
+            >
+              {/* Modal Controls (Hidden when printing) */}
+              <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4 shrink-0 bg-slate-50">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-violet-600" />
+                  <span className="text-sm font-bold text-slate-900">
+                    Invoice Preview
+                  </span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    <span>Print / Save PDF</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowInvoice(false)}
+                    className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200/60 cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Printable A4 Invoice Sheet */}
+              <div className="p-6 sm:p-10 overflow-y-auto flex-1 bg-white">
+                <div id="printable-invoice" className="space-y-8 text-slate-900">
+                  {/* Invoice Top Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-6 border-b border-slate-200">
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-lg bg-violet-600 flex items-center justify-center text-white font-bold text-sm">
+                          AK
+                        </div>
+                        <div>
+                          <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
+                            Abu Kalam
+                          </h2>
+                          <p className="text-xs text-slate-500">
+                            Full-Stack Software Engineer • Web, SaaS &amp; 3D
+                          </p>
+                        </div>
+                      </div>
+                      <p className="mt-3 text-xs text-slate-500 font-mono">
+                        abu-kalam-portfolio.vercel.app
+                      </p>
+                    </div>
+
+                    <div className="sm:text-right">
+                      <div className="text-2xl font-extrabold tracking-tight text-slate-900">
+                        INVOICE
+                      </div>
+                      <div className="mt-1 font-mono text-xs text-slate-500">
+                        INV-{project._id.slice(-6).toUpperCase()}
+                      </div>
+                      <div className="mt-2 inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider border border-slate-200 bg-slate-50 text-slate-800">
+                        {due === 0 ? 'PAID IN FULL' : paid > 0 ? 'PARTIAL PAID' : 'UNPAID'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Billed To & Project Meta */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs">
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                      <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px] mb-1.5">
+                        Billed To
+                      </div>
+                      <div className="text-sm font-bold text-slate-900">
+                        {project.clientName}
+                      </div>
+                      {project.clientContact && (
+                        <div className="text-slate-600 mt-0.5">
+                          {project.clientContact}
+                        </div>
+                      )}
+                      <div className="text-slate-600 mt-1">
+                        Project: <span className="font-semibold text-slate-900">{project.projectName}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 sm:text-right space-y-1">
+                      <div className="font-mono uppercase tracking-wider text-slate-400 text-[10px] mb-1.5">
+                        Invoice Details
+                      </div>
+                      <div className="text-slate-600">
+                        Issue Date:{' '}
+                        <span className="font-mono font-semibold text-slate-900">
+                          {new Date().toISOString().slice(0, 10)}
+                        </span>
+                      </div>
+                      <div className="text-slate-600">
+                        Start Date:{' '}
+                        <span className="font-mono font-semibold text-slate-900">
+                          {project.startDate || '—'}
+                        </span>
+                      </div>
+                      <div className="text-slate-600">
+                        Deadline:{' '}
+                        <span className="font-mono font-semibold text-slate-900">
+                          {project.deadline || 'Upon Delivery'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Scope & Contract Table */}
+                  <div>
+                    <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">
+                      Project Scope &amp; Contract Summary
+                    </h4>
+                    <table className="w-full text-left border-collapse text-xs border border-slate-200 rounded-lg overflow-hidden">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+                        <tr>
+                          <th className="px-4 py-2.5">Description</th>
+                          <th className="px-4 py-2.5 text-right">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        <tr>
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-slate-900">
+                              {project.projectName}
+                            </div>
+                            {(project.requirements || []).length > 0 && (
+                              <ul className="mt-1.5 space-y-0.5 text-slate-500 list-disc list-inside">
+                                {project.requirements.map((r) => (
+                                  <li key={r.id}>{r.text}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono font-bold text-slate-900 align-top">
+                            {fmtMoney(total, project.currency)}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Recorded Payments Table */}
+                  {(project.payments || []).length > 0 && (
+                    <div>
+                      <h4 className="text-[11px] font-mono uppercase tracking-wider text-slate-500 mb-2.5">
+                        Recorded Payments
+                      </h4>
+                      <table className="w-full text-left border-collapse text-xs border border-slate-200">
+                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase font-semibold">
+                          <tr>
+                            <th className="px-4 py-2">Date</th>
+                            <th className="px-4 py-2">Title / Method</th>
+                            <th className="px-4 py-2 text-right">Paid</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {project.payments.map((p) => (
+                            <tr key={p.id}>
+                              <td className="px-4 py-2 font-mono text-slate-600">
+                                {p.date}
+                                {p.time ? ` ${p.time}` : ''}
+                              </td>
+                              <td className="px-4 py-2 text-slate-800">
+                                {p.title || 'Payment'} ({p.method}
+                                {p.paymentNumber ? ` • ${p.paymentNumber}` : ''})
+                              </td>
+                              <td className="px-4 py-2 text-right font-mono font-semibold text-emerald-700">
+                                {fmtMoney(p.amount, project.currency)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {/* Totals Summary */}
+                  <div className="flex justify-end">
+                    <div className="w-full sm:w-72 space-y-2 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                      <div className="flex justify-between text-slate-600">
+                        <span>Contract Total</span>
+                        <span className="font-mono font-semibold text-slate-900">
+                          {fmtMoney(total, project.currency)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between text-emerald-700">
+                        <span>Total Paid</span>
+                        <span className="font-mono font-semibold">
+                          - {fmtMoney(paid, project.currency)}
+                        </span>
+                      </div>
+                      <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-extrabold text-slate-900">
+                        <span>Balance Due</span>
+                        <span className="font-mono">
+                          {fmtMoney(due, project.currency)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Invoice Note */}
+                  <div className="pt-4 border-t border-slate-200 text-xs text-slate-500">
+                    <input
+                      type="text"
+                      value={invoiceNote}
+                      onChange={(e) => setInvoiceNote(e.target.value)}
+                      className="w-full bg-transparent text-xs text-slate-600 focus:outline-none print:border-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
