@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import {
   ArrowLeft,
   Calendar,
@@ -11,7 +13,7 @@ import {
   Clock,
   CheckCircle2,
   FileText,
-  Printer,
+  Download,
   X,
   Pencil,
   Globe,
@@ -216,6 +218,7 @@ export default function WorkLedgerDetailPage() {
   const [showCpanelPass, setShowCpanelPass] = useState(false);
   const [hostingSaved, setHostingSaved] = useState(false);
   const [copiedKey, setCopiedKey] = useState('');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   useEffect(() => {
     async function loadOne() {
@@ -454,6 +457,49 @@ export default function WorkLedgerDetailPage() {
     await handleUpdate({ hostingDetails: hostingForm });
     setHostingSaved(true);
     setTimeout(() => setHostingSaved(false), 2200);
+  };
+
+  const handleDownloadPdf = async () => {
+    const el = document.getElementById('printable-invoice');
+    if (!el || downloadingPdf) return;
+    try {
+      setDownloadingPdf(true);
+      const canvas = await html2canvas(el, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const margin = 8;
+      const imgWidth = pageWidth - margin * 2;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = margin;
+
+      pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight - margin * 2;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight + margin;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight - margin * 2;
+      }
+
+      const safeName = (project.projectName || 'Invoice')
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '');
+      pdf.save(`INV-${project._id.slice(-6).toUpperCase()}-${safeName}.pdf`);
+    } catch (err) {
+      console.error('PDF generation failed:', err);
+      alert('Failed to generate PDF');
+    } finally {
+      setDownloadingPdf(false);
+    }
   };
 
   if (loading) {
@@ -1679,11 +1725,12 @@ export default function WorkLedgerDetailPage() {
                 <div className="flex items-center gap-2.5">
                   <button
                     type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition cursor-pointer"
+                    onClick={handleDownloadPdf}
+                    disabled={downloadingPdf}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-700 disabled:opacity-60 text-white text-xs font-semibold transition cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>Print / Save PDF</span>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{downloadingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
                   </button>
                   <button
                     type="button"
