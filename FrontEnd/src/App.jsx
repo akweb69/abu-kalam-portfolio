@@ -13,6 +13,7 @@ import Projects from './components/Projects';
 import Services from './components/Services';
 import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
+import CelebrationCursor from './components/CelebrationCursor';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -47,6 +48,9 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#06050c] text-slate-100 bg-film-grain selection:bg-purple-500 selection:text-white antialiased overflow-x-clip">
+      {/* Global Celebration Confetti Cursor Trail & Click Burst */}
+      <CelebrationCursor />
+
       {/* Full-Screen 3D GSAP Intro Sequence (~6.5s, auto-transitions to Hero) */}
       {showIntro && <IntroSplash onComplete={() => setShowIntro(false)} />}
 
