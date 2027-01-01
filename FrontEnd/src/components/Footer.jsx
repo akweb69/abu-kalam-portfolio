@@ -31,6 +31,12 @@ export default function Footer() {
   const [status, setStatus] = useState({ loading: false, success: null, message: '' });
   const successRef = useRef(null);
 
+  useEffect(() => {
+    const onOpenModal = () => setContactOpen(true);
+    window.addEventListener('open-contact-modal', onOpenModal);
+    return () => window.removeEventListener('open-contact-modal', onOpenModal);
+  }, []);
+
   // Subtle 3D Hover Tilt on CTA button
   const handleButtonTilt = (e, el) => {
     const rect = el.getBoundingClientRect();
@@ -154,7 +160,7 @@ export default function Footer() {
 
   return (
     <footer
-      id="footer"
+      id="contact"
       className="relative pt-32 sm:pt-44 pb-14 overflow-hidden bg-[#040309] border-t border-white/[0.06]"
     >
       {/* Atmospheric Glowing Aurora & Floating Bioluminescent Spores */}

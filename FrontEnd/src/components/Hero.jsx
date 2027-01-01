@@ -305,7 +305,7 @@ export default function Hero() {
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
-                document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+                window.dispatchEvent(new CustomEvent('open-contact-modal'));
               }}
               className="group inline-flex items-center gap-4 pl-7 pr-2.5 py-2.5 rounded-full bg-gradient-to-r from-purple-600/85 via-fuchsia-600/80 to-indigo-600/85 hover:from-purple-500 hover:to-pink-500 border border-purple-300/40 backdrop-blur-xl text-white text-xs sm:text-sm font-medium tracking-[0.16em] uppercase transition-all duration-300 shadow-[0_0_45px_rgba(168,85,247,0.35)] hover:shadow-[0_0_65px_rgba(232,121,249,0.55)] will-change-transform"
             >
