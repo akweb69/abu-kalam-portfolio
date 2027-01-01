@@ -1198,19 +1198,36 @@ export default function WorkLedgerDetailPage() {
               <div className="p-4 sm:p-8 overflow-y-auto flex-1 bg-slate-100/70">
                 <div
                   id="printable-invoice"
-                  className="mx-auto max-w-[820px] bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden text-slate-900"
+                  className="relative mx-auto max-w-[820px] bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden text-slate-900"
                 >
-                  {/* Top Editorial Accent Bar */}
-                  <div className="h-1.5 w-full bg-gradient-to-r from-slate-950 via-violet-700 to-indigo-600" />
+                  {/* Subtle Executive Watermark Layer */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden"
+                  >
+                    <div className="-rotate-[28deg] flex flex-col items-center justify-center opacity-[0.045]">
+                      <div className="text-6xl sm:text-7xl font-black tracking-[0.22em] uppercase text-slate-950 whitespace-nowrap">
+                        ABU KALAM
+                      </div>
+                      <div className="mt-2 text-xs sm:text-sm font-mono tracking-[0.45em] uppercase text-violet-900 whitespace-nowrap">
+                        OFFICIAL LEDGER INVOICE • {due === 0 ? 'PAID' : 'VERIFIED'}
+                      </div>
+                    </div>
+                  </div>
 
-                  <div className="p-6 sm:p-10 space-y-8">
+                  {/* Top Editorial Accent Bar */}
+                  <div className="relative z-10 h-1.5 w-full bg-gradient-to-r from-slate-950 via-violet-700 to-indigo-600" />
+
+                  <div className="relative z-10 p-6 sm:p-10 space-y-8">
                     {/* Invoice Top Header */}
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 pb-7 border-b border-slate-200">
                       <div>
                         <div className="flex items-center gap-3.5">
-                          <div className="w-11 h-11 rounded-xl bg-slate-950 flex items-center justify-center text-white font-extrabold text-sm tracking-wider shadow-sm ring-1 ring-violet-500/30">
-                            AK
-                          </div>
+                          <img
+                            src="/profile-avatar.png"
+                            alt="Abu Kalam"
+                            className="w-14 h-14 rounded-xl object-cover object-top bg-slate-950 ring-2 ring-violet-500/30 shadow-sm shrink-0"
+                          />
                           <div>
                             <h2 className="text-xl font-extrabold text-slate-950 tracking-tight">
                               Abu Kalam
