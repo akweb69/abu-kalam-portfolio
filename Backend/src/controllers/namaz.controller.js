@@ -2,13 +2,13 @@ import { getOrConnectDB } from '../config/db.js';
 
 const COLLECTION = 'namaz_logs';
 const WAQTS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-const VALID_STATUSES = ['jamaat', 'alone', 'qaza'];
+const VALID_STATUSES = ['unlogged', 'jamaat', 'alone', 'qaza'];
 
 function normalizeDayPrayers(raw = {}) {
   const result = {};
   for (const w of WAQTS) {
     const item = raw[w] || {};
-    const status = VALID_STATUSES.includes(item.status) ? item.status : 'qaza';
+    const status = VALID_STATUSES.includes(item.status) ? item.status : 'unlogged';
     result[w] = {
       status,
       qazaMadeUp: status === 'qaza' ? Boolean(item.qazaMadeUp) : false,
@@ -49,8 +49,11 @@ export async function getNamazLogs(req, res) {
 
     const pendingQaza = [];
 
+    const todayIso = new Date().toISOString().slice(0, 10);
+
     for (const log of logs) {
       const inYear = String(log.date || '').startsWith(`${year}-`);
+      const isPastDay = String(log.date || '') < todayIso;
       const prayers = log.prayers || {};
 
       if (inYear) {
@@ -62,8 +65,10 @@ export async function getNamazLogs(req, res) {
       }
 
       for (const w of WAQTS) {
-        const p = prayers[w] || { status: 'qaza', qazaMadeUp: false };
-        const effectiveStatus = VALID_STATUSES.includes(p.status) ? p.status : 'qaza';
+        const p = prayers[w] || { status: isPastDay ? 'qaza' : 'unlogged', qazaMadeUp: false };
+        const rawStatus = VALID_STATUSES.includes(p.status) ? p.status : 'unlogged';
+        const effectiveStatus =
+          rawStatus === 'unlogged' && isPastDay ? 'qaza' : rawStatus;
         if (inYear) {
           if (effectiveStatus === 'jamaat') {
             yearlyStats.jamaat += 1;

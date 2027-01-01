@@ -28,18 +28,106 @@ const WAQTS = [
 ];
 
 const STATUS_META = {
-  unlogged: { label: 'Qaza', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
+  unlogged: { label: 'Upcoming', badge: 'bg-slate-100 text-slate-600 border-slate-200' },
+  active: { label: 'Active Now', badge: 'bg-violet-50 text-violet-700 border-violet-300' },
   jamaat: { label: 'Jamaat', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   alone: { label: 'Alone', badge: 'bg-sky-50 text-sky-700 border-sky-200' },
   qaza: { label: 'Qaza', badge: 'bg-rose-50 text-rose-700 border-rose-200' },
 };
 
+const FALLBACK_TIMINGS = {
+  Fajr: '05:18',
+  Sunrise: '06:40',
+  Dhuhr: '12:04',
+  Asr: '15:46',
+  Maghrib: '17:22',
+  Isha: '18:40',
+};
+
+function cleanTime24(str) {
+  const m = /(\d{1,2}:\d{2})/.exec(String(str || ''));
+  return m ? m[1].padStart(5, '0') : '00:00';
+}
+
+function fmt12Hour(hhmm) {
+  const [hStr, mStr] = cleanTime24(hhmm).split(':');
+  let h = Number(hStr);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return `${h}:${mStr} ${ampm}`;
+}
+
+function fmtCountdown(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function parseDateTimeMs(dateStr, hhmm, addDays = 0) {
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  const [hh, mm] = cleanTime24(hhmm).split(':').map(Number);
+  return new Date(y, mo - 1, d + addDays, hh, mm, 0, 0).getTime();
+}
+
+function getWaqtTimingInfo(waqtId, dateStr, timings, nowMs) {
+  const t = timings || FALLBACK_TIMINGS;
+  let startStr = t.Fajr;
+  let endStr = t.Sunrise;
+  let endNextDay = 0;
+
+  if (waqtId === 'fajr') {
+    startStr = t.Fajr;
+    endStr = t.Sunrise;
+  } else if (waqtId === 'dhuhr') {
+    startStr = t.Dhuhr;
+    endStr = t.Asr;
+  } else if (waqtId === 'asr') {
+    startStr = t.Asr;
+    endStr = t.Maghrib;
+  } else if (waqtId === 'maghrib') {
+    startStr = t.Maghrib;
+    endStr = t.Isha;
+  } else if (waqtId === 'isha') {
+    startStr = t.Isha;
+    endStr = t.Fajr;
+    endNextDay = 1;
+  }
+
+  const startMs = parseDateTimeMs(dateStr, startStr, 0);
+  const endMs = parseDateTimeMs(dateStr, endStr, endNextDay);
+
+  if (nowMs < startMs) {
+    return {
+      phase: 'upcoming',
+      startLabel: fmt12Hour(startStr),
+      endLabel: fmt12Hour(endStr),
+      countdownText: `Starts in ${fmtCountdown(startMs - nowMs)}`,
+    };
+  }
+  if (nowMs < endMs) {
+    return {
+      phase: 'active',
+      startLabel: fmt12Hour(startStr),
+      endLabel: fmt12Hour(endStr),
+      countdownText: `Ends in ${fmtCountdown(endMs - nowMs)}`,
+    };
+  }
+  return {
+    phase: 'ended',
+    startLabel: fmt12Hour(startStr),
+    endLabel: fmt12Hour(endStr),
+    countdownText: 'Waqt Ended',
+  };
+}
+
 const EMPTY_PRAYERS = () => ({
-  fajr: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  dhuhr: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  asr: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  maghrib: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
-  isha: { status: 'qaza', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  fajr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  dhuhr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  asr: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  maghrib: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
+  isha: { status: 'unlogged', qazaMadeUp: false, qazaDetails: { date: '', time: '', note: '' }, note: '' },
 });
 
 export default function NamazTrackerPage() {
@@ -63,6 +151,8 @@ export default function NamazTrackerPage() {
   const [pendingQaza, setPendingQaza] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingMsg, setSavingMsg] = useState('');
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const [timings, setTimings] = useState(FALLBACK_TIMINGS);
 
   // Day form states
   const [prayers, setPrayers] = useState(EMPTY_PRAYERS);
@@ -110,6 +200,41 @@ export default function NamazTrackerPage() {
   useEffect(() => {
     loadAll(selectedYear);
   }, [selectedYear]);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPrayerTimes() {
+      try {
+        const [y, m, d] = selectedDate.split('-');
+        const res = await fetch(
+          `https://api.aladhan.com/v1/timingsByCity/${d}-${m}-${y}?city=Dhaka&country=Bangladesh&method=1`
+        );
+        const json = await res.json();
+        if (!cancelled && json?.code === 200 && json?.data?.timings) {
+          const t = json.data.timings;
+          setTimings({
+            Fajr: cleanTime24(t.Fajr),
+            Sunrise: cleanTime24(t.Sunrise),
+            Dhuhr: cleanTime24(t.Dhuhr),
+            Asr: cleanTime24(t.Asr),
+            Maghrib: cleanTime24(t.Maghrib),
+            Isha: cleanTime24(t.Isha),
+          });
+        }
+      } catch {
+        // keep fallback Dhaka timings
+      }
+    }
+    loadPrayerTimes();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDate]);
 
   // Sync day form whenever selectedDate or logs change
   useEffect(() => {
@@ -455,30 +580,60 @@ export default function NamazTrackerPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
           {WAQTS.map((w) => {
-            const rawP = prayers[w.id] || { status: 'qaza' };
-            const p = {
-              ...rawP,
-              status: ['jamaat', 'alone', 'qaza'].includes(rawP.status) ? rawP.status : 'qaza',
-            };
-            const meta = STATUS_META[p.status] || STATUS_META.qaza;
+            const rawP = prayers[w.id] || { status: 'unlogged' };
+            const timing = getWaqtTimingInfo(w.id, selectedDate, timings, nowMs);
+            const rawStatus = ['jamaat', 'alone', 'qaza', 'unlogged'].includes(rawP.status)
+              ? rawP.status
+              : 'unlogged';
+            // Auto-default to Qaza if Waqt countdown has ended and user didn't log Jamaat/Alone
+            const effectiveStatus =
+              rawStatus === 'unlogged' && timing.phase === 'ended' ? 'qaza' : rawStatus;
+            const p = { ...rawP, status: effectiveStatus };
+            const badgeKey =
+              effectiveStatus === 'unlogged' && timing.phase === 'active'
+                ? 'active'
+                : effectiveStatus;
+            const meta = STATUS_META[badgeKey] || STATUS_META.unlogged;
+            const isActiveWaqt = timing.phase === 'active';
+
             return (
               <div
                 key={w.id}
-                className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 flex flex-col justify-between space-y-3"
+                className={`p-4 rounded-xl border flex flex-col justify-between space-y-3 transition ${
+                  isActiveWaqt
+                    ? 'bg-violet-50/40 border-violet-300 ring-1 ring-violet-500/20'
+                    : 'bg-slate-50/70 border-slate-200/80'
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-sm font-bold text-slate-900">
                       {w.label} <span className="text-slate-400 font-normal text-xs">({w.bn})</span>
                     </div>
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
-                      {w.window}
+                    <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                      {timing.startLabel} – {timing.endLabel}
                     </div>
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}`}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${meta.badge}`}
                   >
                     {meta.label}
+                  </span>
+                </div>
+
+                {/* Live Waqt Countdown */}
+                <div
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-semibold flex items-center justify-between ${
+                    timing.phase === 'active'
+                      ? 'bg-violet-600 text-white'
+                      : timing.phase === 'upcoming'
+                      ? 'bg-white border border-slate-200 text-slate-700'
+                      : 'bg-slate-100 text-slate-500'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="w-3 h-3" />
+                    <span>{timing.countdownText}</span>
                   </span>
                 </div>
 
