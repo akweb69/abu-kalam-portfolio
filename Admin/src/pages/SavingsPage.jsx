@@ -72,6 +72,7 @@ export default function SavingsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [busyCardId, setBusyCardId] = useState(null);
+  const [confirmCard, setConfirmCard] = useState(null);
   const [cardFilter, setCardFilter] = useState('all'); // 'all' | 'remaining' | 'completed'
 
   const [createForm, setCreateForm] = useState({
@@ -139,11 +140,14 @@ export default function SavingsPage() {
     }
   };
 
-  const handleToggleCard = async (card) => {
+  const handleToggleCard = (card) => {
     if (!activeAccount || busyCardId) return;
-    if (card.completed && !confirm(`৳${card.amount} জমাটি কি বাতিল (Undo) করতে চান?`)) {
-      return;
-    }
+    setConfirmCard(card);
+  };
+
+  const handleConfirmToggleCard = async () => {
+    if (!activeAccount || !confirmCard || busyCardId) return;
+    const card = confirmCard;
     try {
       setBusyCardId(card.id);
       const res = await fetch(`/api/savings/${activeAccount._id}/cards/${card.id}`, {
@@ -154,6 +158,7 @@ export default function SavingsPage() {
       const data = await res.json();
       if (data.success && data.data) {
         setAccounts((prev) => prev.map((a) => (a._id === data.data._id ? data.data : a)));
+        setConfirmCard(null);
       }
     } catch {
       alert('Failed to update savings card');
@@ -715,6 +720,85 @@ export default function SavingsPage() {
                 </div>
               </div>
             </form>
+          </div>,
+          document.body
+        )}
+
+      {/* Deposit / Undo Confirmation Modal */}
+      {confirmCard &&
+        createPortal(
+          <div
+            onClick={() => !busyCardId && setConfirmCard(null)}
+            className="fixed inset-0 z-[130] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+            >
+              <div className="px-6 py-4 flex items-center justify-between bg-slate-50">
+                <div className="flex items-center gap-2">
+                  <PiggyBank className="w-5 h-5 text-violet-600" />
+                  <h3 className="text-sm font-bold text-slate-900">
+                    {confirmCard.completed ? 'জমা বাতিল নিশ্চিতকরণ' : 'সঞ্চয় জমা নিশ্চিতকরণ'}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  disabled={Boolean(busyCardId)}
+                  onClick={() => setConfirmCard(null)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-6 space-y-4">
+                <div className="p-4 rounded-2xl bg-slate-50 text-center space-y-1">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                    কার্ড #{String(confirmCard.dayNumber).padStart(2, '0')} • {activeAccount?.name}
+                  </div>
+                  <div
+                    className={`text-3xl font-black tabular-nums ${
+                      confirmCard.completed ? 'text-rose-600' : 'text-emerald-700'
+                    }`}
+                  >
+                    {fmtMoney(confirmCard.amount)}
+                  </div>
+                  <p className="text-xs text-slate-600 pt-1">
+                    {confirmCard.completed
+                      ? `আপনি কি #${String(confirmCard.dayNumber).padStart(2, '0')} কার্ডের ${fmtMoney(confirmCard.amount)} জমাটি বাতিল করতে চান?`
+                      : `আপনি কি মাটির ব্যাংকে ${fmtMoney(confirmCard.amount)} জমা নিশ্চিত করতে চান? নিশ্চিত করলে বর্তমান তারিখ ও সময় অটো রেকর্ড হবে।`}
+                  </p>
+                </div>
+
+                <div className="flex justify-end gap-2.5">
+                  <button
+                    type="button"
+                    disabled={Boolean(busyCardId)}
+                    onClick={() => setConfirmCard(null)}
+                    className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+                  >
+                    বাতিল
+                  </button>
+                  <button
+                    type="button"
+                    disabled={Boolean(busyCardId)}
+                    onClick={handleConfirmToggleCard}
+                    className={`px-5 py-2.5 rounded-xl text-white text-xs font-semibold shadow-md cursor-pointer disabled:opacity-60 ${
+                      confirmCard.completed
+                        ? 'bg-rose-600 hover:bg-rose-700'
+                        : 'bg-emerald-600 hover:bg-emerald-700'
+                    }`}
+                  >
+                    {busyCardId
+                      ? 'প্রসেসিং...'
+                      : confirmCard.completed
+                      ? 'হ্যাঁ, বাতিল করুন'
+                      : 'হ্যাঁ, জমা নিশ্চিত করুন'}
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>,
           document.body
         )}
