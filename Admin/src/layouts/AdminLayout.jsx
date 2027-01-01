@@ -11,6 +11,7 @@ const ROUTE_TITLES = {
   '/inquiries': 'Inquiries & Leads',
   '/skills': 'Skills & Stack',
   '/namaz-tracker': 'Namaz, Quran & Hadith Tracker',
+  '/savings': 'সঞ্চয়ী হিসাব (Savings)',
 };
 
 export default function AdminLayout() {

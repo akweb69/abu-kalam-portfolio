@@ -10,6 +10,7 @@ import {
   ExternalLink,
   X,
   MoonStar,
+  PiggyBank,
 } from 'lucide-react';
 
 const MENU_ITEMS = [
@@ -20,6 +21,7 @@ const MENU_ITEMS = [
   { to: '/inquiries', label: 'Inquiries', icon: Mail },
   { to: '/skills', label: 'Skills', icon: Award },
   { to: '/namaz-tracker', label: 'Namaz Tracker', icon: MoonStar },
+  { to: '/savings', label: 'সঞ্চয়ী হিসাব', icon: PiggyBank },
 ];
 
 export default function AdminSidebar({ mobileOpen = false, onCloseMobile }) {
