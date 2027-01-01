@@ -24,7 +24,9 @@ import {
   ExternalLink,
   Landmark,
   Receipt,
+  TrendingUp,
 } from 'lucide-react';
+import PremiumDatePicker from '../components/PremiumDatePicker';
 
 const PAYMENT_METHODS = ['bKash', 'Nagad', 'Cash', 'Bank Payment'];
 
@@ -623,8 +625,8 @@ export default function WorkLedgerDetailPage() {
         </div>
       </div>
 
-      {/* 4-Card Executive Financial & Countdown Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 6-Card Executive Financial, Expenses, Profit & Countdown Overview */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <div className="p-4 rounded-xl bg-white border border-slate-200/80">
           <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
             <span>Contract Budget</span>
@@ -698,6 +700,40 @@ export default function WorkLedgerDetailPage() {
             Deadline: {project.deadline || 'Not set'}
           </div>
         </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Total Expenses</span>
+            <Receipt className="w-4 h-4 text-rose-500" />
+          </div>
+          <div className="text-2xl font-bold text-rose-600 tabular-nums">
+            -{fmtMoney(totalExpenses, project.currency)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            {expenses.length} expense(s) logged
+          </div>
+        </div>
+
+        <div className="p-4 rounded-xl bg-white border border-slate-200/80">
+          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+            <span>Net Profit</span>
+            <TrendingUp
+              className={`w-4 h-4 ${
+                netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'
+              }`}
+            />
+          </div>
+          <div
+            className={`text-2xl font-bold tabular-nums ${
+              netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'
+            }`}
+          >
+            {fmtMoney(netProfit, project.currency)}
+          </div>
+          <div className="text-[11px] text-slate-400 mt-1">
+            Margin: {total > 0 ? Math.round((netProfit / total) * 100) : 0}%
+          </div>
+        </div>
       </div>
 
       {/* Page Section Tabs */}
@@ -738,22 +774,22 @@ export default function WorkLedgerDetailPage() {
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Start Date
                 </label>
-                <input
-                  type="date"
+                <PremiumDatePicker
+                  label="Project Start Date"
                   value={project.startDate || ''}
-                  onChange={(e) => handleUpdate({ startDate: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
+                  onChange={(val) => handleUpdate({ startDate: val })}
+                  allowClear
                 />
               </div>
               <div>
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Deadline
                 </label>
-                <input
-                  type="date"
+                <PremiumDatePicker
+                  label="Project Deadline"
                   value={project.deadline || ''}
-                  onChange={(e) => handleUpdate({ deadline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800"
+                  onChange={(val) => handleUpdate({ deadline: val })}
+                  allowClear
                 />
               </div>
             </div>
@@ -837,12 +873,10 @@ export default function WorkLedgerDetailPage() {
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       Date *
                     </label>
-                    <input
-                      type="date"
-                      required
+                    <PremiumDatePicker
+                      label="Budget Revision Date"
                       value={budgetForm.date}
-                      onChange={(e) => setBudgetForm({ ...budgetForm, date: e.target.value })}
-                      className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+                      onChange={(val) => setBudgetForm({ ...budgetForm, date: val })}
                     />
                   </div>
                 </div>
@@ -1014,11 +1048,10 @@ export default function WorkLedgerDetailPage() {
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Date
                 </label>
-                <input
-                  type="date"
+                <PremiumDatePicker
+                  label="Payment Date"
                   value={payForm.date}
-                  onChange={(e) => setPayForm({ ...payForm, date: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                  onChange={(val) => setPayForm({ ...payForm, date: val })}
                 />
               </div>
               <div>
@@ -1173,13 +1206,13 @@ export default function WorkLedgerDetailPage() {
                         />
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        <input
-                          type="date"
+                        <PremiumDatePicker
+                          label="Edit Payment Date"
                           value={editPayForm.date}
-                          onChange={(e) =>
-                            setEditPayForm({ ...editPayForm, date: e.target.value })
+                          onChange={(val) =>
+                            setEditPayForm({ ...editPayForm, date: val })
                           }
-                          className="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-xs"
+                          className="bg-white py-1.5"
                         />
                         <input
                           type="time"
@@ -1301,11 +1334,10 @@ export default function WorkLedgerDetailPage() {
               <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                 Date
               </label>
-              <input
-                type="date"
+              <PremiumDatePicker
+                label="Work Update Date"
                 value={updateForm.date}
-                onChange={(e) => setUpdateForm({ ...updateForm, date: e.target.value })}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900"
+                onChange={(val) => setUpdateForm({ ...updateForm, date: val })}
               />
             </div>
 
@@ -1498,13 +1530,13 @@ export default function WorkLedgerDetailPage() {
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Renewal / Expiry Date
                 </label>
-                <input
-                  type="date"
+                <PremiumDatePicker
+                  label="Domain / Hosting Renewal Date"
                   value={hostingForm.expiryDate}
-                  onChange={(e) =>
-                    setHostingForm({ ...hostingForm, expiryDate: e.target.value })
+                  onChange={(val) =>
+                    setHostingForm({ ...hostingForm, expiryDate: val })
                   }
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                  allowClear
                 />
               </div>
             </div>
@@ -1776,12 +1808,10 @@ export default function WorkLedgerDetailPage() {
                 <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                   Date *
                 </label>
-                <input
-                  type="date"
-                  required
+                <PremiumDatePicker
+                  label="Expense Date"
                   value={expenseForm.date}
-                  onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-violet-500"
+                  onChange={(val) => setExpenseForm({ ...expenseForm, date: val })}
                 />
               </div>
             </div>
